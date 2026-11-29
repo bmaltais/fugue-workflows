@@ -1,6 +1,6 @@
 {
   "title": "Qwen Image 2.1 Turbo, edit an image",
-  "description": "Edits a picture from a plain instruction with Qwen Image 2.1 Turbo (INT8 ConvRot) in 8 steps, and compares the result with the input. Refine prompt rewrites the instruction with a text model first (off by default). Output size follows the picture (Resize to Megapixels, multiples of 32; Qwen Image 2.1 goes up to 2048 x 2048); extra references go to Text Encode's References and are named <image1>, <image2> in the instruction. Approximations: the turbo model's own 8-sigma schedule is a close fit of simple with flow shift 6.5, and the prompt rewrite uses any ready text model, not ComfyUI's Qwen3.5 9B prompt enhancer checkpoint (qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors, https://huggingface.co/Comfy-Org/Qwen-Image-2.1). Models: Comfy-Org/Qwen-Image-2.1 on Hugging Face (licence: other, read it before commercial use). The sample picture was made with Fugue; the preview is this template's own result (RTX 3090).",
+  "description": "Edits a picture from a plain instruction with Qwen Image 2.1 Turbo (INT8 ConvRot) in 8 steps, and compares the result with the input. Refine prompt rewrites the instruction with a text model first (off by default). The Sampler starts from the picture's own latent, so the output has exactly its size (Resize to Megapixels, multiples of 32; Qwen Image 2.1 goes up to 2048 x 2048), as Qwen Image 2.1 shifts the edit on any other canvas. The model still drifts a few pixels on some seeds, as in ComfyUI: Denoise 0.95 (Advanced) holds the framing for a recolor, relighting or a material, while a removal or a new object needs 1. Extra references go to Text Encode's References and are named <image1>, <image2> in the instruction. Approximations: the turbo model's own 8-sigma schedule is a close fit of simple with flow shift 6.5, and the prompt rewrite uses any ready text model, not ComfyUI's Qwen3.5 9B prompt enhancer checkpoint (qwen3.5_9b_qwen_image_2.1_pe_i2i.int8_convrot.safetensors, https://huggingface.co/Comfy-Org/Qwen-Image-2.1). Models: Comfy-Org/Qwen-Image-2.1 on Hugging Face (licence: other, read it before commercial use). The sample picture was made with Fugue; the preview is this template's own result (RTX 3090).",
   "category": "edit",
   "tags": [
     "Qwen Image 2.1",
@@ -12,6 +12,6 @@
     "name": "Image Edit (Qwen Image 2.1 Turbo)",
     "author": "Comfy-Org (workflow_templates, MIT)",
     "url": "https://github.com/Comfy-Org/workflow_templates",
-    "note": "subgraph kept as a group; QwenImage21Cache (KV cache device and dtype, speed and memory only) not ported; seed, prompt enhancer system prompt and settings from the workflow"
+    "note": "subgraph kept as a group; QwenImage21Cache (KV cache device and dtype, speed and memory only) not ported; prompt enhancer system prompt and settings from the workflow; the latent is the picture VAE-encoded (ComfyUI: Text Encode Qwen Image 2.1's latent, the same size), with Denoise exposed; seed 25 instead of the workflow's, which drifts about 8 px here"
   }
 }

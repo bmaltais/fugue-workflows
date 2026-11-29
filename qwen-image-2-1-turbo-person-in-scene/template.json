@@ -1,0 +1,19 @@
+{
+  "title": "Qwen Image 2.1 Turbo, put a person in a scene",
+  "description": "Puts the person from one photo into another picture with Qwen Image 2.1 Turbo (INT8 ConvRot) in 8 steps: the scene is <image1> and the person <image2> in the instruction, and the output has the scene's exact size, started from the scene's own latent, so the street stays where it was. Say where the person stands and how much of them shows; Refine prompt (off) rewrites the instruction with a text model, which sees the scene only. Like any Qwen Image 2.1 edit it reframes the scene on some seeds, more often when a full figure must fit: try another seed if the street moves. Models: Comfy-Org/Qwen-Image-2.1 on Hugging Face (licence: other, read it before commercial use). The sample pictures were made with Fugue; the preview is this template's own result (RTX 3090).",
+  "category": "edit",
+  "tags": [
+    "Qwen Image 2.1",
+    "Qwen Image",
+    "Image edit",
+    "Composite",
+    "Person",
+    "Turbo"
+  ],
+  "source": {
+    "name": "Image Edit (Qwen Image 2.1 Turbo)",
+    "author": "Comfy-Org (workflow_templates, MIT)",
+    "url": "https://github.com/Comfy-Org/workflow_templates",
+    "note": "the qwen-image-2-1-turbo-edit group with two references (ComfyUI's image_1 and image_2); the task and sample pictures of krea2-turbo-person-in-scene"
+  }
+}
