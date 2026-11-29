@@ -19,7 +19,7 @@
       },
       "style": {
         "type": "local/krea2-style-reference",
-        "version": "1.1.0",
+        "version": "1.3.0",
         "inputs": {
           "image": {
             "from": "load.image"
@@ -70,7 +70,7 @@
   },
   "groups": {
     "local/krea2-style-reference": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "name": "Krea-2 style reference",
       "category": "Image/Generate",
       "description": "A new picture from a prompt in the style of one reference picture (Krea 2 Turbo with the ostris style-reference LoRA): 8 steps, euler, guidance 1. The picture goes to the model twice, as the text encoder's vision input and as a reference latent. Enhance prompt first rewrites the prompt with a text model (any ready one) and is off by default; Describe the style adds a short description of the reference's style (medium, texture, palette, lighting), read by a text model that sees images, to the end of the prompt; it is off by default. With both off no text model is asked for. Ported from Comfy-Org's workflow template \"Image Style Reference (Krea-2 Turbo)\" (MIT, github.com/Comfy-Org/workflow_templates), whose prompt-enhancer system prompt it adapts to describe the content only, because the style comes from the reference picture. Krea 2 Community License: commercial use only under USD 1 M yearly revenue; deployments must filter content (https://krea.ai/krea-2-licensing).",
@@ -103,6 +103,25 @@
           "default": false,
           "targets": [
             "pick_style.condition"
+          ]
+        },
+        {
+          "name": "match_colors",
+          "label": "Match the reference's colors",
+          "default": true,
+          "targets": [
+            "pick_colors.condition"
+          ]
+        },
+        {
+          "name": "color_strength",
+          "label": "Color strength",
+          "default": 1,
+          "min": 0,
+          "max": 1,
+          "section": "Advanced",
+          "targets": [
+            "match.strength"
           ]
         },
         {
@@ -177,7 +196,7 @@
         {
           "name": "image",
           "label": "Image",
-          "from": "decode.image"
+          "from": "pick_colors.value"
         }
       ],
       "nodes": {
@@ -350,6 +369,31 @@
           "inputs": {
             "condition": true
           }
+        },
+        "match": {
+          "type": "fugue/color-match",
+          "version": "1.1.0",
+          "inputs": {
+            "image": {
+              "from": "decode.image"
+            },
+            "reference": {
+              "from": "ref.value"
+            },
+            "method": "reinhard"
+          }
+        },
+        "pick_colors": {
+          "type": "fugue/switch",
+          "version": "1.0.0",
+          "inputs": {
+            "on_true": {
+              "from": "match.image"
+            },
+            "on_false": {
+              "from": "decode.image"
+            }
+          }
         }
       }
     }
@@ -478,6 +522,18 @@
             "pos": [
               -340,
               1200
+            ]
+          },
+          "match": {
+            "pos": [
+              1360,
+              420
+            ]
+          },
+          "pick_colors": {
+            "pos": [
+              1780,
+              0
             ]
           }
         }
