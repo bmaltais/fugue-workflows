@@ -175,12 +175,49 @@
      }
     }
    },
+   "align": {
+    "type": "fugue/align-to-original",
+    "version": "1.0.0",
+    "inputs": {
+     "image": {
+      "from": "decode.image"
+     },
+     "original": {
+      "from": "scale_scene.image"
+     }
+    }
+   },
+   "pick_aligned": {
+    "type": "fugue/switch",
+    "version": "1.0.0",
+    "inputs": {
+     "condition": true,
+     "on_true": {
+      "from": "align.image"
+     },
+     "on_false": {
+      "from": "decode.image"
+     }
+    }
+   },
+   "compare": {
+    "type": "fugue/compare-images",
+    "version": "1.0.0",
+    "inputs": {
+     "a": {
+      "from": "scale_scene.image"
+     },
+     "b": {
+      "from": "pick_aligned.value"
+     }
+    }
+   },
    "save": {
     "type": "fugue/save-image",
     "version": "1.1.0",
     "inputs": {
      "image": {
-      "from": "decode.image"
+      "from": "pick_aligned.value"
      },
      "name": "Krea2_turbo_person_in_scene"
     }
@@ -251,7 +288,26 @@
    },
    "save": {
     "pos": [
+     2040,
+     520
+    ]
+   },
+   "align": {
+    "pos": [
      1700,
+     0
+    ]
+   },
+   "pick_aligned": {
+    "pos": [
+     2040,
+     0
+    ],
+    "title": "Align to the original"
+   },
+   "compare": {
+    "pos": [
+     2380,
      0
     ]
    }

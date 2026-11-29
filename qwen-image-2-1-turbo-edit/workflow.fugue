@@ -28,10 +28,10 @@
  },
  "groups": {
   "local/qwen-image-2-1-turbo-edit": {
-   "version": "1.1.0",
+   "version": "1.2.0",
    "name": "Qwen Image 2.1 Turbo edit",
    "category": "Image/Edit",
-   "description": "Edits a picture from a plain instruction with Qwen Image 2.1 Turbo (INT8 ConvRot) in 8 steps, euler, guidance 1. The picture goes to the text encoder (and, as Picture for the rewrite, to Refine prompt's text model) and to the model as a reference. The same picture, VAE-encoded, is the latent the Sampler starts from (Start picture), so the output always has exactly its size: Qwen Image 2.1 shifts the edit when the canvas differs from image 1 (ComfyUI's Text Encode Qwen Image 2.1 hands out its latent for that reason). At Denoise 1 (default, as ComfyUI) the start is pure noise and only the size is taken. The model drifts a few pixels on some seeds anyway (measured on 31 seeds, the same in ComfyUI: median 1.5 px, 1 seed in 8 over 4 px, worst 9 px, a slight zoom-out and a move up-left). Denoise 0.95 starts from the picture itself and holds the framing (under 1.5 px on every seed measured) for an edit that keeps the shapes, such as a recolor, relighting or a material; a removal or a new object needs 1. Refer to the picture as the image in the instruction; with several references Qwen Image 2.1 reads <image1>, <image2> and so on, image 1 being the one to edit (Text Encode takes more pictures in its References). Refine prompt first rewrites the instruction with a text model (ComfyUI uses the Qwen3.5 9B prompt enhancer checkpoint for it, which Text Generate cannot pick: any ready text model is used here); Thinking and Longest answer apply to it. The negative prompt is unused at guidance 1. Sigmas: ComfyUI runs the turbo model's own 8-step schedule (1, 0.978, 0.954, 0.927, 0.895, 0.845, 0.705, 0.415, 0); the Sampler takes no explicit sigmas, so this uses 8 steps, scheduler simple and flow shift 6.5, a close fit of that curve. Qwen Image 2.1 supports up to 2048 x 2048 output. Model licence: see https://huggingface.co/Comfy-Org/Qwen-Image-2.1 and the Qwen Image 2.1 licence.",
+   "description": "Edits a picture from a plain instruction with Qwen Image 2.1 Turbo (INT8 ConvRot) in 8 steps, euler, guidance 1. The picture goes to the text encoder (and, as Picture for the rewrite, to Refine prompt's text model) and to the model as a reference. The same picture, VAE-encoded, is the latent the Sampler starts from (Start picture), so the output always has exactly its size: Qwen Image 2.1 shifts the edit when the canvas differs from image 1 (ComfyUI's Text Encode Qwen Image 2.1 hands out its latent for that reason). At Denoise 1 (default, as ComfyUI) the start is pure noise and only the size is taken. The model drifts a few pixels on some seeds anyway (measured on 31 seeds, the same in ComfyUI: median 1.5 px, 1 seed in 8 over 4 px, worst 9 px, a slight zoom-out and a move up-left). Align to the original (on by default) then undoes that drift: Align to Original measures the edit's shift and zoom against the start picture and warps it back (it passes the edit through with a warning when the two do not agree on one shift, or when the change is larger than its limits, a real reframing). Denoise 0.95 starts from the picture itself and holds the framing (under 1.5 px on every seed measured) for an edit that keeps the shapes, such as a recolor, relighting or a material; a removal or a new object needs 1. Refer to the picture as the image in the instruction; with several references Qwen Image 2.1 reads <image1>, <image2> and so on, image 1 being the one to edit (Text Encode takes more pictures in its References). Refine prompt first rewrites the instruction with a text model (ComfyUI uses the Qwen3.5 9B prompt enhancer checkpoint for it, which Text Generate cannot pick: any ready text model is used here); Thinking and Longest answer apply to it. The negative prompt is unused at guidance 1. Sigmas: ComfyUI runs the turbo model's own 8-step schedule (1, 0.978, 0.954, 0.927, 0.895, 0.845, 0.705, 0.415, 0); the Sampler takes no explicit sigmas, so this uses 8 steps, scheduler simple and flow shift 6.5, a close fit of that curve. Qwen Image 2.1 supports up to 2048 x 2048 output. Model licence: see https://huggingface.co/Comfy-Org/Qwen-Image-2.1 and the Qwen Image 2.1 licence.",
    "inputs": [
     {
      "name": "image",
@@ -44,7 +44,8 @@
      "name": "start_image",
      "label": "Start picture (image 1, sets the size)",
      "targets": [
-      "start.image"
+      "start.image",
+      "align.original"
      ]
     },
     {
@@ -91,6 +92,14 @@
      "default": "",
      "targets": [
       "encode.negative_prompt"
+     ]
+    },
+    {
+     "name": "align",
+     "label": "Align to the original",
+     "default": true,
+     "targets": [
+      "pick_aligned.condition"
      ]
     },
     {
@@ -181,7 +190,7 @@
     {
      "name": "image",
      "label": "Image",
-     "from": "decode.image"
+     "from": "pick_aligned.value"
     }
    ],
    "nodes": {
@@ -261,6 +270,27 @@
      "inputs": {
       "latent": {
        "from": "sample.latent"
+      }
+     }
+    },
+    "align": {
+     "type": "fugue/align-to-original",
+     "version": "1.0.0",
+     "inputs": {
+      "image": {
+       "from": "decode.image"
+      }
+     }
+    },
+    "pick_aligned": {
+     "type": "fugue/switch",
+     "version": "1.0.0",
+     "inputs": {
+      "on_true": {
+       "from": "align.image"
+      },
+      "on_false": {
+       "from": "decode.image"
       }
      }
     }
@@ -350,6 +380,19 @@
        1020,
        520
       ]
+     },
+     "align": {
+      "pos": [
+       2040,
+       0
+      ]
+     },
+     "pick_aligned": {
+      "pos": [
+       2380,
+       0
+      ],
+      "title": "Align to the original"
      }
     }
    }
@@ -378,7 +421,7 @@
    },
    "edit": {
     "type": "local/qwen-image-2-1-turbo-edit",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "inputs": {
      "image": {
       "from": "scale.image"

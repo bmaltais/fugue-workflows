@@ -56,7 +56,7 @@
    },
    "edit": {
     "type": "local/krea2-edit",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "inputs": {
      "image": {
       "from": "scale.image"
@@ -103,21 +103,33 @@
      },
      "name": "Krea2_turbo_edit"
     }
+   },
+   "compare": {
+    "type": "fugue/compare-images",
+    "version": "1.0.0",
+    "inputs": {
+     "a": {
+      "from": "scale.image"
+     },
+     "b": {
+      "from": "edit.image"
+     }
+    }
    }
   }
  },
  "groups": {
   "local/krea2-edit": {
-   "version": "1.0.0",
+   "version": "1.1.0",
    "name": "Krea 2 Edit",
    "category": "Image/Edit",
-   "description": "Edits a picture from a plain instruction with Krea 2 Turbo and a Krea 2 Edit LoRA (Identity Edit or General Edit, V2): 8 steps, euler, simple, guidance 1. The picture goes to the model twice, as the text encoder's vision input and as clean reference tokens, in the layout the LoRAs were trained on (Text Encode's edit format Krea 2 Edit, ported from the ComfyUI-Krea2Edit pack, Apache-2.0, github.com/lbouaraba/comfyui-krea2edit). Reference boost sets how hard the output copies the picture, Reference placement whether it is pinned on the output's layout (aligned, for edits) or beside it (to restage a person). Use one Edit LoRA at a time. Removals want Krea 2 Raw at guidance 3 and about 20 steps. Keep the output at 2 megapixels or less. Licences: the Edit LoRAs (V2) are free for personal and non-commercial use only; commercial use needs a licence from their author (https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/LICENSE_V2.md), and the Krea 2 Community License applies on top (commercial use only under USD 1 M yearly revenue; deployments must filter content; https://krea.ai/krea-2-licensing).",
+   "description": "Edits a picture from a plain instruction with Krea 2 Turbo and a Krea 2 Edit LoRA (Identity Edit or General Edit, V2): 8 steps, euler, simple, guidance 1. The picture goes to the model twice, as the text encoder's vision input and as clean reference tokens, in the layout the LoRAs were trained on (Text Encode's edit format Krea 2 Edit, ported from the ComfyUI-Krea2Edit pack, Apache-2.0, github.com/lbouaraba/comfyui-krea2edit). Reference boost sets how hard the output copies the picture, Reference placement whether it is pinned on the output's layout (aligned, for edits) or beside it (to restage a person). Krea 2 Edit drifts a few pixels on some seeds (measured: up to 15 px to the right, the zoom across up to 0.5%); Align to the original (on by default) undoes it with Align to Original, measured against the picture at the output's size, and passes the edit through with a warning when that is not a drift. Use one Edit LoRA at a time. Removals want Krea 2 Raw at guidance 3 and about 20 steps. Keep the output at 2 megapixels or less. Licences: the Edit LoRAs (V2) are free for personal and non-commercial use only; commercial use needs a licence from their author (https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/LICENSE_V2.md), and the Krea 2 Community License applies on top (commercial use only under USD 1 M yearly revenue; deployments must filter content; https://krea.ai/krea-2-licensing).",
    "inputs": [
     {
      "name": "image",
      "label": "Picture",
      "targets": [
-      "encode.references"
+      "ref.on_true"
      ]
     },
     {
@@ -131,14 +143,24 @@
      "name": "width",
      "label": "Width",
      "targets": [
-      "size.width"
+      "size.width",
+      "fit.width"
      ]
     },
     {
      "name": "height",
      "label": "Height",
      "targets": [
-      "size.height"
+      "size.height",
+      "fit.height"
+     ]
+    },
+    {
+     "name": "align",
+     "label": "Align to the original",
+     "default": true,
+     "targets": [
+      "pick_aligned.condition"
      ]
     },
     {
@@ -232,7 +254,7 @@
     {
      "name": "image",
      "label": "Image",
-     "from": "decode.image"
+     "from": "pick_aligned.value"
     }
    ],
    "nodes": {
@@ -250,6 +272,13 @@
       }
      }
     },
+    "ref": {
+     "type": "fugue/switch",
+     "version": "1.0.0",
+     "inputs": {
+      "condition": true
+     }
+    },
     "encode": {
      "type": "fugue/text-encode",
      "version": "1.3.0",
@@ -257,7 +286,10 @@
       "model": {
        "from": "edit.model"
       },
-      "edit_format": "Krea 2 Edit"
+      "edit_format": "Krea 2 Edit",
+      "references": {
+       "from": "ref.value"
+      }
      }
     },
     "size": {
@@ -291,6 +323,41 @@
        "from": "sample.latent"
       }
      }
+    },
+    "fit": {
+     "type": "fugue/resize",
+     "version": "1.0.0",
+     "inputs": {
+      "image": {
+       "from": "ref.value"
+      },
+      "fit": "stretch",
+      "method": "lanczos"
+     }
+    },
+    "align": {
+     "type": "fugue/align-to-original",
+     "version": "1.0.0",
+     "inputs": {
+      "image": {
+       "from": "decode.image"
+      },
+      "original": {
+       "from": "fit.image"
+      }
+     }
+    },
+    "pick_aligned": {
+     "type": "fugue/switch",
+     "version": "1.0.0",
+     "inputs": {
+      "on_true": {
+       "from": "align.image"
+      },
+      "on_false": {
+       "from": "decode.image"
+      }
+     }
     }
    }
   }
@@ -316,6 +383,12 @@
     ]
    },
    "save": {
+    "pos": [
+     760,
+     760
+    ]
+   },
+   "compare": {
     "pos": [
      760,
      0
@@ -359,6 +432,31 @@
       "pos": [
        1020,
        0
+      ]
+     },
+     "fit": {
+      "pos": [
+       1020,
+       520
+      ]
+     },
+     "align": {
+      "pos": [
+       1360,
+       0
+      ]
+     },
+     "pick_aligned": {
+      "pos": [
+       1700,
+       0
+      ],
+      "title": "Align to the original"
+     },
+     "ref": {
+      "pos": [
+       0,
+       840
       ]
      }
     }
