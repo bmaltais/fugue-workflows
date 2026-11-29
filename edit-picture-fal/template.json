@@ -1,6 +1,6 @@
 {
   "title": "Edit a picture on fal.ai",
-  "description": "Changes a picture by saying what to change, with FLUX.2 [klein] 4B edit on fal.ai, not on this machine: about $0.01 a picture (the picture is scaled to 1 megapixel first). Needs a fal.ai key (Settings > Providers > add fal.ai); the picture and prompt go to fal.ai.",
+  "description": "Changes a picture by saying what to change, with FLUX.2 [klein] 4B edit on fal.ai, not on this machine: about $0.01 a picture (the picture is scaled to 1 megapixel first). Needs a fal.ai key (Settings > Providers > add fal.ai); the picture and prompt go to fal.ai. The preview was made with Fugue and FLUX.2 Klein 4B locally, not fal.ai.",
   "category": "edit",
   "tags": [
     "FLUX.2 Klein",
