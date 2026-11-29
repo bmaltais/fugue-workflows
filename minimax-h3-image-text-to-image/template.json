@@ -1,0 +1,17 @@
+{
+  "title": "MiniMax-H3-Image, text to image",
+  "description": "A picture from a prompt with MiniMax-H3-Image (INT8 ConvRot, the Qwen3-VL 32B text encoder) in 6 steps at guidance 1, at 2048 x 2048 (4 MP) as ComfyUI's template starts; the model is weak below 4 MP and best near 16 MP, so raise the size if the GPU has the memory. About 49 GB of models. MiniMax H3 Image Community License: a separate written authorization from MiniMax is needed above USD 1 M annualized revenue or to offer it as a hosted service (huggingface.co/MiniMaxAI/MiniMax-H3-Image). The preview is this template's own result.",
+  "category": "image",
+  "tags": [
+    "MiniMax-H3-Image: Text to Image (ComfyUI)",
+    "MiniMax H3",
+    "Text to image",
+    "ComfyUI"
+  ],
+  "source": {
+    "name": "MiniMax-H3-Image: Text to Image",
+    "author": "Comfy-Org (workflow_templates, MIT)",
+    "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_t2i.json",
+    "note": "its prompt, size, seed and sampler settings; the subgraph flattened; its prompt enhancer (Qwen3.5 9B with a JSON-answer system prompt) left out"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "MiniMax-H3-Image, swap a character into a picture",
+  "description": "Puts the character of one picture in place of a person in another with MiniMax-H3-Image (INT8 ConvRot) and the Character Swap LoRA by Akatz, in 6 steps at guidance 1: the picture to edit is <Picture 1>, scaled to 1 MP (what the LoRA was tested at), and the character <Picture 2>; name the person to replace and what to keep, in a short instruction. The model shifts the picture a little: on 7 seeds, median 1.5 px, worst 3.2 px, with up to 0.7% zoom; Align to the original (on) undoes it, to 0.5 px (0.6 worst), and passes the picture through when it finds none. A comparison shows the picture and the result. About 49 GB of models plus the 155 MB LoRA. MiniMax H3 Image Community License: a separate written authorization from MiniMax is needed above USD 1 M annualized revenue or to offer it as a hosted service (huggingface.co/MiniMaxAI/MiniMax-H3-Image). The LoRA follows the same licence. The sample pictures were made with Fugue; the preview is this template's own result.",
+  "category": "edit",
+  "tags": [
+    "MiniMax-H3-Image: Character Swap (ComfyUI)",
+    "MiniMax H3",
+    "Image edit",
+    "Person",
+    "LoRA",
+    "ComfyUI"
+  ],
+  "source": {
+    "name": "MiniMax-H3-Image: Character Swap",
+    "author": "Comfy-Org (workflow_templates, MIT)",
+    "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_character_swap.json",
+    "note": "its graph, 1 MP scaling, seed and sampler settings; the LoRA is akatz-ai/MiniMax-H3-Image-Character-Swap-LoRA; Fugue-made sample pictures and an instruction for them in the form of the author's"
+  }
+}
