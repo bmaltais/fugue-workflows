@@ -1,0 +1,12 @@
+{
+  "title": "Make several, pick the best, upscale it",
+  "description": "Makes six pictures from one prompt with FLUX.2 Klein 4B and saves them as one contact sheet. Then the run stops and shows the six: tick the ones you like and press Continue, and only those are upscaled four times with Real-ESRGAN and saved. From the command line, --continue-pauses passes every picture on instead of waiting.",
+  "category": "image",
+  "tags": [
+    "Batch",
+    "Choose Images",
+    "Collage",
+    "Upscale",
+    "FLUX.2 Klein"
+  ]
+}

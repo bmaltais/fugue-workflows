@@ -1,0 +1,231 @@
+{
+  "fugue": 1,
+  "graph": {
+    "nodes": {
+      "choose": {
+        "type": "fugue/choose-images",
+        "version": "1.0.0",
+        "inputs": {
+          "images": {
+            "from": "decode.image"
+          },
+          "mode": "Always pause"
+        }
+      },
+      "collage": {
+        "type": "fugue/collage",
+        "version": "1.0.0",
+        "inputs": {
+          "images": {
+            "from": "decode.image"
+          },
+          "aspect": "3:2",
+          "width": 2048,
+          "gap": 12,
+          "background": "#1c1c1e",
+          "order": "keep"
+        }
+      },
+      "decode": {
+        "inputs": {
+          "latent": {
+            "from": "sample.latent"
+          }
+        },
+        "type": "fugue/vae-decode",
+        "version": "1.0.0"
+      },
+      "encode": {
+        "inputs": {
+          "model": {
+            "from": "models.model"
+          },
+          "prompt": "a cozy reading nook by a rain-streaked window, warm lamp light, a cat somewhere, photo"
+        },
+        "type": "fugue/text-encode",
+        "version": "1.0.0"
+      },
+      "models": {
+        "inputs": {
+          "diffusion_model": {
+            "hash": "sha256:97ed34fe0567e436200f2faee3939b88f2b5d99f8af2a4dc16532c4245c0ccb6",
+            "name": "flux-2-klein-4b-fp8.safetensors",
+            "resource": "fugue/diffusion-model"
+          },
+          "text_encoder": {
+            "hash": "sha256:8c2f07f26af9747e41988551106f149b03eb9b5cb6df636027b6bf6278473300",
+            "name": "qwen3/Qwen3-4B-Q8_0.gguf",
+            "resource": "fugue/text-encoder"
+          },
+          "vae": {
+            "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+            "name": "flux2-vae.safetensors",
+            "resource": "fugue/vae"
+          }
+        },
+        "type": "fugue/load-models",
+        "version": "1.0.0"
+      },
+      "sample": {
+        "inputs": {
+          "conditioning": {
+            "from": "encode.conditioning"
+          },
+          "guidance": 1,
+          "latent": {
+            "from": "size.latent"
+          },
+          "model": {
+            "from": "models.model"
+          },
+          "seed": {
+            "auto": "random"
+          },
+          "steps": 4,
+          "count": 6
+        },
+        "type": "fugue/sampler",
+        "version": "1.6.0"
+      },
+      "save": {
+        "type": "fugue/save-image",
+        "version": "1.1.0",
+        "inputs": {
+          "image": {
+            "from": "upscale.image"
+          },
+          "name": "pick-the-best"
+        }
+      },
+      "save_sheet": {
+        "type": "fugue/save-image",
+        "version": "1.1.0",
+        "inputs": {
+          "image": {
+            "from": "collage.image"
+          },
+          "name": "pick-the-best-sheet"
+        }
+      },
+      "size": {
+        "inputs": {
+          "height": 832,
+          "width": 1216
+        },
+        "type": "fugue/empty-latent",
+        "version": "1.0.0"
+      },
+      "upscale": {
+        "type": "fugue/upscale-with-model",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "choose.images"
+          },
+          "model": {
+            "hash": "sha256:37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb",
+            "name": "RealESRGAN_x4plus.safetensors",
+            "resource": "fugue/upscale-model"
+          }
+        }
+      }
+    }
+  },
+  "layout": {
+    "nodes": {
+      "choose": {
+        "pos": [
+          1020,
+          640
+        ]
+      },
+      "collage": {
+        "pos": [
+          1360,
+          0
+        ]
+      },
+      "decode": {
+        "pos": [
+          1020,
+          0
+        ]
+      },
+      "encode": {
+        "pos": [
+          340,
+          0
+        ]
+      },
+      "models": {
+        "pos": [
+          0,
+          0
+        ]
+      },
+      "sample": {
+        "pos": [
+          680,
+          0
+        ]
+      },
+      "save": {
+        "pos": [
+          1700,
+          640
+        ]
+      },
+      "save_sheet": {
+        "pos": [
+          1700,
+          0
+        ]
+      },
+      "size": {
+        "pos": [
+          340,
+          340
+        ]
+      },
+      "upscale": {
+        "pos": [
+          1360,
+          640
+        ]
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "resource": "fugue/diffusion-model",
+        "hash": "sha256:97ed34fe0567e436200f2faee3939b88f2b5d99f8af2a4dc16532c4245c0ccb6",
+        "name": "flux-2-klein-4b-fp8.safetensors",
+        "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/5b4408e59397a4a37ccb46afe426d8ed86379441/flux-2-klein-4b-fp8.safetensors",
+        "size": 4070624520
+      },
+      {
+        "resource": "fugue/vae",
+        "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+        "name": "flux2-vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors",
+        "size": 336213556
+      },
+      {
+        "resource": "fugue/text-encoder",
+        "hash": "sha256:8c2f07f26af9747e41988551106f149b03eb9b5cb6df636027b6bf6278473300",
+        "name": "qwen3/Qwen3-4B-Q8_0.gguf",
+        "source": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q8_0.gguf",
+        "size": 4280404704
+      },
+      {
+        "hash": "sha256:37f9a931c215f040aa6d50f711f2cb115f713c46df1d0d6469a8bd7bfe9a60bb",
+        "name": "RealESRGAN_x4plus.safetensors",
+        "resource": "fugue/upscale-model",
+        "size": 66857836,
+        "source": "https://huggingface.co/Comfy-Org/Real-ESRGAN/resolve/5fd49b7b278836f48af63ecd314d0f98ab336105/RealESRGAN_x4plus.safetensors"
+      }
+    ]
+  }
+}
