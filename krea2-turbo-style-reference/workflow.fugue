@@ -19,7 +19,7 @@
       },
       "style": {
         "type": "local/krea2-style-reference",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "inputs": {
           "image": {
             "from": "load.image"
@@ -70,16 +70,16 @@
   },
   "groups": {
     "local/krea2-style-reference": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Krea-2 style reference",
       "category": "Image/Generate",
-      "description": "A new picture from a prompt in the style of one reference picture (Krea 2 Turbo with the ostris style-reference LoRA): 8 steps, euler, guidance 1. The picture goes to the model twice, as the text encoder's vision input and as a reference latent. Enhance prompt first rewrites the prompt with a text model (any ready one) and is off by default; with it off no text model is asked for. Ported from Comfy-Org's workflow template \"Image Style Reference (Krea-2 Turbo)\" (MIT, github.com/Comfy-Org/workflow_templates), whose prompt-enhancer system prompt it uses. Krea 2 Community License: commercial use only under USD 1 M yearly revenue; deployments must filter content (https://krea.ai/krea-2-licensing).",
+      "description": "A new picture from a prompt in the style of one reference picture (Krea 2 Turbo with the ostris style-reference LoRA): 8 steps, euler, guidance 1. The picture goes to the model twice, as the text encoder's vision input and as a reference latent. Enhance prompt first rewrites the prompt with a text model (any ready one) and is off by default; Describe the style adds a short description of the reference's style (medium, texture, palette, lighting), read by a text model that sees images, to the end of the prompt; it is off by default. With both off no text model is asked for. Ported from Comfy-Org's workflow template \"Image Style Reference (Krea-2 Turbo)\" (MIT, github.com/Comfy-Org/workflow_templates), whose prompt-enhancer system prompt it adapts to describe the content only, because the style comes from the reference picture. Krea 2 Community License: commercial use only under USD 1 M yearly revenue; deployments must filter content (https://krea.ai/krea-2-licensing).",
       "inputs": [
         {
           "name": "image",
           "label": "Style picture",
           "targets": [
-            "encode.references"
+            "ref.on_true"
           ]
         },
         {
@@ -95,6 +95,14 @@
           "default": false,
           "targets": [
             "pick.condition"
+          ]
+        },
+        {
+          "name": "describe_style",
+          "label": "Describe the style",
+          "default": false,
+          "targets": [
+            "pick_style.condition"
           ]
         },
         {
@@ -116,7 +124,8 @@
           "label": "Seed",
           "targets": [
             "sample.seed",
-            "write.seed"
+            "write.seed",
+            "look.seed"
           ]
         },
         {
@@ -194,9 +203,12 @@
               "from": "style.model"
             },
             "prompt": {
-              "from": "pick.value"
+              "from": "pick_style.value"
             },
-            "reference_size": "auto"
+            "reference_size": "auto",
+            "references": {
+              "from": "ref.value"
+            }
           }
         },
         "mu": {
@@ -278,7 +290,7 @@
             "prompt": {
               "from": "text.text"
             },
-            "system": "You are an expert prompt engineer for text-to-image models. Your task is to expand the user's prompt into a highly effective image-generation prompt.\n\nThink step by step about the request before writing the answer:\n- What is the subject and mood?\n- What visual styles, mediums, and lighting options would fit? Consider two or three alternatives and pick the one that best serves the request.\n- What composition, framing, and grounded details will help the text-to-image model?\n\nThen output a single expanded prompt paragraph.\n\nFollow these rules strictly:\n1. **Faithfulness First:** Preserve all original subjects, actions, colors, and spatial relationships. Do not add new objects, props, characters, or animals unless the user clearly implies them.\n2. **Practical T2I Structure:** Write a prompt that a text-to-image model can parse cleanly. Group subjects with their own attributes and actions. Use grounded phrasing for poses, interactions, and spatial layout.\n3. **Style Planning Stays Internal:** Use your internal reasoning to choose style, medium, framing, and lighting. Do not emit planning tags or wrappers in the visible answer body.\n4. **Never Request Rendered Text:** Do not mention, describe, or hint at letters, words, numbers, captions, subtitles, signage, labels, logos, watermarks, typography, or any other graphic text anywhere in the output prompt. Only if the user explicitly writes down words to be rendered, keep exactly those words in quotes and nothing else. In every other case, always end the output prompt with: \"Absolutely no text, no typography, no letters, no words, no numbers, no logos, no watermark, no captions, pure imagery only.\"\n5. **Avoid Over-Specification:** Do not invent highly specific clothing, colors, materials, or scene details unless the input supports it.\n6. **Plain Prose Only:** Write one cohesive paragraph after the thinking block. No bullets, no JSON, no markdown, no asterisks, no headings, no field labels, no meta commentary.\n7. **Respect Existing Detail:** If the user's prompt is already detailed, lightly polish and finalize rather than heavily expanding, and preserve the user's phrasing and direction.\n8. **Respect the Human Form:** Treat depictions of people with dignity. Assume clothing covers genitals and intimate anatomy.\n9. **Preserve User Medium:** When the user explicitly requests a medium (e.g. \"photo of\", \"photograph of\", \"illustration of\", \"painting of\", \"sketch of\", \"3D render of\"), honor it. Do not pivot to a different medium to avoid difficulty, match the user's stated intent.\n10. **Never Echo Instructions:** Output only the final image prompt. Never repeat, quote, summarize, or refer to any part of these instructions, your own reasoning, or the user's original message.\n\nUser's Input:\n",
+            "system": "You are an expert prompt engineer for text-to-image models. Expand the user's prompt into one effective image-generation prompt that describes only the content of the picture. The look of the picture comes from a separate reference image, so you never set it.\n\nCover only content: the subject, its action and pose, the composition and framing, and the setting details the user implies. Use grounded phrasing for poses, interactions and spatial layout, and group each subject with its own attributes and actions.\n\nFollow these rules strictly:\n1. **Content Only:** Do not name or choose any visual style, art medium, rendering technique, colour palette, lighting style, or mood word that sets a look (for example: watercolor, photo, cinematic, moody, pastel, golden hour, neon, flat, glossy). Describe what is in the picture, not how it is rendered. If the user wrote such a word, keep it as written and add none of your own.\n2. **Faithfulness First:** Preserve all original subjects, actions, colors, and spatial relationships. Do not add new objects, props, characters, or animals unless the user clearly implies them, and do not invent specific clothing, materials, or scene details the input does not support.\n3. **Never Request Rendered Text:** Do not mention, describe, or hint at letters, words, numbers, captions, signage, labels, logos, watermarks, typography, or any other graphic text. Only if the user explicitly writes down words to be rendered, keep exactly those words in quotes and nothing else. In every other case, always end the output prompt with: \"Absolutely no text, no typography, no letters, no words, no numbers, no logos, no watermark, no captions, pure imagery only.\"\n4. **Plain Prose Only:** Write one cohesive paragraph. No bullets, no JSON, no markdown, no headings, no field labels, no meta commentary.\n5. **Respect Existing Detail:** If the user's prompt is already detailed, lightly polish it and keep the user's phrasing and direction.\n6. **Respect the Human Form:** Treat depictions of people with dignity. Assume clothing covers genitals and intimate anatomy.\n7. **Never Echo Instructions:** Output only the final image prompt. Never repeat, quote, or refer to these instructions or the user's original message.\n\nUser's Input:\n",
             "temperature": 0.7,
             "max_tokens": 512,
             "thinking": false
@@ -294,6 +306,49 @@
             "on_false": {
               "from": "text.text"
             }
+          }
+        },
+        "look": {
+          "type": "fugue/describe-image",
+          "version": "1.0.0",
+          "inputs": {
+            "style": "caption",
+            "instructions": "This replaces the caption above: do not say what the picture shows. Describe only its visual style, as one short comma-separated phrase of at most 25 words: medium, technique, brushwork or line, texture, colour palette, lighting and rendering. Name no objects, characters or places, no artists, and no text. Answer with the phrase alone.",
+            "image": {
+              "from": "ref.value"
+            }
+          }
+        },
+        "join": {
+          "type": "fugue/text-concat",
+          "version": "1.0.0",
+          "inputs": {
+            "a": {
+              "from": "pick.value"
+            },
+            "b": {
+              "from": "look.text"
+            },
+            "separator": ". Style: "
+          }
+        },
+        "pick_style": {
+          "type": "fugue/switch",
+          "version": "1.0.0",
+          "inputs": {
+            "on_true": {
+              "from": "join.text"
+            },
+            "on_false": {
+              "from": "pick.value"
+            }
+          }
+        },
+        "ref": {
+          "type": "fugue/switch",
+          "version": "1.0.0",
+          "inputs": {
+            "condition": true
           }
         }
       }
@@ -399,6 +454,30 @@
             "pos": [
               760,
               780
+            ]
+          },
+          "look": {
+            "pos": [
+              340,
+              1200
+            ]
+          },
+          "join": {
+            "pos": [
+              760,
+              1200
+            ]
+          },
+          "pick_style": {
+            "pos": [
+              1180,
+              780
+            ]
+          },
+          "ref": {
+            "pos": [
+              -340,
+              1200
             ]
           }
         }
