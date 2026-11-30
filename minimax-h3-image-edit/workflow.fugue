@@ -76,7 +76,6 @@
       "from": "models.model"
      },
      "prompt": "Replace the vintage yellow taxi in <Picture 1> with a pastel pink ice-cream truck with a scalloped awning and a glowing service window, sitting in the same side profile at the curb.",
-     "negative_prompt": "low quality",
      "references": [
       {
        "from": "scale.image"
