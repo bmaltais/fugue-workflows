@@ -515,181 +515,181 @@
    },
    "rs": {
     "pos": [
-     560,
+     440,
      720
     ]
    },
    "size": {
     "pos": [
-     1100,
+     960,
      720
     ]
    },
    "lora0": {
     "pos": [
-     560,
+     440,
      0
     ]
    },
    "lora1": {
     "pos": [
-     1100,
+     960,
      0
     ]
    },
    "enc_front-right": {
     "pos": [
-     1640,
+     1500,
      0
     ]
    },
    "sample_front-right": {
     "pos": [
-     1980,
+     1840,
      0
     ]
    },
    "decode_front-right": {
     "pos": [
-     2320,
+     2180,
      0
     ]
    },
    "save_front-right": {
     "pos": [
-     2660,
+     2520,
      0
     ]
    },
    "enc_right-side": {
     "pos": [
-     1640,
+     1500,
      720
     ]
    },
    "sample_right-side": {
     "pos": [
-     1980,
+     1840,
      720
     ]
    },
    "decode_right-side": {
     "pos": [
-     2320,
+     2180,
      720
     ]
    },
    "save_right-side": {
     "pos": [
-     2660,
+     2520,
      720
     ]
    },
    "enc_left-side": {
     "pos": [
-     1640,
+     1500,
      1440
     ]
    },
    "sample_left-side": {
     "pos": [
-     1980,
+     1840,
      1440
     ]
    },
    "decode_left-side": {
     "pos": [
-     2320,
+     2180,
      1440
     ]
    },
    "save_left-side": {
     "pos": [
-     2660,
+     2520,
      1440
     ]
    },
    "enc_back": {
     "pos": [
-     1640,
+     1500,
      2160
     ]
    },
    "sample_back": {
     "pos": [
-     1980,
+     1840,
      2160
     ]
    },
    "decode_back": {
     "pos": [
-     2320,
+     2180,
      2160
     ]
    },
    "save_back": {
     "pos": [
-     2660,
+     2520,
      2160
     ]
    },
    "enc_from-above": {
     "pos": [
-     1640,
+     1500,
      2880
     ]
    },
    "sample_from-above": {
     "pos": [
-     1980,
+     1840,
      2880
     ]
    },
    "decode_from-above": {
     "pos": [
-     2320,
+     2180,
      2880
     ]
    },
    "save_from-above": {
     "pos": [
-     2660,
+     2520,
      2880
     ]
    },
    "enc_close-up": {
     "pos": [
-     1640,
+     1500,
      3600
     ]
    },
    "sample_close-up": {
     "pos": [
-     1980,
+     1840,
      3600
     ]
    },
    "decode_close-up": {
     "pos": [
-     2320,
+     2180,
      3600
     ]
    },
    "save_close-up": {
     "pos": [
-     2660,
+     2520,
      3600
     ]
    },
    "grid": {
     "pos": [
-     3000,
+     2860,
      1440
     ]
    },
    "save_grid": {
     "pos": [
-     3340,
+     3200,
      1440
     ]
    }
