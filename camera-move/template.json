@@ -1,0 +1,17 @@
+{
+  "title": "New camera angle (Qwen 2511)",
+  "description": "Your picture re-shot from another camera position: around the subject, higher or lower, closer or further, with the place kept. Qwen-Image-Edit-2511 with fal's multiple-angles LoRA (96 camera poses; your angles snap to the nearest) and the Lightning 4-step LoRA when Fast is on; it works best on objects and scenes, and a close portrait may come back as a new front view.",
+  "category": "edit",
+  "tags": [
+    "Qwen-Image-Edit",
+    "Camera angles",
+    "Multiple angles LoRA",
+    "Lightning",
+    "New view"
+  ],
+  "app": {
+    "title": "New camera angle",
+    "summary": "See your picture from another camera position.",
+    "kind": "image"
+  }
+}
