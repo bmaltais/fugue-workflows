@@ -1,3 +1,0 @@
-{"cases": [
-  {"name": "view", "inputs": {"image": "sample.png", "azimuth": 20, "elevation": 5, "distance": 0.9, "device": "cpu"}}
-]}

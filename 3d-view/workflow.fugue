@@ -3,7 +3,7 @@
   "app": {
     "format": 1,
     "title": "New view in 3D",
-    "description": "Moves the camera around your picture in 3D and fills in what the move uncovers. VGGT (non-commercial licence) finds the depth, the 3D View node draws the new view with black where nothing was seen, and Qwen-Image-Edit 2511 with the Gaussian Splash LoRA repairs the perspective and fills the black. Works best for turns under about 30 degrees; a large empty area may get things invented in it.",
+    "description": "Moves the camera around your picture in 3D and fills in what the move uncovers. VGGT (non-commercial licence) finds the depth and the camera, the 3D View node draws the new view with black where nothing was seen, and Qwen-Image-Edit 2511 with the Gaussian Splash LoRA repairs the perspective and fills the black. Drag in the 3D View node's view on the canvas to place the camera. Works best for turns under about 30 degrees; a large empty area may get things invented in it.",
     "defaultView": "app",
     "inputs": [
       {
@@ -85,7 +85,7 @@
         }
       },
       "view": {
-        "type": "io.github.bmaltais.fugue-3d-view/view-3d",
+        "type": "fugue/view-3d",
         "version": "1.0.0",
         "inputs": {
           "image": {
@@ -95,7 +95,7 @@
           "elevation": 0,
           "distance": 1,
           "model": {
-            "resource": "io.github.bmaltais.fugue-3d-view/vggt-model",
+            "resource": "fugue/vggt-model",
             "name": "vggt_fp16.onnx",
             "hash": "sha256:11cd925f23b9796a863e02dbfb17f5fc037a89430ad94f5a6fc19d6512b1c599"
           },
@@ -469,24 +469,12 @@
         "size": 236117040
       },
       {
-        "resource": "io.github.bmaltais.fugue-3d-view/vggt-model",
+        "resource": "fugue/vggt-model",
         "name": "vggt_fp16.onnx",
         "hash": "sha256:11cd925f23b9796a863e02dbfb17f5fc037a89430ad94f5a6fc19d6512b1c599",
         "source": "https://huggingface.co/akretz/VGGT-1B-onnx/resolve/9d8057a9b97dd0892c5abe09e8c506fa65085415/vggt_fp16.onnx",
         "size": 4429215
-      },
-      {
-        "resource": "io.github.bmaltais.fugue-3d-view/vggt-model",
-        "name": "vggt_fp16.onnx_data",
-        "hash": "sha256:1054d341b8dee016dc7a2b1c2f1515d138d567472a4cbef4971b546f2cc3cce9",
-        "source": "https://huggingface.co/akretz/VGGT-1B-onnx/resolve/9d8057a9b97dd0892c5abe09e8c506fa65085415/vggt_fp16.onnx_data",
-        "size": 2385071170
       }
-    ],
-    "packs": {
-      "io.github.bmaltais.fugue-3d-view": {
-        "version": "1.0.0"
-      }
-    }
+    ]
   }
 }
