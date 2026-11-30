@@ -1,0 +1,480 @@
+{
+  "fugue": 1,
+  "app": {
+    "format": 1,
+    "title": "New view in 3D",
+    "description": "Moves the camera around your picture in 3D and fills in what the move uncovers. VGGT (non-commercial licence) finds the depth and the camera, the 3D View node draws the new view with black where nothing was seen, and Qwen-Image-Edit 2511 with the Gaussian Splash LoRA repairs the perspective and fills the black. Drag in the 3D View node's view on the canvas to place the camera. Works best for turns under about 30 degrees; a large empty area may get things invented in it.",
+    "defaultView": "app",
+    "inputs": [
+      {
+        "role": "image",
+        "name": "picture",
+        "targets": [
+          "load.file"
+        ],
+        "label": "Your picture"
+      },
+      {
+        "name": "azimuth",
+        "targets": [
+          "view.azimuth"
+        ],
+        "label": "Turn around the middle (degrees; right is positive)",
+        "min": -90,
+        "max": 90
+      },
+      {
+        "name": "elevation",
+        "targets": [
+          "view.elevation"
+        ],
+        "label": "Camera height (degrees; up looks down on the scene)",
+        "min": -45,
+        "max": 60
+      },
+      {
+        "name": "distance",
+        "targets": [
+          "view.distance"
+        ],
+        "label": "Distance (1 is the original, less is closer)",
+        "min": 0.6,
+        "max": 1.6
+      },
+      {
+        "name": "blank_areas",
+        "targets": [
+          "view.blank_areas"
+        ],
+        "label": "Blank areas (black is what the LoRA was trained with; smooth spreads the colours around into them)"
+      },
+      {
+        "role": "prompt",
+        "targets": [
+          "fill.prompt"
+        ],
+        "label": "Scene description (keep the first words; adding what the scene holds, e.g. an empty reading room, no people, keeps the fill in check)"
+      },
+      {
+        "role": "seed",
+        "targets": [
+          "fill.seed"
+        ],
+        "label": "Seed",
+        "section": "Advanced"
+      }
+    ],
+    "outputs": [
+      {
+        "node": "save",
+        "label": "New view"
+      },
+      {
+        "node": "show_view",
+        "label": "The view before the fill"
+      }
+    ]
+  },
+  "graph": {
+    "nodes": {
+      "load": {
+        "type": "fugue/load-image",
+        "version": "1.1.0",
+        "inputs": {
+          "file": "inputs/reading-nook.jpg"
+        }
+      },
+      "view": {
+        "type": "fugue/view-3d",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "load.image"
+          },
+          "azimuth": 20,
+          "elevation": 0,
+          "distance": 1,
+          "model": {
+            "resource": "fugue/vggt-model",
+            "name": "vggt_fp16.onnx",
+            "hash": "sha256:11cd925f23b9796a863e02dbfb17f5fc037a89430ad94f5a6fc19d6512b1c599"
+          },
+          "blank_areas": "black"
+        }
+      },
+      "show_view": {
+        "type": "fugue/preview",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "view.view"
+          }
+        }
+      },
+      "save": {
+        "type": "fugue/save-image",
+        "version": "1.1.0",
+        "inputs": {
+          "image": {
+            "from": "fill.image"
+          },
+          "name": "3d-view/new-view"
+        }
+      },
+      "fill": {
+        "type": "local/fill-holes",
+        "version": "1.0.0",
+        "inputs": {
+          "view": {
+            "from": "view.view"
+          },
+          "original": {
+            "from": "load.image"
+          },
+          "prompt": "高斯泼溅,参考图2的场景图，修复图1的场景图透视并修复空白区域",
+          "seed": 776,
+          "reference": {
+            "from": "load.image"
+          }
+        }
+      }
+    }
+  },
+  "groups": {
+    "local/fill-holes": {
+      "name": "Fill Holes",
+      "version": "1.0.0",
+      "category": "Image/Edit",
+      "description": "Repairs a rendered view: fills the blank areas a camera move uncovers and fixes the perspective, with Qwen-Image-Edit 2511, the Lightning LoRA and the Gaussian Splash LoRA (Apache-2.0, dx8152), which was trained on a view with blanks as picture 1 and the original scene as picture 2. A Color Match then moves the result's colors to `reference` (the original photo: same scene, so it undoes the model's color drift); leave `reference` unconnected to skip it.",
+      "inputs": [
+        {
+          "name": "view",
+          "label": "View with blank areas",
+          "targets": [
+            "rs_view.image"
+          ]
+        },
+        {
+          "name": "original",
+          "label": "Original picture",
+          "targets": [
+            "rs_orig.image"
+          ]
+        },
+        {
+          "name": "prompt",
+          "label": "Scene description",
+          "default": "高斯泼溅,参考图2的场景图，修复图1的场景图透视并修复空白区域",
+          "targets": [
+            "encode.prompt"
+          ]
+        },
+        {
+          "name": "seed",
+          "label": "Seed",
+          "targets": [
+            "sample.seed"
+          ]
+        },
+        {
+          "name": "reference",
+          "label": "Color reference (optional)",
+          "targets": [
+            "match.reference"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "label": "Image",
+          "from": "match.image"
+        }
+      ],
+      "nodes": {
+        "models": {
+          "type": "fugue/load-models",
+          "version": "1.2.0",
+          "inputs": {
+            "diffusion_model": {
+              "resource": "fugue/diffusion-model",
+              "name": "qwen-image-edit-2511-Q4_K_M.gguf",
+              "hash": "sha256:8677bac90627adbbc11efab87b1870e701c4eb3689ee865a3de8ab81b705a723"
+            },
+            "text_encoder": {
+              "resource": "fugue/text-encoder",
+              "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+              "hash": "sha256:cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4"
+            },
+            "vae": {
+              "resource": "fugue/vae",
+              "name": "qwen_image_vae.safetensors",
+              "hash": "sha256:a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f"
+            }
+          }
+        },
+        "splash": {
+          "type": "fugue/apply-lora",
+          "version": "1.0.0",
+          "inputs": {
+            "model": {
+              "from": "models.model"
+            },
+            "lora": {
+              "resource": "fugue/lora",
+              "name": "qwen/qwen-edit-2511-gaussian-splash-sharp.safetensors",
+              "hash": "sha256:3e908bd8f13f5e4370b718c586a9fc0943f4a1b72502dfb187781da8c763c21e"
+            },
+            "strength": 1.0
+          }
+        },
+        "lightning": {
+          "type": "fugue/apply-lora",
+          "version": "1.0.0",
+          "inputs": {
+            "model": {
+              "from": "splash.model"
+            },
+            "lora": {
+              "resource": "fugue/lora",
+              "name": "qwen/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+              "hash": "sha256:22226e8d05d354bb356627d428809f5afd7819399b077238a2b70a82883a904f"
+            },
+            "strength": 1.0
+          }
+        },
+        "rs_view": {
+          "type": "fugue/resize-megapixels",
+          "version": "1.0.0",
+          "inputs": {
+            "megapixels": 1
+          }
+        },
+        "rs_orig": {
+          "type": "fugue/resize-megapixels",
+          "version": "1.0.0",
+          "inputs": {
+            "megapixels": 1
+          }
+        },
+        "size": {
+          "type": "fugue/empty-latent",
+          "version": "1.0.0",
+          "inputs": {
+            "width": {
+              "from": "rs_view.width"
+            },
+            "height": {
+              "from": "rs_view.height"
+            }
+          }
+        },
+        "encode": {
+          "type": "fugue/text-encode",
+          "version": "1.3.0",
+          "inputs": {
+            "model": {
+              "from": "lightning.model"
+            },
+            "reference_size": "exact",
+            "references": [
+              {
+                "from": "rs_view.image"
+              },
+              {
+                "from": "rs_orig.image"
+              }
+            ]
+          }
+        },
+        "sample": {
+          "type": "fugue/sampler",
+          "version": "1.6.0",
+          "inputs": {
+            "model": {
+              "from": "lightning.model"
+            },
+            "conditioning": {
+              "from": "encode.conditioning"
+            },
+            "latent": {
+              "from": "size.latent"
+            },
+            "steps": 4,
+            "guidance": 1,
+            "sampler": "euler",
+            "scheduler": "simple",
+            "flow_shift": 3.1
+          }
+        },
+        "decode": {
+          "type": "fugue/vae-decode",
+          "version": "1.0.0",
+          "inputs": {
+            "latent": {
+              "from": "sample.latent"
+            }
+          }
+        },
+        "match": {
+          "type": "fugue/color-match",
+          "version": "1.2.0",
+          "inputs": {
+            "image": {
+              "from": "decode.image"
+            },
+            "strength": 1,
+            "method": "reinhard"
+          }
+        }
+      }
+    }
+  },
+  "layout": {
+    "nodes": {
+      "load": {
+        "pos": [
+          0,
+          0
+        ]
+      },
+      "view": {
+        "pos": [
+          360,
+          0
+        ]
+      },
+      "fill": {
+        "pos": [
+          720,
+          0
+        ]
+      },
+      "show_view": {
+        "pos": [
+          720,
+          520
+        ]
+      },
+      "save": {
+        "pos": [
+          1080,
+          0
+        ]
+      }
+    },
+    "groups": {
+      "local/fill-holes": {
+        "nodes": {
+          "models": {
+            "pos": [
+              0,
+              0
+            ]
+          },
+          "splash": {
+            "pos": [
+              0,
+              420
+            ]
+          },
+          "lightning": {
+            "pos": [
+              340,
+              420
+            ]
+          },
+          "rs_view": {
+            "pos": [
+              0,
+              840
+            ]
+          },
+          "rs_orig": {
+            "pos": [
+              340,
+              840
+            ]
+          },
+          "size": {
+            "pos": [
+              680,
+              840
+            ]
+          },
+          "encode": {
+            "pos": [
+              680,
+              0
+            ]
+          },
+          "sample": {
+            "pos": [
+              1020,
+              0
+            ]
+          },
+          "decode": {
+            "pos": [
+              1360,
+              0
+            ]
+          },
+          "match": {
+            "pos": [
+              1700,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "resource": "fugue/diffusion-model",
+        "name": "qwen-image-edit-2511-Q4_K_M.gguf",
+        "hash": "sha256:8677bac90627adbbc11efab87b1870e701c4eb3689ee865a3de8ab81b705a723",
+        "source": "https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF/resolve/0d33d9692b4b26212297240d87b0d4719aa4fd06/qwen-image-edit-2511-Q4_K_M.gguf",
+        "size": 13244758624
+      },
+      {
+        "resource": "fugue/text-encoder",
+        "name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "hash": "sha256:cb5636d852a0ea6a9075ab1bef496c0db7aef13c02350571e388aea959c5c0b4",
+        "source": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "size": 9384670680
+      },
+      {
+        "resource": "fugue/vae",
+        "name": "qwen_image_vae.safetensors",
+        "hash": "sha256:a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+        "source": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/1f12b17be14c89b026c51a91d67c32f84bb047bc/split_files/vae/qwen_image_vae.safetensors",
+        "size": 253806246
+      },
+      {
+        "resource": "fugue/lora",
+        "name": "qwen/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "hash": "sha256:22226e8d05d354bb356627d428809f5afd7819399b077238a2b70a82883a904f",
+        "source": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/107d238d68b8387e32843d0b4a2e24ceb0d3ad86/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "size": 849608296
+      },
+      {
+        "resource": "fugue/lora",
+        "name": "qwen/qwen-edit-2511-gaussian-splash-sharp.safetensors",
+        "hash": "sha256:3e908bd8f13f5e4370b718c586a9fc0943f4a1b72502dfb187781da8c763c21e",
+        "source": "https://huggingface.co/dx8152/Qwen-Image-Edit-2511-Gaussian-Splash/resolve/b9437a9942c430dd835ad50f33588e4c7f95fcdf/%E9%AB%98%E6%96%AF%E6%B3%BC%E6%BA%85-Sharp.safetensors",
+        "size": 236117040
+      },
+      {
+        "resource": "fugue/vggt-model",
+        "name": "vggt_fp16.onnx",
+        "hash": "sha256:11cd925f23b9796a863e02dbfb17f5fc037a89430ad94f5a6fc19d6512b1c599",
+        "source": "https://huggingface.co/akretz/VGGT-1B-onnx/resolve/9d8057a9b97dd0892c5abe09e8c506fa65085415/vggt_fp16.onnx",
+        "size": 4429215
+      }
+    ]
+  }
+}
