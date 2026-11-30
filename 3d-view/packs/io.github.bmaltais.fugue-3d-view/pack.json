@@ -1,0 +1,15 @@
+{
+  "manifest": 1,
+  "id": "io.github.bmaltais.fugue-3d-view",
+  "version": "1.0.0",
+  "name": "3D View",
+  "description": "Shows a picture from another camera position: VGGT (Meta, CC-BY-NC-4.0, non-commercial) estimates the depth and the camera of the picture, the node moves the camera around the middle of the picture and draws the points it sees; what was hidden stays black, with a mask of it, for an edit model to fill. ONNX Runtime (MIT) on the CPU or an NVIDIA GPU, in the pack's own Python environment. Nothing is bundled: the model is downloaded from the model picker after a question that names its licence.",
+  "license": "MIT",
+  "nodes": ["view-3d"],
+  "types": [
+    {"id": "io.github.bmaltais.fugue-3d-view/vggt-model", "version": 1, "kind": "resource",
+     "name": "VGGT model", "extensions": [".onnx", ".onnx_data"], "folders": ["vggt"]}
+  ],
+  "setup": {"command": ["uv", "sync", "--no-dev", "--extra", "cuda"],
+            "description": "Create the pack's Python environment (ONNX Runtime for an NVIDIA GPU, NumPy, Pillow) in its folder; needs uv and the network. On a machine with no NVIDIA GPU run `uv sync --no-dev --extra cpu` in the pack folder instead."}
+}

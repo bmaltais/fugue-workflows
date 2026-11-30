@@ -1,0 +1,18 @@
+{
+  "title": "New view in 3D",
+  "description": "Your picture seen from another camera position, with what the move uncovers filled in: VGGT builds the 3D (non-commercial licence, CC-BY-NC-4.0), the 3D View node draws the view, and Qwen-Image-Edit-2511 with the Gaussian Splash LoRA (Apache-2.0) and the Lightning LoRA repairs it. Needs the 3D View pack, which this template offers to install; sliders only for now, best under about 30 degrees.",
+  "category": "edit",
+  "tags": [
+    "3D",
+    "Camera",
+    "New view",
+    "Qwen-Image-Edit",
+    "Gaussian Splash",
+    "VGGT"
+  ],
+  "app": {
+    "title": "New view in 3D",
+    "summary": "See your picture from another camera position, in 3D.",
+    "kind": "image"
+  }
+}
