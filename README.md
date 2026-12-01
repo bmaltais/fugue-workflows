@@ -61,6 +61,10 @@ One folder per template; the folder's name is its id.
   task bar lists it (category `canvas`, by convention). The block names the inputs the canvas fills in (design:
   `docs/canvas-actions-design.md` in the fugue repo); `generative-fill` is the model (`harmonize` is a second: its prompt is optional and its selection too; `refine`, `remove` and `expand` follow, Expand with `selection: "bounds"`: the bar grows the canvas first). It is part of the workflow
   file, so it travels with every copy; it opens from Browse templates as a plain workflow too.
+- `select-subject` and `select-words` are **select actions**: they end in one Canvas Select (`fugue/canvas-select`), so their result is the
+  canvas's selection and no layer. The Canvas view finds them by these ids (Select > Select subject…, Select by words…). **Merge them only
+  when a Fugue with that node and the Canvas view's landing is released**: an older Fugue lacks the node, so it lists neither, as a
+  template or as an action ("Which template wins" above; checked with 0.1.0), and nothing of it changes.
 - A template whose `workflow.fugue` has a top-level `app` block is also an **app**: Fugue's App view shows the block's
   inputs as one simple form with a Run button, and `fugue app info|run <id>` reads it (spec 4.9 and 11.10 in the fugue repo).
   `template.json` may carry `"app": {"title", "summary", "kind"}` for the card (`true` takes them from the block, `false`
@@ -76,7 +80,7 @@ One folder per template; the folder's name is its id.
   - the node versions it was made with. A Fugue that lacks a built-in node, or has an older minor
     of it, does not list the template.
 - A template that needs a pack carries it as `<id>/packs/<pack id>/` (a copy of the pack folder without its tests),
-  so the window can offer to install it; `remove-background` and `pose-from-description-keep-background` carry `io.github.bmaltais.fugue-remove-background`, `flux2-klein-9b-da-edit-depth` carries `io.github.bmaltais.fugue-depth`,
+  so the window can offer to install it; `remove-background`, `remove-background-action`, `select-subject` and `pose-from-description-keep-background` carry `io.github.bmaltais.fugue-remove-background`, `select-words` carries `io.github.bmaltais.fugue-segment`, `flux2-klein-9b-da-edit-depth` carries `io.github.bmaltais.fugue-depth`,
   copied from `examples/packs/` in the fugue repo. Copy it again when the pack changes, and keep `requires.packs`
   at the same version.
 - No models in this repo. Sample pictures are small JPEGs.

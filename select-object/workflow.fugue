@@ -1,0 +1,168 @@
+{
+  "fugue": 1,
+  "action": {
+    "name": "Select object",
+    "description": "Click an object in the picture and its outline becomes the selection (SAM 2.1); drag a box around it to select the whole object. A click gives the part under it. No layer is added: the result is the selection.",
+    "glyph": "square-dashed-mouse-pointer",
+    "selection": "none",
+    "format": 2,
+    "region": "region",
+    "inputs": [
+      {
+        "role": "include_points",
+        "targets": [
+          "points.include"
+        ]
+      },
+      {
+        "role": "include_box",
+        "targets": [
+          "points.box"
+        ]
+      },
+      {
+        "role": "model",
+        "targets": [
+          "cut.model"
+        ],
+        "section": "Advanced"
+      },
+      {
+        "name": "soft",
+        "targets": [
+          "cut.soft"
+        ],
+        "label": "Soft edge",
+        "section": "Advanced"
+      }
+    ]
+  },
+  "graph": {
+    "nodes": {
+      "region": {
+        "type": "fugue/canvas-region",
+        "version": "1.4.0",
+        "inputs": {
+          "canvas": "",
+          "revision": "head",
+          "layer": "",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "padding": 0,
+          "scale": 1,
+          "max_megapixels": 4,
+          "feather": 0,
+          "multiple": 1
+        }
+      },
+      "points": {
+        "type": "fugue/region-points",
+        "version": "1.0.0",
+        "inputs": {
+          "include": "",
+          "exclude": "",
+          "stitch": {
+            "from": "region.stitch"
+          }
+        }
+      },
+      "cut": {
+        "type": "io.github.bmaltais.fugue-segment/segment",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "region.image"
+          },
+          "model": {
+            "hash": "sha256:c602cb3f6fd297312a415f885f0df3f0eef9fbb334b069c9d30e828f2ae7c69a",
+            "name": "sam2.1_hiera_tiny_20260221.zip",
+            "resource": "io.github.bmaltais.fugue-segment/sam2-model"
+          },
+          "positive": {
+            "from": "points.include"
+          },
+          "box": {
+            "from": "points.box"
+          }
+        }
+      },
+      "select": {
+        "type": "fugue/canvas-select",
+        "version": "1.0.0",
+        "inputs": {
+          "canvas": {
+            "from": "region.canvas"
+          },
+          "mask": {
+            "from": "cut.mask"
+          },
+          "stitch": {
+            "from": "region.stitch"
+          }
+        }
+      },
+      "preview": {
+        "type": "fugue/preview",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "cut.mask"
+          }
+        }
+      }
+    }
+  },
+  "layout": {
+    "nodes": {
+      "region": {
+        "pos": [
+          0,
+          0
+        ]
+      },
+      "points": {
+        "pos": [
+          380,
+          0
+        ]
+      },
+      "cut": {
+        "pos": [
+          760,
+          0
+        ]
+      },
+      "select": {
+        "pos": [
+          1140,
+          0
+        ]
+      },
+      "preview": {
+        "pos": [
+          1520,
+          0
+        ]
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "hash": "sha256:c602cb3f6fd297312a415f885f0df3f0eef9fbb334b069c9d30e828f2ae7c69a",
+        "name": "sam2.1_hiera_tiny_20260221.zip",
+        "resource": "io.github.bmaltais.fugue-segment/sam2-model",
+        "size": 116507723,
+        "source": "https://huggingface.co/vietanhdev/segment-anything-2.1-onnx-models/resolve/6a3ac868340a3196a349050a6efae22a5acc0330/sam2.1_hiera_tiny_20260221.zip"
+      }
+    ],
+    "packs": {
+      "io.github.bmaltais.fugue-segment": {
+        "version": "1.1.0"
+      }
+    }
+  }
+}
