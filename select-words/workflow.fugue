@@ -2,9 +2,9 @@
   "fugue": 1,
   "action": {
     "name": "Select by words",
-    "description": "Selects everything in the picture that matches what you name, such as the red mug (GroundingDINO and SAM 2.1). No layer is added: the result is the selection.",
+    "description": "Selects everything in the picture, or in the area you selected, that matches what you name, such as the red mug (GroundingDINO and SAM 2.1). No layer is added: the result is the selection.",
     "glyph": "circle-dashed",
-    "selection": "none",
+    "selection": "optional",
     "format": 1,
     "region": "region",
     "inputs": [
@@ -25,7 +25,7 @@
       {
         "name": "most",
         "targets": [
-          "find.max_results"
+          "keep.most"
         ],
         "label": "Most matches",
         "section": "Advanced"
@@ -68,7 +68,7 @@
           "y": 0,
           "width": 0,
           "height": 0,
-          "padding": 0,
+          "padding": 64,
           "scale": 1,
           "max_megapixels": 0,
           "feather": 0,
@@ -90,6 +90,20 @@
           "query": ""
         }
       },
+      "keep": {
+        "type": "fugue/keep-boxes",
+        "version": "1.0.0",
+        "inputs": {
+          "boxes": {
+            "from": "find.boxes"
+          },
+          "mask": {
+            "from": "region.mask"
+          },
+          "overlap": 0.5,
+          "most": 0
+        }
+      },
       "cut": {
         "type": "io.github.bmaltais.fugue-segment/segment",
         "version": "1.0.0",
@@ -103,7 +117,7 @@
             "resource": "io.github.bmaltais.fugue-segment/sam2-model"
           },
           "box": {
-            "from": "find.boxes"
+            "from": "keep.boxes"
           }
         }
       },
@@ -147,21 +161,27 @@
           0
         ]
       },
-      "cut": {
+      "keep": {
         "pos": [
           760,
           0
         ]
       },
-      "select": {
+      "cut": {
         "pos": [
           1140,
           0
         ]
       },
-      "preview": {
+      "select": {
         "pos": [
           1520,
+          0
+        ]
+      },
+      "preview": {
+        "pos": [
+          1900,
           0
         ]
       }

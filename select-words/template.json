@@ -1,6 +1,6 @@
 {
   "title": "Select by words: what you name on a canvas, as its selection",
-  "description": "A canvas action: Select > Select by words… in the Canvas view finds what you name (\"the red mug\"; several things separated by commas), and selects every match: GroundingDINO finds it, SAM 2.1 cuts it out. No layer is added and nothing on the canvas changes; Undo brings back the selection before. Needs the Segment pack, which the task bar offers to install, and two models, 477 MB in all (Apache-2.0, credit to IDEA-Research and Meta), it offers to download. The Canvas view lists it; open it here to edit the workflow.",
+  "description": "A canvas action: Select > Select by words… in the Canvas view finds what you name (\"the red mug\"; several things separated by commas), and selects every match: GroundingDINO finds it, SAM 2.1 cuts it out. With an area selected it looks only there, so you can pick one of several. No layer is added and nothing on the canvas changes; Undo brings back the selection before. Needs the Segment pack, which the task bar offers to install, and two models, 477 MB in all (Apache-2.0, credit to IDEA-Research and Meta), it offers to download. The Canvas view lists it; open it here to edit the workflow.",
   "category": "canvas",
   "tags": [
     "Select by words",
