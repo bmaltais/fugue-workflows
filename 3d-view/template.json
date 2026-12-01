@@ -1,6 +1,6 @@
 {
   "title": "New view in 3D",
-  "description": "Your picture seen from another camera position, with what the move uncovers filled in: VGGT builds the 3D (non-commercial licence, CC-BY-NC-4.0), the built-in 3D View node draws the view (drag in its view on the canvas to place the camera), and Qwen-Image-Edit-2511 with the Gaussian Splash LoRA (Apache-2.0) and the Lightning LoRA repairs it. Best under about 30 degrees.",
+  "description": "Your picture seen from another camera position, with what the move uncovers filled in: VGGT builds the 3D (non-commercial licence, CC-BY-NC-4.0), the built-in 3D View node draws the view (drag in its view on the canvas to place the camera, or pick another shape than your picture's), and Qwen-Image-Edit-2511 with the Gaussian Splash LoRA (Apache-2.0) and the Lightning LoRA repairs it. Best under about 30 degrees.",
   "category": "edit",
   "tags": [
     "3D",
