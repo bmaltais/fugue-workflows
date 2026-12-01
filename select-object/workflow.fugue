@@ -15,12 +15,6 @@
         ]
       },
       {
-        "role": "exclude_points",
-        "targets": [
-          "points.exclude"
-        ]
-      },
-      {
         "role": "include_box",
         "targets": [
           "points.box"
@@ -88,9 +82,6 @@
           },
           "positive": {
             "from": "points.include"
-          },
-          "negative": {
-            "from": "points.exclude"
           },
           "box": {
             "from": "points.box"
