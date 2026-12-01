@@ -42,6 +42,23 @@
         "max": 1.6
       },
       {
+        "name": "aspect",
+        "targets": [
+          "view.aspect"
+        ],
+        "choices": [
+          "photo",
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "16:9",
+          "9:16"
+        ],
+        "label": "Shape of the new picture (photo keeps yours; another one shows more of the scene beside it or above and below it)"
+      },
+      {
         "name": "blank_areas",
         "targets": [
           "view.blank_areas"
@@ -86,7 +103,7 @@
       },
       "view": {
         "type": "fugue/view-3d",
-        "version": "1.0.0",
+        "version": "1.2.0",
         "inputs": {
           "image": {
             "from": "load.image"
@@ -94,6 +111,7 @@
           "azimuth": 20,
           "elevation": 0,
           "distance": 1,
+          "aspect": "photo",
           "model": {
             "resource": "fugue/vggt-model",
             "name": "vggt_fp16.onnx",
