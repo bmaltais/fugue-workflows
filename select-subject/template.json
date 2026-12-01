@@ -1,0 +1,12 @@
+{
+  "title": "Select subject: the subject of a canvas, as its selection",
+  "description": "A canvas action: Select > Select subject… in the Canvas view finds the subject of the picture (BiRefNet) and selects it, soft edge kept, for Generative fill, a layer mask or anything else that works on a selection. No layer is added and nothing on the canvas changes; Undo brings back the selection before. Needs the Remove Background pack, which the task bar offers to install, and a 224 MB model (MIT) it offers to download. The Canvas view lists it; open it here to edit the workflow.",
+  "category": "canvas",
+  "tags": [
+    "Select subject",
+    "Selection",
+    "Cutout",
+    "Canvas",
+    "Canvas action"
+  ]
+}

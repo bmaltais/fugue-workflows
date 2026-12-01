@@ -1,0 +1,194 @@
+{
+  "fugue": 1,
+  "action": {
+    "name": "Select by words",
+    "description": "Selects everything in the picture that matches what you name, such as the red mug (GroundingDINO and SAM 2.1). No layer is added: the result is the selection.",
+    "glyph": "circle-dashed",
+    "selection": "none",
+    "format": 1,
+    "region": "region",
+    "inputs": [
+      {
+        "role": "prompt",
+        "targets": [
+          "find.query"
+        ]
+      },
+      {
+        "name": "threshold",
+        "targets": [
+          "find.threshold"
+        ],
+        "label": "Threshold",
+        "section": "Advanced"
+      },
+      {
+        "name": "most",
+        "targets": [
+          "find.max_results"
+        ],
+        "label": "Most matches",
+        "section": "Advanced"
+      },
+      {
+        "name": "finder",
+        "targets": [
+          "find.model"
+        ],
+        "label": "Finder",
+        "section": "Advanced"
+      },
+      {
+        "role": "model",
+        "targets": [
+          "cut.model"
+        ],
+        "section": "Advanced"
+      },
+      {
+        "name": "soft",
+        "targets": [
+          "cut.soft"
+        ],
+        "label": "Soft edge",
+        "section": "Advanced"
+      }
+    ]
+  },
+  "graph": {
+    "nodes": {
+      "region": {
+        "type": "fugue/canvas-region",
+        "version": "1.4.0",
+        "inputs": {
+          "canvas": "",
+          "revision": "head",
+          "layer": "",
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "padding": 0,
+          "scale": 1,
+          "max_megapixels": 0,
+          "feather": 0,
+          "multiple": 1
+        }
+      },
+      "find": {
+        "type": "io.github.bmaltais.fugue-segment/find-by-text",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "region.image"
+          },
+          "model": {
+            "hash": "sha256:04c18d2db35569f11c47732f2e05ed3a71559a8903823fc581e90b0e3168c9ff",
+            "name": "grounding-dino-tiny_fp16.onnx",
+            "resource": "io.github.bmaltais.fugue-segment/grounding-dino-model"
+          },
+          "query": ""
+        }
+      },
+      "cut": {
+        "type": "io.github.bmaltais.fugue-segment/segment",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "region.image"
+          },
+          "model": {
+            "hash": "sha256:c602cb3f6fd297312a415f885f0df3f0eef9fbb334b069c9d30e828f2ae7c69a",
+            "name": "sam2.1_hiera_tiny_20260221.zip",
+            "resource": "io.github.bmaltais.fugue-segment/sam2-model"
+          },
+          "box": {
+            "from": "find.boxes"
+          }
+        }
+      },
+      "select": {
+        "type": "fugue/canvas-select",
+        "version": "1.0.0",
+        "inputs": {
+          "canvas": {
+            "from": "region.canvas"
+          },
+          "mask": {
+            "from": "cut.mask"
+          },
+          "stitch": {
+            "from": "region.stitch"
+          }
+        }
+      },
+      "preview": {
+        "type": "fugue/preview",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "find.preview"
+          }
+        }
+      }
+    }
+  },
+  "layout": {
+    "nodes": {
+      "region": {
+        "pos": [
+          0,
+          0
+        ]
+      },
+      "find": {
+        "pos": [
+          380,
+          0
+        ]
+      },
+      "cut": {
+        "pos": [
+          760,
+          0
+        ]
+      },
+      "select": {
+        "pos": [
+          1140,
+          0
+        ]
+      },
+      "preview": {
+        "pos": [
+          1520,
+          0
+        ]
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "hash": "sha256:04c18d2db35569f11c47732f2e05ed3a71559a8903823fc581e90b0e3168c9ff",
+        "name": "grounding-dino-tiny_fp16.onnx",
+        "resource": "io.github.bmaltais.fugue-segment/grounding-dino-model",
+        "size": 360393267,
+        "source": "https://huggingface.co/onnx-community/grounding-dino-tiny-ONNX/resolve/ff690b0a8050566c290287545bd059350f3e9096/onnx/model_fp16.onnx"
+      },
+      {
+        "hash": "sha256:c602cb3f6fd297312a415f885f0df3f0eef9fbb334b069c9d30e828f2ae7c69a",
+        "name": "sam2.1_hiera_tiny_20260221.zip",
+        "resource": "io.github.bmaltais.fugue-segment/sam2-model",
+        "size": 116507723,
+        "source": "https://huggingface.co/vietanhdev/segment-anything-2.1-onnx-models/resolve/6a3ac868340a3196a349050a6efae22a5acc0330/sam2.1_hiera_tiny_20260221.zip"
+      }
+    ],
+    "packs": {
+      "io.github.bmaltais.fugue-segment": {
+        "version": "1.1.0"
+      }
+    }
+  }
+}
