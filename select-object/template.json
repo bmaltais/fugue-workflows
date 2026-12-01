@@ -1,0 +1,13 @@
+{
+  "title": "Select object: click an object on a canvas, as its selection",
+  "description": "A canvas action: pick Object select in the Canvas view and click an object; SAM 2.1 cuts it out and its outline becomes the selection, ready for Generative fill, a layer mask or anything else that works on a selection. A click selects the part under it (a shirt, a skirt); points on two parts of one object give the whole object, and points to leave out refine it (fugue canvas act <canvas> select-object --point x,y --exclude x,y). Points are in the canvas's pixels and Points in Region puts them where the model sees them, so a big canvas (over 4 MP, shrunk first) works too. No layer is added and nothing on the canvas changes; Undo brings back the selection before. Needs the Segment pack, which the task bar offers to install, and one 117 MB model (Apache-2.0, credit to Meta) it offers to download. The Canvas view lists it; open it here to edit the workflow.",
+  "category": "canvas",
+  "tags": [
+    "Select object",
+    "Selection",
+    "Segment",
+    "Click",
+    "Canvas",
+    "Canvas action"
+  ]
+}
