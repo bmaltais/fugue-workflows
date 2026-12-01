@@ -2,7 +2,7 @@
   "fugue": 1,
   "action": {
     "name": "Select object",
-    "description": "Click an object in the picture and its outline becomes the selection (SAM 2.1). No layer is added: the result is the selection.",
+    "description": "Click an object in the picture and its outline becomes the selection (SAM 2.1); drag a box around it to select the whole object. A click gives the part under it. No layer is added: the result is the selection.",
     "glyph": "square-dashed-mouse-pointer",
     "selection": "none",
     "format": 2,
@@ -18,6 +18,12 @@
         "role": "exclude_points",
         "targets": [
           "points.exclude"
+        ]
+      },
+      {
+        "role": "include_box",
+        "targets": [
+          "points.box"
         ]
       },
       {
@@ -85,6 +91,9 @@
           },
           "negative": {
             "from": "points.exclude"
+          },
+          "box": {
+            "from": "points.box"
           }
         }
       },
