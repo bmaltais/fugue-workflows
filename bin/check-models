@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """The curated model catalog, models/*.json (fugue-workflows #65): what CI checks for every catalog file.
 
-  bin/check-models [--root DIR] [--draft] [--offline] [--hub URL]
+  bin/check-models [--root DIR] [--draft] [--offline] [--hub URL] [--budget SECONDS]
+
+Fugue's own reading of the files (the family its table gives, the version limits, the templates' models against the catalog) is
+`fugue model check-catalog <models folder> --templates <folder>`, which CI runs too (check.yml, the job that builds Fugue): the one
+judge of what a person's Fugue would accept. This script checks the shape in its own words, the publishers, and what only Hugging
+Face can say; a rule both make is made the same way (a pull request is checked by both).
 
 Each `models/<family-id>.json` is one model family and its tested versions:
 {"family": "FLUX.2 Klein 4B", "resource": "fugue/diffusion-model", "versions": [{"label": "bf16", "name": "...",
@@ -13,14 +18,19 @@ it checks the same things at its boundary. This script checks them too, and what
   * the shape of every file, and that its name is its family's id (lowercase letters, digits, dashes);
   * the publisher (the org of the URL) is on models/publishers.json, a short list that grows only by a reviewed change;
   * every version names its licence, which a person reads before the download (a re-publication carries the original model's);
+  * the URL is pinned to a commit with plain parts (no `.` or `..` part, however it is written), its last part is the version's `name`,
+    and the org and repository are the ones the version's author and source lines will show;
+  * a version's memory_mb is at least its file's size in MiB, and sizes are whole numbers a double holds;
   * the URL is pinned to a commit, and Hugging Face's own record of that file at that commit has this size and this sha256
     (its API, so no model file is downloaded);
   * the URL answers without a login (one byte is asked for, with no key);
-  * every model a template requires that belongs to a family with a catalog is one of its versions (same hash, name, size, source);
   * every version has been tested (a date and the nodes it ran through). A version still to be tested may sit in a draft pull
     request: --draft allows it (CI passes it to a draft pull request only).
 
---offline skips what needs the network (Hugging Face's record and the login check); the other checks still run.
+--offline skips what needs the network (Hugging Face's record and the login check); the other checks still run. CI passes it to a
+pull request that does not change models/.
+--budget SECONDS is the time every call to Hugging Face shares (default 240); one call waits 20 s at most, and the calls of one
+repository at one commit are one request. A check that runs out of budget fails, saying so.
 --hub URL names another server for Hugging Face's API and files (bin/test-check-models runs against its own).
 Python 3 standard library only. Nothing a catalog file says is printed raw (_contrib.safe).
 """
@@ -30,6 +40,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -38,12 +49,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 import _contrib as c  # noqa: E402  (safe(), json_load(), ROOT)
 
-FAMILY_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-LABEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
-URL = re.compile(r"^https://huggingface\.co/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)/resolve/([0-9a-f]{40})/([^?#\s]+)$")
+FAMILY_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
+LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}")
+HEX64 = re.compile(r"[0-9a-f]{64}")
+PART = r"[A-Za-z0-9._~%+@,=-]+"
+URL = re.compile(rf"https://huggingface\.co/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)/resolve/([0-9a-f]{{40}})/({PART}(?:/{PART})*)")
+DOTS = re.compile(r"\.+")
 HUB = "https://huggingface.co"
-TIMEOUT = 60
+TIMEOUT = 20      # one call to Hugging Face waits this long at most
+BUDGET = 240      # and all of them together this long (--budget)
+MAX_WHOLE = 2 ** 53  # what a double holds exactly (Fugue reads these numbers as doubles)
+MAX_BYTES = 256 * 1024  # a model file's size and its number of versions, as Fugue limits them
+MAX_VERSIONS = 64
+MIB = 1024 * 1024
 
 problems = []
 
@@ -53,7 +71,20 @@ def problem(where, message):
 
 
 def whole(value, least=1):
-    return isinstance(value, int) and not isinstance(value, bool) and value >= least
+    return isinstance(value, int) and not isinstance(value, bool) and least <= value <= MAX_WHOLE
+
+
+def pinned(url):
+    """(org, repo, commit, path, file) of a pinned Hugging Face URL, or None: plain parts only, as Fugue reads it (ModelCatalog::parseFeed).
+    No part is `.` or `..` (written plain or percent-encoded), empty, or holds a slash or a control character once decoded, and the
+    org and repository are not made of dots alone. `file` is the decoded last part, which is the version's name."""
+    match = URL.fullmatch(url) if isinstance(url, str) else None
+    if not match or DOTS.fullmatch(match.group(1)) or DOTS.fullmatch(match.group(2)):
+        return None
+    parts = [urllib.parse.unquote(part) for part in match.group(4).split("/")]
+    if any(not part or DOTS.fullmatch(part) or "/" in part or "\\" in part or c.DANGEROUS.search(part) for part in parts):
+        return None
+    return match.group(1), match.group(2), match.group(3), "/".join(parts), parts[-1]
 
 
 def load(path, where):
@@ -89,46 +120,66 @@ def publishers(root):
 
 
 class Hub:
-    """Hugging Face's public API and files. Never sends a key or a cookie: what answers here answers on a pod with no token."""
+    """Hugging Face's public API and files. Never sends a key or a cookie: what answers here answers on a pod with no token.
 
-    def __init__(self, base):
+    Every call shares one time budget (the check as a whole never waits longer than it), and one call waits TIMEOUT at most."""
+
+    def __init__(self, base, budget=BUDGET):
         self.base = base.rstrip("/")
-        self.cache = {}
+        self.deadline = time.monotonic() + budget
+        self.records = {}  # (org, repo, commit, path) -> the file's record, or a sentence
+        self.logins = {}
 
-    def info(self, org, repo, sha, path):
-        """Hugging Face's record of one file at one commit (its `paths-info`), or an error sentence."""
-        key = (org, repo, sha, path)
-        if key not in self.cache:
-            url = f"{self.base}/api/models/{org}/{repo}/paths-info/{sha}"
-            body = json.dumps({"paths": [path], "expand": False}).encode()
+    def _open(self, request):
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the check's time for Hugging Face ran out (--budget)")
+        return urllib.request.urlopen(request, timeout=min(TIMEOUT, left))
+
+    def fetch(self, wanted):
+        """Hugging Face's record (`paths-info`) of each (org, repo, commit, path) in `wanted`: one request per repository and commit."""
+        grouped = {}
+        for org, repo, commit, path in wanted:
+            grouped.setdefault((org, repo, commit), []).append(path)
+        for (org, repo, commit), paths in grouped.items():
+            url = f"{self.base}/api/models/{org}/{repo}/paths-info/{commit}"
+            body = json.dumps({"paths": sorted(set(paths)), "expand": False}).encode()
             request = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": "fugue-workflows-check"})
             try:
-                with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:
+                with self._open(request) as answer:
                     listed = json.load(answer)
-                found = [e for e in listed if isinstance(e, dict) and e.get("path") == path and e.get("type") == "file"]
-                self.cache[key] = found[0] if found else "Hugging Face has no such file at that commit"
+                for path in paths:
+                    found = [e for e in listed if isinstance(e, dict) and e.get("path") == path and e.get("type") == "file"]
+                    self.records[(org, repo, commit, path)] = found[0] if found else "Hugging Face has no such file at that commit"
             except urllib.error.HTTPError as e:
-                self.cache[key] = f"Hugging Face answered {e.code} for {org}/{repo} at that commit" + (" (a gated or private repository needs a login)" if e.code in (401, 403) else "")
-            except (OSError, ValueError) as e:
-                self.cache[key] = f"cannot reach Hugging Face ({type(e).__name__})"
-        return self.cache[key]
+                said = f"Hugging Face answered {e.code} for {org}/{repo} at that commit" + (" (a gated or private repository needs a login)" if e.code in (401, 403) else "")
+                for path in paths:
+                    self.records[(org, repo, commit, path)] = said
+            except (OSError, ValueError, TimeoutError) as e:
+                for path in paths:
+                    self.records[(org, repo, commit, path)] = str(e) if isinstance(e, TimeoutError) else f"cannot reach Hugging Face ({type(e).__name__})"
+
+    def info(self, org, repo, commit, path):
+        return self.records.get((org, repo, commit, path), "Hugging Face was not asked for this file")
 
     def anonymous(self, org, repo, sha, path):
         """None when one byte of the file comes with no login, else a sentence."""
         url = f"{self.base}/{org}/{repo}/resolve/{sha}/{urllib.parse.quote(path)}"
         request = urllib.request.Request(url, headers={"Range": "bytes=0-0", "User-Agent": "fugue-workflows-check"})
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:
+            with self._open(request) as answer:
                 return None if answer.status in (200, 206) else f"the URL answered {answer.status}"
         except urllib.error.HTTPError as e:
             return f"the URL answered {e.code} with no login" + (" (it needs one)" if e.code in (401, 403) else "")
+        except TimeoutError as e:
+            return str(e)
         except OSError as e:
             return f"the URL could not be read ({type(e).__name__})"
 
 
-def check_file(name, family_id, data, trusted, hub, draft):
+def check_file(name, family_id, data, trusted, remote, draft):
     where = f"models/{name}"
-    if not FAMILY_ID.match(family_id):
+    if not FAMILY_ID.fullmatch(family_id):
         problem(where, "the file's name is the family's id: lowercase letters, digits and dashes")
     if not isinstance(data, dict):
         problem(where, "is not a JSON object")
@@ -144,6 +195,9 @@ def check_file(name, family_id, data, trusted, hub, draft):
     if not isinstance(versions, list) or not versions:
         problem(where, "needs a list of versions")
         return []
+    if len(versions) > MAX_VERSIONS:
+        problem(where, f"lists more than {MAX_VERSIONS} versions (Fugue refuses the whole file)")
+        return []
     seen_labels, seen_hashes, kept = set(), set(), []
     for index, version in enumerate(versions):
         label = version.get("label") if isinstance(version, dict) else None
@@ -154,7 +208,7 @@ def check_file(name, family_id, data, trusted, hub, draft):
         for key in version:
             if key not in ("label", "name", "url", "sha256", "size", "memory_mb", "license", "license_url", "commercial", "attribution", "tested"):
                 problem(here, f"{c.safe(key)!r} is not a key of a version")
-        if not isinstance(label, str) or not LABEL.match(label):
+        if not isinstance(label, str) or not LABEL.fullmatch(label):
             problem(here, "needs a short plain label (bf16, fp8, Q8_0)")
         elif label.lower() in seen_labels:
             problem(here, "the label is used twice")
@@ -164,7 +218,7 @@ def check_file(name, family_id, data, trusted, hub, draft):
                 or any(not p or p.startswith(".") for p in file_name.split("/")):
             problem(here, "name is not a plain relative file name")
         sha = version.get("sha256")
-        if not isinstance(sha, str) or not HEX64.match(sha):
+        if not isinstance(sha, str) or not HEX64.fullmatch(sha):
             problem(here, "sha256 is not 64 lowercase hex digits")
         elif sha in seen_hashes:
             problem(here, "the same file is listed twice")
@@ -173,14 +227,16 @@ def check_file(name, family_id, data, trusted, hub, draft):
             problem(here, "size is not a number of bytes")
         if "memory_mb" in version and not whole(version["memory_mb"]):
             problem(here, "memory_mb is not a number of MiB")
+        elif "memory_mb" in version and whole(version.get("size")) and version["memory_mb"] < -(-version["size"] // MIB):
+            problem(here, "memory_mb is less than the file's size in MiB (a model needs at least its own file in memory)")
         licence = version.get("license")
         if not isinstance(licence, str) or not licence.strip():
             problem(here, "has no license: every version names the licence of the model, as its model card gives it (an SPDX id such as Apache-2.0), "
                           "so a person reads it before the download; a re-publication carries the original model's")
-        elif c.DANGEROUS.search(licence) or len(licence) > 80:
+        elif c.DANGEROUS.search(licence) or len(licence) > 80 or licence != " ".join(licence.split()):
             problem(here, "license is not a short plain licence name")
         link = version.get("license_url")
-        if "license_url" in version and (not isinstance(link, str) or not re.fullmatch(r"https://[^\s\"<>]+", link)):
+        if "license_url" in version and (not isinstance(link, str) or not re.fullmatch(r"https://[^\s\"<>]+", link) or c.DANGEROUS.search(link) or len(link) > 300):
             problem(here, "license_url is not an https address")
         for flag in ("commercial", "attribution"):
             if flag in version and not isinstance(version[flag], bool):
@@ -203,64 +259,40 @@ def check_file(name, family_id, data, trusted, hub, draft):
             if not isinstance(tested["nodes"], list) or not tested["nodes"] or not all(isinstance(n, str) and n.strip() for n in tested["nodes"]):
                 problem(here, "tested.nodes lists the node types it ran through")
         url = version.get("url")
-        match = URL.match(url) if isinstance(url, str) else None
-        if not match:
-            problem(here, "url is not a pinned Hugging Face file: https://huggingface.co/<org>/<repo>/resolve/<40 hex commit>/<file>")
+        parts = pinned(url)
+        if not parts:
+            problem(here, "url is not a pinned Hugging Face file: https://huggingface.co/<org>/<repo>/resolve/<40 hex commit>/<file>, with plain parts (no . or .. part)")
             continue
-        org, repo, commit, path = match.groups()
+        org, repo, commit, path, last = parts
+        if last != file_name:
+            problem(here, "url does not end in the version's name")
         if org not in trusted:
             problem(here, f"{org} is not on models/publishers.json; adding a publisher is its own reviewed change")
-        if hub is not None and isinstance(sha, str) and HEX64.match(sha) and whole(version.get("size")):
-            record = hub.info(org, repo, commit, urllib.parse.unquote(path))
-            if isinstance(record, str):
-                problem(here, record)
-            else:
-                lfs = record.get("lfs") if isinstance(record.get("lfs"), dict) else None
-                if not lfs:
-                    problem(here, "Hugging Face keeps no sha256 for this file (not an LFS file), so it cannot be checked")
-                else:
-                    if lfs.get("oid") != sha:
-                        problem(here, f"sha256 is not Hugging Face's own for that commit ({c.safe(lfs.get('oid'))})")
-                    if record.get("size") != version["size"]:
-                        problem(here, f"size is not Hugging Face's own ({c.safe(record.get('size'))} bytes, not {version['size']})")
-            answer = hub.anonymous(org, repo, commit, urllib.parse.unquote(path))
-            if answer:
-                problem(here, answer)
+        if isinstance(sha, str) and HEX64.fullmatch(sha) and whole(version.get("size")):
+            remote.append((here, org, repo, commit, path, sha, version["size"]))
         kept.append(version)
     return kept
 
 
-def check_templates(root, catalogs):
-    """Every model a template requires that belongs to a family with a catalog is one of that catalog's versions.
-
-    A model belongs to the family when its resource is the catalog's and its name, with the dashes, dots and underscores taken
-    out, contains the family id's the same way ("flux-2-klein-4b-fp8.safetensors" and flux2-klein-4b)."""
-    if not catalogs:
-        return
-    for template in sorted(os.listdir(root)):
-        path = os.path.join(root, template, "workflow.fugue")
-        if template.startswith(".") or template in ("bin", "models") or not os.path.isfile(path):
-            continue
-        try:
-            flow = c.json_load(path)
-        except (OSError, ValueError, RecursionError):
-            continue  # bin/check says it
-        requires = flow.get("requires") if isinstance(flow, dict) and isinstance(flow.get("requires"), dict) else {}
-        for model in requires.get("models", []) if isinstance(requires.get("models"), list) else []:
-            if not isinstance(model, dict) or not isinstance(model.get("name"), str):
-                continue
-            squashed = re.sub(r"[-_.]", "", model["name"].lower())
-            for family_id, data in catalogs.items():
-                if model.get("resource") != data.get("resource") or re.sub(r"-", "", family_id) not in squashed:
-                    continue
-                version = next((v for v in data["versions"] if v.get("sha256") == str(model.get("hash", "")).removeprefix("sha256:")), None)
-                label = c.safe(model["name"])
-                if version is None:
-                    problem(f"{template}/workflow.fugue", f"requires {label}, which is not a version in models/{family_id}.json")
-                else:
-                    for key, ours in (("name", model.get("name")), ("size", model.get("size")), ("url", model.get("source"))):
-                        if version.get(key) != ours:
-                            problem(f"{template}/workflow.fugue", f"requires {label} with a {key} that differs from models/{family_id}.json's version {c.safe(version.get('label'))}")
+def verify(hub, remote):
+    """What only Hugging Face can say: its record of each file at its commit has this size and sha256, and the file answers with no login."""
+    hub.fetch([(org, repo, commit, path) for _, org, repo, commit, path, _, _ in remote])
+    for here, org, repo, commit, path, sha, size in remote:
+        record = hub.info(org, repo, commit, path)
+        if isinstance(record, str):
+            problem(here, record)
+        else:
+            lfs = record.get("lfs") if isinstance(record.get("lfs"), dict) else None
+            if not lfs:
+                problem(here, "Hugging Face keeps no sha256 for this file (not an LFS file), so it cannot be checked")
+            else:
+                if lfs.get("oid") != sha:
+                    problem(here, f"sha256 is not Hugging Face's own for that commit ({c.safe(lfs.get('oid'))})")
+                if record.get("size") != size:
+                    problem(here, f"size is not Hugging Face's own ({c.safe(record.get('size'))} bytes, not {size})")
+        answer = hub.anonymous(org, repo, commit, path)
+        if answer:
+            problem(here, answer)
 
 
 def main():
@@ -268,6 +300,7 @@ def main():
     parser.add_argument("--root", default=c.ROOT, help="the templates folder to check (default: the repo this script is in)")
     parser.add_argument("--draft", action="store_true", help="allow a version that has not been tested yet")
     parser.add_argument("--offline", action="store_true", help="skip what asks Hugging Face")
+    parser.add_argument("--budget", type=float, default=BUDGET, help="seconds all calls to Hugging Face share (default %(default)s)")
     parser.add_argument("--hub", default=HUB, help=argparse.SUPPRESS)
     args = parser.parse_args()
     root = os.path.realpath(args.root)
@@ -276,19 +309,23 @@ def main():
     if not files:
         problem("models", "no model files")
     trusted = publishers(root) if files else {}
-    hub = None if args.offline else Hub(args.hub)
-    catalogs = {}
+    remote, seen = [], {}
     for name in files:
         path = os.path.join(folder, name)
         if os.path.islink(path) or not os.path.isfile(path):
             problem(f"models/{name}", "a link or not a plain file")
             continue
-        family_id = name[:-5]
+        if os.path.getsize(path) > MAX_BYTES:
+            problem(f"models/{name}", f"is larger than {MAX_BYTES // 1024} KB (Fugue refuses the whole file)")
+            continue
         data = load(path, f"models/{name}")
-        versions = check_file(name, family_id, data, trusted, hub, args.draft)
-        if isinstance(data, dict) and isinstance(data.get("resource"), str):
-            catalogs[family_id] = dict(data, versions=versions)
-    check_templates(root, catalogs)
+        for version in check_file(name, name[:-5], data, trusted, remote, args.draft):
+            if isinstance(version.get("sha256"), str):
+                if seen.get(version["sha256"], name) != name:  # a file another model file lists too: Fugue lists it once
+                    problem(f"models/{name}: version {c.safe(version.get('label'))}", f"the same file is listed in {seen[version['sha256']]}")
+                seen.setdefault(version["sha256"], name)
+    if remote and not args.offline:
+        verify(Hub(args.hub, args.budget), remote)
     for item in problems:
         print(c.safe(item), file=sys.stderr)
     print(f"{len(files)} model files, {len(problems)} problems")

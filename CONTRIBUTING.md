@@ -137,8 +137,8 @@ the `description`. Do not add a template for a model you may not point people to
 `models/<family-id>.json` lists the **tested versions** of one model family (bf16, fp8, Q8_0, ...) that Fugue's version picker offers,
 for example `models/flux2-klein-4b.json`. It reaches people through the template feed like a template does. The file name is the
 family's id and the family must be the one Fugue's table names for it (`FLUX.2 Klein 4B`). Each version has a `label`, the `name` it is saved
-under, a `url` pinned to a Hugging Face commit (`https://huggingface.co/<org>/<repo>/resolve/<40-hex commit>/<file>`), its `sha256` and `size`
-(Hugging Face's own record of that file at that commit: its API shows both, so nothing is downloaded), optionally `memory_mb` (MiB it needs; it
+under, a `url` pinned to a Hugging Face commit (`https://huggingface.co/<org>/<repo>/resolve/<40-hex commit>/<file>`, plain parts only: no `.` or `..`, however written; its last part is the `name`), its `sha256` and `size`
+(Hugging Face's own record of that file at that commit: its API shows both, so nothing is downloaded), optionally `memory_mb` (MiB it needs, at least the file's own size in MiB; it
 replaces Fugue's size-and-a-fifth guess), a **`license`** (required: the model's licence as its model card names it, an SPDX id such as
 `Apache-2.0`, shown before the download; optionally `license_url`, `commercial: false` when it forbids commercial use, `attribution: true`
 when it asks for credit, as Fugue's own catalogs write them; a re-publication such as a GGUF carries the original model's licence), and `tested` (`{"date": "YYYY-MM-DD", "nodes": [...]}`: the nodes it ran through once).
@@ -148,7 +148,11 @@ when it asks for credit, as Fugue's own catalogs write them; a re-publication su
 - A version is listed only once it is tested. A draft pull request may carry versions with `"tested": {}`; `bin/check-models --draft` accepts them
   and CI passes `--draft` to a draft pull request only.
 - A template's model of a family that has a catalog must be one of its versions (same hash, name, size and source).
-- `bin/check-models` runs all of this and asks Hugging Face (`--offline` skips that). `bin/test-check-models` tests the check itself.
+- A file is at most 256 KB and lists at most 64 versions; sizes are whole numbers.
+- One judge: `fugue model check-catalog models --templates .` is Fugue's own reading of the folder (the family its table gives, the limits above,
+  the templates' models against the catalog): what a person's Fugue accepts. CI runs it on every pull request, and you can run it with the
+  `fugue` you built. `bin/check-models` checks the shape in its own words, the publishers and Hugging Face's record, with `--offline` skipping
+  Hugging Face (CI asks it only when `models/` changes, and weekly). `bin/test-check-models` tests the check itself.
 - The owner approves every catalog change: Fugue downloads these files onto people's machines and pods. A pull request from someone without
   write access to `models/` is refused by the scope check.
 
