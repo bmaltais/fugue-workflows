@@ -1,0 +1,11 @@
+{
+  "title": "Create: a new picture from words, as a new canvas",
+  "description": "A canvas action: type what you want, pick Square, Landscape or Portrait, and a new canvas holds the picture (FLUX.2 Klein 4B, 4 steps, the model Generative fill uses). The canvas you were in is not touched. The Canvas view's task bar lists it; open it here to edit the workflow.",
+  "category": "canvas",
+  "tags": [
+    "FLUX.2 Klein",
+    "Text to image",
+    "Canvas",
+    "Canvas action"
+  ]
+}

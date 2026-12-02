@@ -1,0 +1,11 @@
+{
+  "title": "Create layer: a new picture from words, as a layer",
+  "description": "A canvas action: type what you want and the picture is added as a layer, in the selection when there is one (its shape is the layer's mask) and over the whole canvas when there is not (FLUX.2 Klein 4B, 4 steps, the model Generative fill uses). The Canvas view's task bar lists it; open it here to edit the workflow.",
+  "category": "canvas",
+  "tags": [
+    "FLUX.2 Klein",
+    "Text to image",
+    "Canvas",
+    "Canvas action"
+  ]
+}
