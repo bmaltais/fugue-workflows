@@ -54,8 +54,10 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 HUB = f"http://127.0.0.1:{server.server_address[1]}"
 
 
-def version(label="bf16", repo="klein", name="flux-2-klein-4b.safetensors", sha=SHA, size=1000, org="acme", commit=COMMIT, tested=True, **more):
+def version(label="bf16", repo="klein", name="flux-2-klein-4b.safetensors", sha=SHA, size=1000, org="acme", commit=COMMIT, tested=True, license="Apache-2.0", **more):
     out = {"label": label, "name": name, "url": f"https://huggingface.co/{org}/{repo}/resolve/{commit}/{name}", "sha256": sha, "size": size}
+    if license:
+        out["license"] = license
     if tested:
         out["tested"] = tested if isinstance(tested, dict) else {"date": "2026-12-03", "nodes": ["fugue/sample"]}
     out.update(more)
@@ -102,6 +104,12 @@ code, out = run([version(tested=False)], ("acme",), None, "--draft")
 expect("--draft lets an untested version through", code == 0, out)
 refused("a repeated label is refused", [version(), version(sha="d" * 64, size=500, repo="klein-fp8", name="flux-2-klein-4b-fp8.safetensors")], "label is used twice")
 refused("an unknown key is refused", [version(mood="good")], "'mood' is not a key")
+refused("a version with no license is refused in words", [version(license=None)], "has no license: every version names the licence")
+refused("a blank license is refused", [version(license="  ")], "has no license")
+refused("a license_url that is not https is refused", [version(license_url="ftp://x")], "license_url is not an https address")
+refused("a commercial that is not true or false is refused", [version(commercial="no")], "commercial is true or false")
+code, out = run([version(license="CC-BY-NC-4.0", license_url="https://creativecommons.org/licenses/by-nc/4.0/", commercial=False)])
+expect("a license with its address and a no-commercial mark passes", code == 0, out)
 refused("a bad date is refused", [version(tested={"date": "2026-13-40", "nodes": ["x"]})], "tested.date")
 refused("a memory_mb that is not a number is refused", [version(memory_mb="lots")], "memory_mb")
 

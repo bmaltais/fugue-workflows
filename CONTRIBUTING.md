@@ -139,7 +139,9 @@ for example `models/flux2-klein-4b.json`. It reaches people through the template
 family's id and the family must be the one Fugue's table names for it (`FLUX.2 Klein 4B`). Each version has a `label`, the `name` it is saved
 under, a `url` pinned to a Hugging Face commit (`https://huggingface.co/<org>/<repo>/resolve/<40-hex commit>/<file>`), its `sha256` and `size`
 (Hugging Face's own record of that file at that commit: its API shows both, so nothing is downloaded), optionally `memory_mb` (MiB it needs; it
-replaces Fugue's size-and-a-fifth guess), and `tested` (`{"date": "YYYY-MM-DD", "nodes": [...]}`: the nodes it ran through once).
+replaces Fugue's size-and-a-fifth guess), a **`license`** (required: the model's licence as its model card names it, an SPDX id such as
+`Apache-2.0`, shown before the download; optionally `license_url`, `commercial: false` when it forbids commercial use, `attribution: true`
+when it asks for credit, as Fugue's own catalogs write them; a re-publication such as a GGUF carries the original model's licence), and `tested` (`{"date": "YYYY-MM-DD", "nodes": [...]}`: the nodes it ran through once).
 
 - Only a publisher on `models/publishers.json` may host a version: the model's own author, or a known re-publisher. Adding one is its own
   reviewed change, with a line saying why.

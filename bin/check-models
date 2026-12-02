@@ -6,11 +6,13 @@
 Each `models/<family-id>.json` is one model family and its tested versions:
 {"family": "FLUX.2 Klein 4B", "resource": "fugue/diffusion-model", "versions": [{"label": "bf16", "name": "...",
 "url": "https://huggingface.co/<org>/<repo>/resolve/<40 hex>/<file>", "sha256": "...", "size": N, "memory_mb": N (optional),
-"tested": {"date": "YYYY-MM-DD", "nodes": ["..."]}}]}. Fugue reads these files the way it reads templates (src/engine/model_catalog.cpp);
+"license": "Apache-2.0" (required: the model's licence, as Fugue's other catalogs write it; "license_url", "commercial" and "attribution"
+are optional, as there), "tested": {"date": "YYYY-MM-DD", "nodes": ["..."]}}]}. Fugue reads these files the way it reads templates (src/engine/model_catalog.cpp);
 it checks the same things at its boundary. This script checks them too, and what only Hugging Face can say:
 
   * the shape of every file, and that its name is its family's id (lowercase letters, digits, dashes);
   * the publisher (the org of the URL) is on models/publishers.json, a short list that grows only by a reviewed change;
+  * every version names its licence, which a person reads before the download (a re-publication carries the original model's);
   * the URL is pinned to a commit, and Hugging Face's own record of that file at that commit has this size and this sha256
     (its API, so no model file is downloaded);
   * the URL answers without a login (one byte is asked for, with no key);
@@ -150,7 +152,7 @@ def check_file(name, family_id, data, trusted, hub, draft):
             problem(here, "is not an object")
             continue
         for key in version:
-            if key not in ("label", "name", "url", "sha256", "size", "memory_mb", "tested"):
+            if key not in ("label", "name", "url", "sha256", "size", "memory_mb", "license", "license_url", "commercial", "attribution", "tested"):
                 problem(here, f"{c.safe(key)!r} is not a key of a version")
         if not isinstance(label, str) or not LABEL.match(label):
             problem(here, "needs a short plain label (bf16, fp8, Q8_0)")
@@ -171,6 +173,18 @@ def check_file(name, family_id, data, trusted, hub, draft):
             problem(here, "size is not a number of bytes")
         if "memory_mb" in version and not whole(version["memory_mb"]):
             problem(here, "memory_mb is not a number of MiB")
+        licence = version.get("license")
+        if not isinstance(licence, str) or not licence.strip():
+            problem(here, "has no license: every version names the licence of the model, as its model card gives it (an SPDX id such as Apache-2.0), "
+                          "so a person reads it before the download; a re-publication carries the original model's")
+        elif c.DANGEROUS.search(licence) or len(licence) > 80:
+            problem(here, "license is not a short plain licence name")
+        link = version.get("license_url")
+        if "license_url" in version and (not isinstance(link, str) or not re.fullmatch(r"https://[^\s\"<>]+", link)):
+            problem(here, "license_url is not an https address")
+        for flag in ("commercial", "attribution"):
+            if flag in version and not isinstance(version[flag], bool):
+                problem(here, f"{flag} is true or false")
         tested = version.get("tested")
         empty = tested in (None, {}, "")
         if empty:
