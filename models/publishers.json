@@ -1,0 +1,17 @@
+{
+  "publishers": [
+    {"org": "black-forest-labs", "kind": "author", "why": "Black Forest Labs makes FLUX; the fp8 FLUX.2 Klein 4B file a template names is theirs."},
+    {"org": "Qwen", "kind": "author", "why": "The Qwen team makes Qwen3; the text encoders (GGUF) the templates name are theirs."},
+    {"org": "Comfy-Org", "kind": "re-publisher", "why": "ComfyUI's own organisation; the ComfyUI-layout copies of FLUX.2, Krea 2 and other models that 50 templates already name."},
+    {"org": "unsloth", "kind": "re-publisher", "why": "Publishes GGUF quantizations of FLUX.2 Klein and Qwen-Image-Edit, which 20 templates already name."},
+    {"org": "QuantStack", "kind": "re-publisher", "why": "Publishes the GGUF quantizations of Wan 2.2 that the Wan templates already name."},
+    {"org": "onnx-community", "kind": "re-publisher", "why": "Hugging Face's ONNX community; the ONNX exports of depth-anything-v2 and Grounding DINO that templates name."},
+    {"org": "vietanhdev", "kind": "re-publisher", "why": "Publishes the ONNX exports of Segment Anything 2.1 that the Select templates name."},
+    {"org": "akretz", "kind": "re-publisher", "why": "Publishes the ONNX export of Meta's VGGT-1B that 3D View names (Fugue's own catalog pins it too)."},
+    {"org": "fal", "kind": "author", "why": "fal.ai trained the Multiple-Angles LoRA for Qwen-Image-Edit that the camera templates name."},
+    {"org": "lightx2v", "kind": "author", "why": "LightX2V trained the Lightning distillation LoRA for Qwen-Image-Edit that templates name."},
+    {"org": "dx8152", "kind": "author", "why": "Community author of the Gaussian-Splash LoRA for Qwen-Image-Edit that 3D View names; the owner confirms a community author stays."},
+    {"org": "akatz-ai", "kind": "author", "why": "Community author of the MiniMax H3 character-swap LoRA a template names; the owner confirms a community author stays."},
+    {"org": "conradlocke", "kind": "author", "why": "Community author of the Krea 2 identity-edit LoRA that templates name; the owner confirms a community author stays."}
+  ]
+}

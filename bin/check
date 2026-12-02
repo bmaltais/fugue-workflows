@@ -218,6 +218,10 @@ for name in sorted(os.listdir(ROOT)):
     folder = os.path.join(ROOT, name)
     if name.startswith(".") or not os.path.isdir(folder) or name == "bin":
         continue
+    if name == "models":  # the curated model catalog, not a template: bin/check-models reads it
+        if os.path.isfile(os.path.join(folder, "template.json")) or os.path.isfile(os.path.join(folder, "workflow.fugue")):
+            problems.append("models: is the folder of the model catalog (bin/check-models), not a template's: pick another id")
+        continue
     count += 1
     try:
         check_template(name, folder)

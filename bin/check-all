@@ -2,7 +2,7 @@
 # bin/check-all [fugue binary]: every check CI runs.
 #
 #   1. bin/check          the shape of every template; with a Fugue binary it also knows which nodes are built in
-#   2. bin/test-import    the import scripts against hostile packages (only when checking this repo itself)
+#   2. bin/test-import    the import scripts against hostile packages, and bin/test-check-models the model catalog check (only when checking this repo itself)
 #   3. fugue template list   Fugue reads every template, with no warnings
 #   4. bin/validate-all   every workflow validates
 #   5. bin/check-apps     every app block reads
@@ -53,6 +53,7 @@ else
 fi
 if [[ $root == "$here" ]]; then
   "$here/bin/test-import" >"$scratch/test.out" 2>&1 || { cat "$scratch/test.out"; exit 1; }
+  "$here/bin/test-check-models" >"$scratch/test.out" 2>&1 || { cat "$scratch/test.out"; exit 1; }
 fi
 if [[ -z $fugue ]]; then
   echo "No fugue binary found (pass one, or set \$FUGUE): the rest of the checks run in CI."

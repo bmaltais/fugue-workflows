@@ -5,6 +5,7 @@ name: Check
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]  # a draft turned ready is checked again, with no --draft
   push:
     branches: [main]
 
@@ -37,6 +38,20 @@ jobs:
       - name: Shape of every template (the pull request's own script)
         if: (github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
         run: python3 -I pr/bin/check --root pr
+
+      # The curated model catalog (models/): its shape, the publishers, and Hugging Face's own size and sha256 for each pinned file.
+      # A draft pull request may carry versions not tested yet (--draft); one that is ready for review may not.
+      - name: Model catalog (the base branch's script)
+        if: hashFiles('base/bin/check-models') != ''
+        env:
+          DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
+        run: python3 -I base/bin/check-models --root pr $DRAFT
+
+      - name: Model catalog (the pull request's own script)
+        if: (github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
+        env:
+          DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
+        run: python3 -I pr/bin/check-models --root pr $DRAFT
 
       # Someone without write access may only add or change their own community templates, and nothing else.
       # The bot's own pull requests (the import Action) are made from a branch of this repo by a maintainer's label.
