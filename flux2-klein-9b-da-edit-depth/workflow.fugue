@@ -216,6 +216,273 @@
     }
   },
   "layout": {
+    "nodes": {
+      "decode": {
+        "pos": [
+          2064,
+          304
+        ]
+      },
+      "depth": {
+        "pos": [
+          880,
+          304
+        ]
+      },
+      "encode": {
+        "pos": [
+          1372,
+          304
+        ]
+      },
+      "models": {
+        "pos": [
+          456,
+          304
+        ]
+      },
+      "preview": {
+        "pos": [
+          2456,
+          304
+        ]
+      },
+      "ref1": {
+        "pos": [
+          32,
+          304
+        ]
+      },
+      "ref2": {
+        "pos": [
+          32,
+          724
+        ]
+      },
+      "ref3": {
+        "pos": [
+          32,
+          1144
+        ]
+      },
+      "ref4": {
+        "pos": [
+          32,
+          1564
+        ]
+      },
+      "ref5": {
+        "pos": [
+          32,
+          1984
+        ]
+      },
+      "sample": {
+        "pos": [
+          1784,
+          304
+        ]
+      },
+      "save": {
+        "pos": [
+          2456,
+          652
+        ]
+      },
+      "size": {
+        "pos": [
+          1372,
+          800
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          2156
+        ],
+        "color": "blue",
+        "nodes": [
+          "ref1",
+          "ref2",
+          "ref3",
+          "ref4",
+          "ref5"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          404,
+          796
+        ],
+        "color": "muted",
+        "nodes": [
+          "depth"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1340,
+          240,
+          996,
+          718
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "size"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2424,
+          240,
+          336,
+          872
+        ],
+        "color": "blue",
+        "nodes": [
+          "preview",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## FLUX.2 Klein 9B edit, guided by a depth picture\n\nLike \"FLUX.2 Klein 9B edit, up to five pictures\" (flux2-klein-9b-da-edit), plus a depth picture of image 1 (Depth Anything V2 Small, the Depth pack this template offers to install) sent right after it, as image 2: the model sees image 1 itself and its depth.\n\n1. Give it what it needs in [Inputs](frame:inputs).\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Reference pictures",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Read the depth",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          340,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1372,
+          276
+        ],
+        "size": [
+          932,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and save",
+        "pos": [
+          2456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "depth.image": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "encode.references#0": {
+        "tag": true
+      },
+      "encode.references#2": {
+        "tag": true
+      },
+      "encode.references#3": {
+        "tag": true
+      },
+      "encode.references#4": {
+        "tag": true
+      },
+      "encode.references#5": {
+        "tag": true
+      },
+      "preview.value": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      }
+    },
     "groups": {
       "local/reference-image": {
         "nodes": {
@@ -232,86 +499,6 @@
             ]
           }
         }
-      }
-    },
-    "nodes": {
-      "decode": {
-        "pos": [
-          1440,
-          0
-        ]
-      },
-      "depth": {
-        "pos": [
-          340,
-          2460
-        ]
-      },
-      "encode": {
-        "pos": [
-          680,
-          0
-        ]
-      },
-      "models": {
-        "pos": [
-          0,
-          0
-        ]
-      },
-      "preview": {
-        "pos": [
-          1780,
-          0
-        ]
-      },
-      "ref1": {
-        "pos": [
-          0,
-          360
-        ]
-      },
-      "ref2": {
-        "pos": [
-          0,
-          780
-        ]
-      },
-      "ref3": {
-        "pos": [
-          0,
-          1200
-        ]
-      },
-      "ref4": {
-        "pos": [
-          0,
-          1620
-        ]
-      },
-      "ref5": {
-        "pos": [
-          0,
-          2040
-        ]
-      },
-      "sample": {
-        "pos": [
-          1100,
-          0
-        ]
-      },
-      "save": {
-        "pos": [
-          1780,
-          320
-        ]
-      },
-      "size": {
-        "pos": [
-          680,
-          500
-        ]
       }
     }
   },

@@ -181,63 +181,235 @@
     "nodes": {
       "models": {
         "pos": [
-          0,
-          0
+          456,
+          304
         ]
       },
       "lora": {
         "pos": [
-          460,
-          0
+          803,
+          304
         ]
       },
       "load": {
         "pos": [
-          0,
-          720
+          32,
+          304
         ]
       },
       "rs": {
         "pos": [
-          460,
-          720
+          1277,
+          304
         ]
       },
       "size": {
         "pos": [
-          940,
-          720
+          1701,
+          700
         ]
       },
       "encode": {
         "pos": [
-          940,
-          0
+          1701,
+          304
         ]
       },
       "sample": {
         "pos": [
-          1280,
-          0
+          1981,
+          304
         ]
       },
       "decode": {
         "pos": [
-          1620,
-          0
+          2261,
+          304
         ]
       },
       "save": {
         "pos": [
-          1960,
-          0
+          2653,
+          304
         ]
       },
       "compare": {
         "pos": [
-          1960,
-          720
+          2653,
+          772
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          524
+        ],
+        "color": "blue",
+        "nodes": [
+          "load"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          733,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models",
+          "lora"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          1245,
+          240,
+          336,
+          560
+        ],
+        "color": "muted",
+        "nodes": [
+          "rs"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1669,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "size"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2621,
+          240,
+          336,
+          1016
+        ],
+        "color": "blue",
+        "nodes": [
+          "save",
+          "compare"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## MOSS-Image Edit\n\nEdits your picture as you tell it, keeping the rest as it was: write what to change, for example the color of a jacket or the time of day. MOSS-Image with its edit LoRA, as in ComfyUI's template of the same name.\n\n1. Set **Your picture**, **What to change** and **Seed** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model and its LoRAs",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          669,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Fit the picture",
+        "pos": [
+          1277,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1701,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Compare and save",
+        "pos": [
+          2653,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "rs.image": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      },
+      "compare.a": {
+        "tag": true
+      },
+      "compare.b": {
+        "tag": true
       }
     }
   },

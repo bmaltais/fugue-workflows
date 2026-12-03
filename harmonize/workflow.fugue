@@ -357,123 +357,354 @@
     "nodes": {
       "models": {
         "pos": [
-          0,
-          0
+          456,
+          304
         ]
       },
       "region": {
         "pos": [
-          -380,
-          0
+          32,
+          304
         ]
       },
       "outer": {
         "pos": [
-          760,
-          0
+          880,
+          304
         ]
       },
       "inner": {
         "pos": [
-          1140,
-          0
+          880,
+          736
         ]
       },
       "seam": {
         "pos": [
-          1520,
-          0
+          1160,
+          304
         ]
       },
       "pasted_level": {
         "pos": [
-          1900,
-          0
+          880,
+          1168
         ]
       },
       "pasted": {
         "pos": [
-          0,
-          460
+          1160,
+          784
         ]
       },
       "seam_pasted": {
         "pos": [
-          380,
-          460
+          1440,
+          304
         ]
       },
       "base_level": {
         "pos": [
-          760,
-          460
+          880,
+          1600
         ]
       },
       "strength_map": {
         "pos": [
-          1140,
-          460
+          1720,
+          304
         ]
       },
       "soft": {
         "pos": [
-          1520,
-          460
+          880,
+          2032
         ]
       },
       "seamed": {
         "pos": [
-          1900,
-          460
+          1440,
+          784
         ]
       },
       "prompt_join": {
         "pos": [
-          0,
-          920
+          880,
+          2464
         ]
       },
       "encode": {
         "pos": [
-          380,
-          920
+          2112,
+          304
         ]
       },
       "vae_encode": {
         "pos": [
-          760,
-          920
+          2112,
+          608
         ]
       },
       "sample": {
         "pos": [
-          1140,
-          920
+          2392,
+          304
         ]
       },
       "decode": {
         "pos": [
-          1520,
-          920
+          2672,
+          304
         ]
       },
       "match": {
         "pos": [
-          1900,
-          920
+          3064,
+          304
         ]
       },
       "write": {
         "pos": [
-          0,
-          1380
+          3488,
+          304
         ]
       },
       "preview": {
         "pos": [
-          380,
-          1380
+          3488,
+          892
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          824
+        ],
+        "color": "blue",
+        "nodes": [
+          "region"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          1144,
+          2560
+        ],
+        "color": "muted",
+        "nodes": [
+          "outer",
+          "seam",
+          "seam_pasted",
+          "strength_map",
+          "inner",
+          "pasted",
+          "seamed",
+          "pasted_level",
+          "base_level",
+          "soft",
+          "prompt_join"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          2080,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "vae_encode"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          3032,
+          240,
+          336,
+          536
+        ],
+        "color": "green",
+        "nodes": [
+          "match"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          3456,
+          240,
+          336,
+          992
+        ],
+        "color": "blue",
+        "nodes": [
+          "write",
+          "preview"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Harmonize\n\nMakes a pasted-together picture look like one photograph: one light, one grade, one grain. Select the pasted parts, or select nothing for the whole picture.\n\n1. Set **Prompt** and **Seed** in the action's panel, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your selection",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Build the mask and write the prompt",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          1080,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          2112,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Match the colours",
+        "pos": [
+          3064,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and write to the canvas",
+        "pos": [
+          3488,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "outer.mask": {
+        "tag": true
+      },
+      "inner.mask": {
+        "tag": true
+      },
+      "pasted_level.width": {
+        "tag": true
+      },
+      "pasted_level.height": {
+        "tag": true
+      },
+      "base_level.width": {
+        "tag": true
+      },
+      "base_level.height": {
+        "tag": true
+      },
+      "soft.image": {
+        "tag": true
+      },
+      "seamed.destination": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "vae_encode.model": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "match.reference": {
+        "tag": true
+      },
+      "write.canvas": {
+        "tag": true
+      },
+      "write.stitch": {
+        "tag": true
       }
     }
   },

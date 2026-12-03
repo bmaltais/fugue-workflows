@@ -219,63 +219,238 @@
     "nodes": {
       "decode": {
         "pos": [
-          1360,
-          0
+          1864,
+          304
         ]
       },
       "encode": {
         "pos": [
-          340,
-          0
+          1304,
+          304
         ]
       },
       "load": {
         "pos": [
-          0,
-          360
+          32,
+          304
         ]
       },
       "models": {
         "pos": [
-          0,
-          0
+          456,
+          304
         ]
       },
       "preview": {
         "pos": [
-          1700,
-          0
+          2256,
+          304
         ]
       },
       "resize-image": {
         "pos": [
-          340,
-          360
+          880,
+          304
         ]
       },
       "resize-mask": {
         "pos": [
-          340,
-          820
+          880,
+          784
         ]
       },
       "sample": {
         "pos": [
-          1020,
-          0
+          1584,
+          304
         ]
       },
       "save": {
         "pos": [
-          1700,
-          320
+          2256,
+          652
         ]
       },
       "vae-encode": {
         "pos": [
-          680,
-          360
+          1304,
+          680
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          524
+        ],
+        "color": "blue",
+        "nodes": [
+          "load"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          336,
+          1016
+        ],
+        "color": "muted",
+        "nodes": [
+          "resize-image",
+          "resize-mask"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1272,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "vae-encode"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2224,
+          240,
+          336,
+          872
+        ],
+        "color": "blue",
+        "nodes": [
+          "preview",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Inpaint\n\nRedraws the part of a picture you paint, following a prompt, and keeps the rest as it is (FLUX.2 Klein 9B). Paint the part to change in white.\n\n1. Set **Picture**, **Part to change**, **What goes there** and **Seed** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Fit the picture",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1304,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and save",
+        "pos": [
+          2256,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "encode.model": {
+        "tag": true
+      },
+      "preview.value": {
+        "tag": true
+      },
+      "resize-image.image": {
+        "tag": true
+      },
+      "resize-mask.image": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      },
+      "vae-encode.model": {
+        "tag": true
       }
     }
   },

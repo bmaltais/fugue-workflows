@@ -176,72 +176,270 @@
  },
  "layout": {
   "nodes": {
-   "models": {
-    "pos": [
-     0,
-     0
-    ]
-   },
    "load": {
     "pos": [
-     0,
-     720
+     32,
+     304
     ]
    },
    "scale": {
     "pos": [
-     560,
-     720
+     974,
+     304
+    ]
+   },
+   "models": {
+    "pos": [
+     456,
+     304
     ]
    },
    "encode": {
     "pos": [
-     1100,
-     0
+     1398,
+     304
     ]
    },
    "latent": {
     "pos": [
-     1100,
-     720
+     1398,
+     696
     ]
    },
    "sample": {
     "pos": [
-     1440,
-     0
+     1678,
+     304
     ]
    },
    "decode": {
     "pos": [
-     1780,
-     0
+     1958,
+     304
     ]
-   },
-   "align": {
-    "pos": [
-     2120,
-     0
-    ]
-   },
-   "pick_aligned": {
-    "pos": [
-     2460,
-     0
-    ],
-    "title": "Align to the original"
    },
    "save": {
     "pos": [
-     2800,
-     0
+     3022,
+     304
     ]
    },
    "compare": {
     "pos": [
-     2800,
-     720
+     3022,
+     772
     ]
+   },
+   "align": {
+    "pos": [
+     2350,
+     304
+    ]
+   },
+   "pick_aligned": {
+    "pos": [
+     2630,
+     304
+    ],
+    "title": "Align to the original"
+   }
+  },
+  "frames": [
+   {
+    "id": "inputs",
+    "title": "Inputs",
+    "rect": [
+     0,
+     240,
+     336,
+     524
+    ],
+    "color": "blue",
+    "nodes": [
+     "load"
+    ]
+   },
+   {
+    "id": "models",
+    "title": "Models",
+    "rect": [
+     424,
+     240,
+     430,
+     378
+    ],
+    "color": "muted",
+    "nodes": [
+     "models"
+    ]
+   },
+   {
+    "id": "prepare",
+    "title": "Prepare",
+    "rect": [
+     942,
+     240,
+     336,
+     560
+    ],
+    "color": "muted",
+    "nodes": [
+     "scale"
+    ]
+   },
+   {
+    "id": "generate",
+    "title": "Generate",
+    "rect": [
+     1366,
+     240,
+     864,
+     620
+    ],
+    "color": "green",
+    "nodes": [
+     "encode",
+     "sample",
+     "decode",
+     "latent"
+    ]
+   },
+   {
+    "id": "refine",
+    "title": "Refine",
+    "rect": [
+     2318,
+     240,
+     584,
+     632
+    ],
+    "color": "green",
+    "nodes": [
+     "align",
+     "pick_aligned"
+    ]
+   },
+   {
+    "id": "output",
+    "title": "Output",
+    "rect": [
+     2990,
+     240,
+     336,
+     1016
+    ],
+    "color": "blue",
+    "nodes": [
+     "save",
+     "compare"
+    ]
+   }
+  ],
+  "comments": [
+   {
+    "id": "how-to-use",
+    "text": "## MiniMax-H3-Image, edit a picture\n\nChanges a picture from a plain instruction with MiniMax-H3-Image (INT8 ConvRot) in 6 steps at guidance 1: the picture is scaled to 4 MP, read by the text encoder as <Picture 1> and given to the model as a reference, and the result has its size.\n\n1. Give it what it needs in [Inputs](frame:inputs).\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.",
+    "pos": [
+     0,
+     0
+    ],
+    "size": [
+     900,
+     0
+    ]
+   },
+   {
+    "id": "note-inputs",
+    "text": "Your picture",
+    "pos": [
+     32,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-models",
+    "text": "The model it loads",
+    "pos": [
+     456,
+     276
+    ],
+    "size": [
+     366,
+     0
+    ]
+   },
+   {
+    "id": "note-prepare",
+    "text": "Fit the picture",
+    "pos": [
+     974,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-generate",
+    "text": "Encode the prompt, draw, decode",
+    "pos": [
+     1398,
+     276
+    ],
+    "size": [
+     800,
+     0
+    ]
+   },
+   {
+    "id": "note-refine",
+    "text": "Blend the result back",
+    "pos": [
+     2350,
+     276
+    ],
+    "size": [
+     520,
+     0
+    ]
+   },
+   {
+    "id": "note-output",
+    "text": "Compare and save",
+    "pos": [
+     3022,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   }
+  ],
+  "gap": 40,
+  "links": {
+   "scale.image": {
+    "tag": true
+   },
+   "encode.model": {
+    "tag": true
+   },
+   "encode.references#0": {
+    "tag": true
+   },
+   "sample.model": {
+    "tag": true
+   },
+   "compare.a": {
+    "tag": true
+   },
+   "align.original": {
+    "tag": true
    }
   }
  }

@@ -251,6 +251,344 @@
     }
   },
   "layout": {
+    "nodes": {
+      "compare_picture": {
+        "pos": [
+          2787,
+          304
+        ]
+      },
+      "compare_words": {
+        "pos": [
+          2787,
+          1264
+        ]
+      },
+      "decode_picture": {
+        "pos": [
+          2395,
+          304
+        ]
+      },
+      "decode_words": {
+        "pos": [
+          2395,
+          676
+        ]
+      },
+      "encode_picture": {
+        "pos": [
+          1835,
+          304
+        ]
+      },
+      "encode_words": {
+        "pos": [
+          1835,
+          820
+        ]
+      },
+      "load": {
+        "pos": [
+          32,
+          304
+        ]
+      },
+      "load2": {
+        "pos": [
+          32,
+          772
+        ]
+      },
+      "models": {
+        "pos": [
+          456,
+          304
+        ]
+      },
+      "pe6a3u": {
+        "pos": [
+          1835,
+          632
+        ]
+      },
+      "pose": {
+        "pos": [
+          1160,
+          304
+        ]
+      },
+      "prompt_picture": {
+        "pos": [
+          1440,
+          304
+        ]
+      },
+      "prompt_words": {
+        "pos": [
+          1440,
+          630
+        ],
+        "size": [
+          243,
+          314
+        ]
+      },
+      "sample_picture": {
+        "pos": [
+          2115,
+          304
+        ]
+      },
+      "sample_words": {
+        "advanced": true,
+        "pos": [
+          2115,
+          868
+        ]
+      },
+      "save_picture": {
+        "pos": [
+          2787,
+          796
+        ]
+      },
+      "save_words": {
+        "pos": [
+          2787,
+          1756
+        ]
+      },
+      "scale": {
+        "pos": [
+          880,
+          996
+        ]
+      },
+      "scale2": {
+        "pos": [
+          880,
+          304
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          992
+        ],
+        "color": "blue",
+        "nodes": [
+          "load",
+          "load2"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          867,
+          1252
+        ],
+        "color": "muted",
+        "nodes": [
+          "scale2",
+          "pose",
+          "prompt_picture",
+          "prompt_words",
+          "scale"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1803,
+          240,
+          864,
+          1280
+        ],
+        "color": "green",
+        "nodes": [
+          "encode_picture",
+          "sample_picture",
+          "decode_picture",
+          "pe6a3u",
+          "decode_words",
+          "encode_words",
+          "sample_words"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2755,
+          240,
+          336,
+          1976
+        ],
+        "color": "blue",
+        "nodes": [
+          "compare_picture",
+          "save_picture",
+          "compare_words",
+          "save_words"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Pose transfer\n\nGives the person in picture 1 the body pose of the person in picture 2, and keeps picture 1's face, clothes and background as far as FLUX.2 Klein 9B can.\n\n1. Give it what it needs in [Inputs](frame:inputs).\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Fit the picture and write the prompt",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          803,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1835,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Compare and save",
+        "pos": [
+          2787,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "compare_picture.a": {
+        "tag": true
+      },
+      "compare_picture.b": {
+        "tag": true
+      },
+      "compare_words.a": {
+        "tag": true
+      },
+      "compare_words.b": {
+        "tag": true
+      },
+      "encode_picture.model": {
+        "tag": true
+      },
+      "encode_picture.references#0": {
+        "tag": true
+      },
+      "encode_picture.references#1": {
+        "tag": true
+      },
+      "encode_words.model": {
+        "tag": true
+      },
+      "encode_words.references#0": {
+        "tag": true
+      },
+      "pe6a3u.image": {
+        "tag": true
+      },
+      "pe6a3u.model": {
+        "tag": true
+      },
+      "pose.image": {
+        "tag": true
+      },
+      "sample_picture.model": {
+        "tag": true
+      },
+      "sample_words.model": {
+        "tag": true
+      },
+      "save_picture.image": {
+        "tag": true
+      },
+      "save_words.image": {
+        "tag": true
+      },
+      "scale.image": {
+        "tag": true
+      },
+      "scale2.image": {
+        "tag": true
+      }
+    },
     "groups": {
       "local/load-image-and-resize": {
         "nodes": {
@@ -269,134 +607,6 @@
           }
         }
       }
-    },
-    "nodes": {
-      "compare_picture": {
-        "pos": [
-          2380,
-          0
-        ]
-      },
-      "compare_words": {
-        "pos": [
-          2380,
-          1000
-        ]
-      },
-      "decode_picture": {
-        "pos": [
-          2040,
-          0
-        ]
-      },
-      "decode_words": {
-        "pos": [
-          2040,
-          1000
-        ]
-      },
-      "encode_picture": {
-        "pos": [
-          1360,
-          0
-        ]
-      },
-      "encode_words": {
-        "pos": [
-          1360,
-          1000
-        ]
-      },
-      "load": {
-        "pos": [
-          0,
-          360
-        ]
-      },
-      "load2": {
-        "pos": [
-          0,
-          824
-        ]
-      },
-      "models": {
-        "pos": [
-          0,
-          0
-        ]
-      },
-      "pe6a3u": {
-        "pos": [
-          680,
-          504
-        ]
-      },
-      "pose": {
-        "pos": [
-          680,
-          824
-        ]
-      },
-      "prompt_picture": {
-        "pos": [
-          1020,
-          0
-        ]
-      },
-      "prompt_words": {
-        "pos": [
-          1020,
-          1000
-        ],
-        "size": [
-          243,
-          314
-        ]
-      },
-      "sample_picture": {
-        "pos": [
-          1700,
-          0
-        ]
-      },
-      "sample_words": {
-        "advanced": true,
-        "pos": [
-          1700,
-          1000
-        ]
-      },
-      "save_picture": {
-        "pos": [
-          2380,
-          520
-        ]
-      },
-      "save_words": {
-        "pos": [
-          2380,
-          1520
-        ]
-      },
-      "scale": {
-        "pos": [
-          340,
-          360
-        ]
-      },
-      "scale2": {
-        "pos": [
-          340,
-          824
-        ]
-      }
-    },
-    "view": {
-      "center": [
-        963,
-        645
-      ],
-      "zoom": 0.491
     }
   },
   "requires": {

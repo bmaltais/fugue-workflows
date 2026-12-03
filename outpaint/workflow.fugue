@@ -244,63 +244,263 @@
     "nodes": {
       "load": {
         "pos": [
-          0,
-          0
-        ]
-      },
-      "models": {
-        "pos": [
-          0,
-          520
+          32,
+          304
         ]
       },
       "pad": {
         "pos": [
-          380,
-          0
+          880,
+          304
+        ]
+      },
+      "models": {
+        "pos": [
+          456,
+          304
         ]
       },
       "encode": {
         "pos": [
-          760,
-          0
+          1304,
+          304
         ]
       },
       "vae_encode": {
         "pos": [
-          760,
-          420
+          1304,
+          664
         ]
       },
       "sample": {
         "pos": [
-          1100,
-          0
+          1597,
+          304
         ]
       },
       "decode": {
         "pos": [
-          1440,
-          0
+          1877,
+          304
         ]
       },
       "composite": {
         "pos": [
-          1780,
-          0
-        ]
-      },
-      "save": {
-        "pos": [
-          2120,
-          0
+          2269,
+          304
         ]
       },
       "preview": {
         "pos": [
-          2120,
-          460
+          2693,
+          772
         ]
+      },
+      "save": {
+        "pos": [
+          2693,
+          304
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          524
+        ],
+        "color": "blue",
+        "nodes": [
+          "load"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          336,
+          632
+        ],
+        "color": "muted",
+        "nodes": [
+          "pad"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1272,
+          240,
+          877,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "vae_encode"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          2237,
+          240,
+          336,
+          560
+        ],
+        "color": "green",
+        "nodes": [
+          "composite"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2661,
+          240,
+          336,
+          872
+        ],
+        "color": "blue",
+        "nodes": [
+          "save",
+          "preview"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Expand\n\nAdds room around a picture and draws the new border to match it (FLUX.2 Klein 4B).\n\n1. Set **Picture**, **What belongs in the new area**, **Add on the left** and **Add on the right** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Fit the picture",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1304,
+          276
+        ],
+        "size": [
+          813,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Blend the result back",
+        "pos": [
+          2269,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and save",
+        "pos": [
+          2693,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "pad.image": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "encode.references#0": {
+        "tag": true
+      },
+      "vae_encode.model": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "composite.destination": {
+        "tag": true
+      },
+      "composite.mask": {
+        "tag": true
       }
     }
   },

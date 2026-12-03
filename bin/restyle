@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""bin/restyle <fugue binary> <template>...: lay a template out in the clean style (docs/template-style.md in Fugue).
+
+Layout only: it writes `layout` (positions, frames, comments, tagged links, gap) and nothing a run reads; every other key of
+workflow.fugue stays as it is, byte for byte. It places the stages left to right in flow order (Inputs, Models, Prepare, Generate,
+Refine, Output), each a Frame named by its kind and coloured by a theme role, with a one-line note and a "How to use" note on top.
+Node sizes come from Fugue itself: `fugue layout check` is asked how much room each node reserves (its card, the footer a run adds
+and the largest picture it can show), so every frame holds its nodes before and after a run.
+
+  bin/restyle <fugue> <template>...             restyle (folders under this repo)
+  bin/restyle <fugue> --fix-overlaps <template>...   keep the layout, push apart nodes whose reserved bounds overlap
+  bin/restyle <fugue> --dry-run ...             print the stage of each node, write nothing
+
+A stage is worked out from the graph (a source is an Input, a loader a Model, a leaf an Output, whatever lies after a VAE Decode
+is Refine, whatever is upstream of the sampler is Prepare); OVERRIDES below names the exceptions.
+"""
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+KINDS = ["Inputs", "Models", "Prepare", "Generate", "Refine", "Output"]
+COLOR = {"Inputs": "blue", "Models": "muted", "Prepare": "muted", "Generate": "green", "Refine": "green", "Output": "blue"}
+
+GAP = 40  # between nodes and between columns of a stage (layout.gap)
+STAGE_GAP = 88  # between two stages
+PAD = 32  # inside a frame
+HEAD = 64  # a frame's title and note
+MIN_FRAME = 336  # wide enough for its note on one line
+TOP = 240  # where the frames start, under the "How to use" note
+MIN_PAD = 8  # Fugue's kMinPad: the room a frame keeps right and below its nodes
+
+OUTPUT_TYPES = {"preview", "save-image", "compare-images", "canvas-write", "image-grid", "collage"}
+MODEL_TYPES = {"load-models", "apply-lora"}
+INPUT_TYPES = {"load-image", "text", "number", "canvas-region", "reference-image", "camera-move"}
+VALUE_TYPES = {"text", "number", "expression", "number-math"}  # a shared value: its links to another stage are tagged
+SETTING_TYPES = {"switch", "number", "number-math", "expression"}
+PREPARE_FIRST = {"text-concat", "text-template", "text-generate"}
+GENERATE_TYPES = {"text-encode", "vae-encode", "sampler", "vae-decode", "empty-latent", "edit-with-klein-9b"}
+
+# node id -> kind, per template, for what the rules cannot know
+OVERRIDES: dict[str, dict[str, str]] = {}
+
+MISSING_SIZE = (340, 700)  # a node of a pack that is not installed here: a card and a picture, a guess
+
+
+def short(node_type: str) -> str:
+    return node_type.split("/")[-1]
+
+
+def refs(value):
+    """Every `from` in an input value: (source node, port, list item or None)."""
+    if isinstance(value, dict):
+        if "from" in value:
+            node, _, port = value["from"].partition(".")
+            yield node, port, None
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            if isinstance(item, dict) and "from" in item:
+                node, _, port = item["from"].partition(".")
+                yield node, port, i
+
+
+def edges(doc):
+    """(source, port, target, input, item) for every link."""
+    out = []
+    for target, node in doc["graph"]["nodes"].items():
+        for name, value in node.get("inputs", {}).items():
+            for source, port, item in refs(value):
+                if source in doc["graph"]["nodes"]:
+                    out.append((source, port, target, name, item))
+    return out
+
+
+# ---- sizes ---------------------------------------------------------------------------------------------------------------------
+
+
+def run_check(fugue, doc):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / "workflow.fugue"
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        env = dict(os.environ, QT_QPA_PLATFORM="offscreen", FUGUE_HOME=str(pathlib.Path(tmp) / "home"))
+        done = subprocess.run(["nice", fugue, "layout", "check", "--json", str(path)], capture_output=True, text=True, env=env)
+    return json.loads(done.stdout)["files"][0]["problems"]
+
+
+def reserved_sizes(fugue, doc, installed):
+    """node id -> (width, height) of its reserved bounds, asked of Fugue: a frame whose middle holds a node but not its room reports
+    `need`, the frame united with the room, so a frame that ends inside the room says where the room ends."""
+    ids = list(doc["graph"]["nodes"])
+    probe = json.loads(json.dumps(doc))
+    layout = probe["layout"] = {"nodes": {}, "frames": []}
+    for i, node in enumerate(ids):
+        at = i * 20000
+        layout["nodes"][node] = dict(doc["layout"].get("nodes", {}).get(node, {}), pos=[at, 0])
+        for x in range(40, 1600, 40):
+            layout["frames"].append({"id": f"x{i}_{x}", "title": "x", "rect": [at - 3000, -3000, 3000 + x, 6000], "color": "muted", "nodes": []})
+        for y in range(24, 3600, 24):
+            layout["frames"].append({"id": f"y{i}_{y}", "title": "y", "rect": [at - 3000, -3000, 6000, 3000 + y], "color": "muted", "nodes": []})
+    width, height = {}, {}
+    for problem in run_check(fugue, probe):
+        if problem.get("code") != "frame_too_small":
+            continue
+        node = problem["node"]
+        x, y, w, h = problem["need"]
+        at = ids.index(node) * 20000
+        if problem["frame"].startswith("x"):
+            width[node] = max(width.get(node, 0), x + w - at - MIN_PAD)
+        else:
+            height[node] = max(height.get(node, 0), y + h - MIN_PAD)
+    sizes = {}
+    for node in ids:
+        if node not in width or node not in height:
+            raise SystemExit(f"could not measure {node}")
+        node_type = doc["graph"]["nodes"][node]["type"]
+        if node_type not in installed and not node_type.startswith("local/"):  # a node of a pack this Fugue lacks is measured as a bare card
+            width[node], height[node] = max(width[node], MISSING_SIZE[0]), max(height[node], MISSING_SIZE[1])
+        sizes[node] = (width[node], height[node])
+    return sizes
+
+
+# ---- stages --------------------------------------------------------------------------------------------------------------------
+
+
+def classify(doc, template):
+    nodes = doc["graph"]["nodes"]
+    links = edges(doc)
+    preds = {n: set() for n in nodes}
+    succs = {n: set() for n in nodes}
+    for source, _, target, _, _ in links:
+        preds[target].add(source)
+        succs[source].add(target)
+    kind_of = {n: short(nodes[n]["type"]) for n in nodes}
+    kind: dict[str, str] = {}
+
+    def descendants(start):
+        seen, todo = set(), list(start)
+        while todo:
+            n = todo.pop()
+            for s in succs[n]:
+                if s not in seen:
+                    seen.add(s)
+                    todo.append(s)
+        return seen
+
+    after_decode = descendants([n for n in nodes if kind_of[n] == "vae-decode"])
+    for n in nodes:
+        t = kind_of[n]
+        if t in OUTPUT_TYPES or not succs[n]:
+            kind[n] = "Output"
+        elif t in MODEL_TYPES:
+            kind[n] = "Models"
+        elif not preds[n] and t in INPUT_TYPES:
+            kind[n] = "Inputs"
+        elif t in GENERATE_TYPES:
+            kind[n] = "Generate"
+        elif n in after_decode:
+            kind[n] = "Refine"
+        elif t in PREPARE_FIRST:
+            kind[n] = "Prepare"
+    # a setting (a Switch, a Number) that only feeds the Generate stage belongs to it
+    changed = True
+    while changed:
+        changed = False
+        for n in nodes:
+            if n not in kind and kind_of[n] in SETTING_TYPES and succs[n] and all(kind.get(s) == "Generate" for s in succs[n]):
+                kind[n] = "Generate"
+                changed = True
+    for n in nodes:
+        kind.setdefault(n, "Prepare")
+    kind.update(OVERRIDES.get(template, {}))
+    return kind, preds, succs, links
+
+
+def column_of(members, preds):
+    depth: dict[str, int] = {}
+
+    def of(n):
+        if n not in depth:
+            depth[n] = 0  # a loop cannot be: the graph is acyclic
+            depth[n] = 1 + max((of(p) for p in preds[n] if p in members), default=-1)
+        return depth[n]
+
+    for n in members:
+        of(n)
+    return depth
+
+
+def components(members, preds, succs):
+    left = set(members)
+    out = []
+    while left:
+        todo = [left.pop()]
+        comp = set(todo)
+        while todo:
+            n = todo.pop()
+            for m in (preds[n] | succs[n]) & set(members):
+                if m not in comp:
+                    comp.add(m)
+                    left.discard(m)
+                    todo.append(m)
+        out.append(comp)
+    return out
+
+
+def place(doc, kind, sizes, preds, succs):
+    old = doc["layout"].get("nodes", {})
+
+    def order(n):
+        at = old.get(n, {}).get("pos", [0, 0])
+        return (at[1], at[0], n)
+
+    stages = [(k, [n for n in doc["graph"]["nodes"] if kind[n] == k]) for k in KINDS]
+    stages = [(k, m) for k, m in stages if m]
+    pos, frames = {}, []
+    x = 0
+    for k, members in stages:
+        comps = sorted(components(members, preds, succs), key=lambda c: min(order(n) for n in c))
+        depth = column_of(set(members), preds)
+        ncols = 1 + max(depth.values())
+        widths = [0] * ncols
+        for n in members:
+            widths[depth[n]] = max(widths[depth[n]], sizes[n][0])
+        inner = [PAD + sum(widths[:c]) + GAP * c for c in range(ncols)]
+        width = max(MIN_FRAME, PAD * 2 + sum(widths) + GAP * (ncols - 1))
+        y = TOP + HEAD
+        for comp in comps:
+            cols: dict[int, list[str]] = {}
+            for n in sorted(comp, key=order):
+                cols.setdefault(depth[n], []).append(n)
+            tall = 0
+            for c, column in cols.items():
+                at = y
+                for n in column:
+                    pos[n] = [x + inner[c], at]
+                    at += sizes[n][1] + GAP
+                tall = max(tall, at - GAP - y)
+            y += tall + GAP
+        height = max(y - GAP - TOP + PAD, HEAD + PAD)
+        frames.append({"id": k.lower(), "title": k, "rect": [x, TOP, width, height], "color": COLOR[k], "nodes": sorted(members, key=order)})
+        x += width + STAGE_GAP
+    return pos, frames
+
+
+# ---- notes ---------------------------------------------------------------------------------------------------------------------
+
+
+def join(words):
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def phrase(items, limit=36):
+    items = [i for i in items if i]
+    while items:
+        text = join(items)
+        text = text[0].upper() + text[1:]
+        if len(text) <= limit:
+            return text
+        items = items[:-1]
+    return ""
+
+
+def note_for(k, types):
+    has = lambda *names: any(t in types for t in names)  # noqa: E731
+    if k == "Inputs":
+        words = []
+        if has("load-image"):
+            words.append("your picture")
+        if has("reference-image"):
+            words.append("reference pictures")
+        if has("canvas-region"):
+            words.append("your selection")
+        if has("text", "text-template"):
+            words.append("your words")
+        if has("number", "number-math", "expression", "solid-mask"):
+            words.append("settings")
+        return phrase(words) or "What you give it"
+    if k == "Models":
+        return "The model and its LoRAs" if has("apply-lora") else "The model it loads"
+    if k == "Prepare":
+        words = []
+        if has("resize", "resize-megapixels", "pad", "align-to-original"):
+            words.append("fit the picture")
+        if has("grow-mask", "combine-masks", "invert-mask", "solid-mask", "mask-from-color", "blur", "composite-masked"):
+            words.append("build the mask")
+        if has("text-concat", "text-template", "text-generate", "describe-the-pictures", "write-the-edit-instruction"):
+            words.append("write the prompt")
+        if has("depth-estimate"):
+            words.append("read the depth")
+        if has("expression", "number-math", "number", "switch"):
+            words.append("set the numbers")
+        return phrase(words[:2]) or "Get everything ready"
+    if k == "Generate":
+        if has("text-encode"):
+            return "Encode the prompt, draw, decode"
+        return "Draw, then decode" if has("sampler") else "Edit the picture"
+    if k == "Refine":
+        words = []
+        if has("composite-masked", "align-to-original"):
+            words.append("blend the result back")
+        if has("color-match"):
+            words.append("match the colours")
+        if has("upscale-with-model"):
+            words.append("upscale it")
+        if has("choose-images"):
+            words.append("pick the best")
+        if has("draw-text", "pixelize", "posterize", "apply-lut"):
+            words.append("grade and finish")
+        if has("resize"):
+            words.append("fit it back")
+        return phrase(words[:2]) or "Fix-ups after the draw"
+    words = []
+    if has("preview"):
+        words.append("preview")
+    if has("compare-images"):
+        words.append("compare")
+    if has("image-grid", "collage"):
+        words.append("sheet")
+    if has("save-image"):
+        words.append("save")
+    if has("canvas-write"):
+        words.append("write to the canvas")
+    return phrase(words) or "The result"
+
+
+def how_to(doc, meta, kinds_present):
+    app = doc.get("app") or doc.get("action") or {}
+    title = app.get("title") or app.get("name") or meta.get("title", "").split(":")[0]
+    description = " ".join((app.get("description") or meta.get("description", "")).split())
+    if len(description) > 280:  # the note sits above the frames and must not grow into them: a sentence or two
+        sentences = re.split(r"(?<=[.!?]) ", description)
+        description = " ".join(sentences[:2])
+        if len(description) > 280:
+            description = sentences[0]
+        if len(description) > 280:
+            cut = max(description.rfind(mark, 0, 280) for mark in (", ", ": ", "; ", " ("))
+            description = description[: cut if cut > 80 else 280]
+            if description.count("(") > description.count(")"):  # not inside a parenthesis
+                description = description[: description.rfind(" (")]
+            description = description.rstrip(",;: ") + "."
+    labels = []
+    for item in app.get("inputs", []):
+        if item.get("section"):
+            continue
+        label = item.get("label") or (item.get("role") or item.get("name") or "").replace("_", " ").capitalize()
+        label = label.split(" (")[0]  # the words before a unit or an explanation
+        if label and label not in labels:
+            labels.append(label)
+    lines = [f"## {title}", ""]
+    if description:
+        lines += [description, ""]
+    where = "in the App view" if "app" in doc else "in the action's panel"
+    if labels:
+        lines.append("1. Set " + join([f"**{x}**" for x in labels[:4]]) + f" {where}, or on the nodes in [Inputs](frame:inputs) and the stages after it.")
+    else:
+        lines.append("1. Give it what it needs in [Inputs](frame:inputs).")
+    work = [k for k in ("Generate", "Refine") if k in kinds_present]
+    lines.append("2. Run. " + (join([f"[{k}](frame:{k.lower()})" for k in work]) + (" does" if len(work) == 1 else " do") + " the work and " if work else "") + "[Output](frame:output) shows the result.")
+    if any(item.get("section") for item in app.get("inputs", [])):
+        lines.append("3. Fine settings sit under Advanced.")
+    return "\n".join(lines)
+
+
+# ---- tags ----------------------------------------------------------------------------------------------------------------------
+
+
+def tagged(doc, kind, links):
+    order = {k: i for i, k in enumerate(KINDS)}
+    nodes = doc["graph"]["nodes"]
+    readers: dict[tuple[str, str], set[str]] = {}
+    for source, port, target, _, _ in links:
+        readers.setdefault((source, port), set()).add(target)
+    out = {}
+    for source, port, target, name, item in links:
+        far = abs(order[kind[source]] - order[kind[target]]) >= 2
+        value = short(nodes[source]["type"]) in VALUE_TYPES and kind[source] != kind[target]
+        if len(readers[(source, port)]) >= 3 or far or value:
+            out[f"{target}.{name}" + (f"#{item}" if item is not None else "")] = {"tag": True}
+    return out
+
+
+# ---- writing -------------------------------------------------------------------------------------------------------------------
+
+
+def splice(path, layout):
+    """Replace the value of the top-level "layout" key in the file's text, so nothing else changes."""
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r'^([ \t]+)"layout": ', text, re.M)
+    if not match:
+        raise SystemExit(f"{path}: no layout key")
+    base = match.group(1)
+    start = match.end()
+    _, end = json.JSONDecoder().raw_decode(text, start)
+    unit = base if base == "\t" else " " * len(base)
+    new = json.dumps(layout, indent=unit, ensure_ascii=False).replace("\n", "\n" + base)
+    path.write_text(text[:start] + new + text[end:], encoding="utf-8")
+
+
+def installed_types(fugue):
+    done = subprocess.run([fugue, "node", "list", "--json"], capture_output=True, text=True, env=dict(os.environ, QT_QPA_PLATFORM="offscreen"))
+    found = set()
+    for item in json.loads(done.stdout).get("data", {}).get("nodes", []):
+        if isinstance(item, dict) and item.get("id"):
+            found.add(item["id"])
+    return found
+
+
+def restyle(fugue, template, installed, dry):
+    path = ROOT / template / "workflow.fugue"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    meta = json.loads((ROOT / template / "template.json").read_text(encoding="utf-8"))
+    sizes = reserved_sizes(fugue, doc, installed)
+    kind, preds, succs, links = classify(doc, template)
+    if dry:
+        for k in KINDS:
+            print(f"{template}: {k}: {' '.join(n for n in doc['graph']['nodes'] if kind[n] == k)}")
+    pos, frames = place(doc, kind, sizes, preds, succs)
+    present = {f["title"] for f in frames}
+    comments = [{"id": "how-to-use", "text": how_to(doc, meta, present), "pos": [0, 0], "size": [900, 0]}]
+    nodes = doc["graph"]["nodes"]
+    for f in frames:
+        types = {short(nodes[n]["type"]) for n in f["nodes"]}
+        x, y, w, _ = f["rect"]
+        comments.append({"id": "note-" + f["id"], "text": note_for(f["title"], types), "pos": [x + PAD, y + 36], "size": [w - 2 * PAD, 0]})
+    old = doc["layout"]
+    layout = {k: v for k, v in old.items() if k not in ("nodes", "frames", "comments", "gap", "links", "view")}
+    layout["nodes"] = {n: dict(old.get("nodes", {}).get(n, {}), pos=pos[n]) for n in nodes}
+    layout["frames"] = frames
+    layout["comments"] = comments
+    layout["gap"] = GAP
+    layout["links"] = tagged(doc, kind, links)
+    ordered = {k: layout[k] for k in ("nodes", "frames", "comments", "gap", "links") if k in layout}
+    ordered.update({k: v for k, v in layout.items() if k not in ordered})
+    if not dry:
+        splice(path, ordered)
+        print(f"{template}: {len(nodes)} nodes, {len(frames)} stages ({', '.join(f['title'] for f in frames)}), {len(layout['links'])} tagged links")
+
+
+def fix_overlaps(fugue, template, installed):
+    path = ROOT / template / "workflow.fugue"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    sizes = reserved_sizes(fugue, doc, installed)
+    layout = doc["layout"]
+    at = {n: list(v["pos"]) for n, v in layout["nodes"].items()}
+
+    def rect(n):
+        return at[n][0], at[n][1], at[n][0] + sizes[n][0], at[n][1] + sizes[n][1]
+
+    moved = True
+    while moved:
+        moved = False
+        for a in at:
+            for b in at:
+                if a >= b:
+                    continue
+                ra, rb = rect(a), rect(b)
+                if min(ra[2], rb[2]) - max(ra[0], rb[0]) > 0 and min(ra[3], rb[3]) - max(ra[1], rb[1]) > 0:
+                    low, high = (a, b) if at[a][1] <= at[b][1] else (b, a)
+                    at[high][1] = rect(low)[3] + GAP
+                    moved = True
+    for n, p in at.items():
+        layout["nodes"][n]["pos"] = p
+    splice(path, layout)
+    print(f"{template}: overlaps fixed")
+
+
+def main():
+    args = sys.argv[1:]
+    dry = "--dry-run" in args
+    fix = "--fix-overlaps" in args
+    args = [a for a in args if not a.startswith("--")]
+    if len(args) < 2:
+        sys.exit(__doc__)
+    fugue = str(pathlib.Path(args[0]).resolve())
+    installed = installed_types(fugue)
+    for template in args[1:]:
+        if fix:
+            fix_overlaps(fugue, template, installed)
+        else:
+            restyle(fugue, template, installed, dry)
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    main()

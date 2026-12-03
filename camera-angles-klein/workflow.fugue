@@ -491,183 +491,468 @@
   "nodes": {
    "models": {
     "pos": [
-     0,
-     0
+     456,
+     304
     ]
    },
    "load": {
     "pos": [
-     0,
-     720
+     32,
+     304
     ]
    },
    "rs": {
     "pos": [
-     340,
-     720
+     880,
+     304
     ]
    },
    "size": {
     "pos": [
-     680,
-     720
+     1304,
+     664
     ]
    },
    "enc_turn-right": {
     "pos": [
-     1020,
-     0
+     1304,
+     304
     ]
    },
    "sample_turn-right": {
     "pos": [
-     1360,
-     0
+     1584,
+     304
     ]
    },
    "decode_turn-right": {
     "pos": [
-     1700,
-     0
+     1864,
+     304
     ]
    },
    "save_turn-right": {
     "pos": [
-     2040,
-     0
+     2256,
+     304
     ]
    },
    "enc_side-profile": {
     "pos": [
-     1020,
-     720
+     1304,
+     830
     ]
    },
    "sample_side-profile": {
     "pos": [
-     1360,
-     720
+     1584,
+     868
     ]
    },
    "decode_side-profile": {
     "pos": [
-     1700,
-     720
+     1864,
+     676
     ]
    },
    "save_side-profile": {
     "pos": [
-     2040,
-     720
+     2256,
+     775
     ]
    },
    "enc_back": {
     "pos": [
-     1020,
-     1440
+     1304,
+     1206
     ]
    },
    "sample_back": {
     "pos": [
-     1360,
-     1440
+     1584,
+     1432
     ]
    },
    "decode_back": {
     "pos": [
-     1700,
-     1440
+     1864,
+     1048
     ]
    },
    "save_back": {
     "pos": [
-     2040,
-     1440
+     2256,
+     1256
     ]
    },
    "enc_low-angle": {
     "pos": [
-     1020,
-     2160
+     1304,
+     1550
     ]
    },
    "sample_low-angle": {
     "pos": [
-     1360,
-     2160
+     1584,
+     1996
     ]
    },
    "decode_low-angle": {
     "pos": [
-     1700,
-     2160
+     1864,
+     1420
     ]
    },
    "save_low-angle": {
     "pos": [
-     2040,
-     2160
+     2256,
+     2454
     ]
    },
    "enc_from-above": {
     "pos": [
-     1020,
-     2880
+     1304,
+     1910
     ]
    },
    "sample_from-above": {
     "pos": [
-     1360,
-     2880
+     1584,
+     2560
     ]
    },
    "decode_from-above": {
     "pos": [
-     1700,
-     2880
+     1864,
+     1792
     ]
    },
    "save_from-above": {
     "pos": [
-     2040,
-     2880
+     2256,
+     2927
     ]
    },
    "enc_close-up": {
     "pos": [
-     1020,
-     3600
+     1304,
+     2270
     ]
    },
    "sample_close-up": {
     "pos": [
-     1360,
-     3600
+     1584,
+     3124
     ]
    },
    "decode_close-up": {
     "pos": [
-     1700,
-     3600
+     1864,
+     2164
     ]
    },
    "save_close-up": {
     "pos": [
-     2040,
-     3600
+     2256,
+     3409
     ]
    },
    "grid": {
     "pos": [
-     2380,
-     1440
+     2256,
+     1724
     ]
    },
    "save_grid": {
     "pos": [
-     2720,
-     1440
+     2550,
+     1724
     ]
+   }
+  },
+  "frames": [
+   {
+    "id": "inputs",
+    "title": "Inputs",
+    "rect": [
+     0,
+     240,
+     336,
+     524
+    ],
+    "color": "blue",
+    "nodes": [
+     "load"
+    ]
+   },
+   {
+    "id": "models",
+    "title": "Models",
+    "rect": [
+     424,
+     240,
+     336,
+     378
+    ],
+    "color": "muted",
+    "nodes": [
+     "models"
+    ]
+   },
+   {
+    "id": "prepare",
+    "title": "Prepare",
+    "rect": [
+     848,
+     240,
+     336,
+     560
+    ],
+    "color": "muted",
+    "nodes": [
+     "rs"
+    ]
+   },
+   {
+    "id": "generate",
+    "title": "Generate",
+    "rect": [
+     1272,
+     240,
+     864,
+     3440
+    ],
+    "color": "green",
+    "nodes": [
+     "enc_turn-right",
+     "sample_turn-right",
+     "decode_turn-right",
+     "size",
+     "decode_side-profile",
+     "enc_side-profile",
+     "sample_side-profile",
+     "decode_back",
+     "enc_back",
+     "decode_low-angle",
+     "sample_back",
+     "enc_low-angle",
+     "decode_from-above",
+     "enc_from-above",
+     "sample_low-angle",
+     "decode_close-up",
+     "enc_close-up",
+     "sample_from-above",
+     "sample_close-up"
+    ]
+   },
+   {
+    "id": "output",
+    "title": "Output",
+    "rect": [
+     2224,
+     240,
+     598,
+     3629
+    ],
+    "color": "blue",
+    "nodes": [
+     "save_turn-right",
+     "save_side-profile",
+     "save_back",
+     "grid",
+     "save_grid",
+     "save_low-angle",
+     "save_from-above",
+     "save_close-up"
+    ]
+   }
+  ],
+  "comments": [
+   {
+    "id": "how-to-use",
+    "text": "## Camera Angles (FLUX.2 Klein 9B)\n\nMakes six views of your picture from different camera positions, asked for in plain words, and a labelled sheet of all six. Lighter and faster than Camera Angles, with less exact angles.\n\n1. Set **Your picture** and **Seed** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.",
+    "pos": [
+     0,
+     0
+    ],
+    "size": [
+     900,
+     0
+    ]
+   },
+   {
+    "id": "note-inputs",
+    "text": "Your picture",
+    "pos": [
+     32,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-models",
+    "text": "The model it loads",
+    "pos": [
+     456,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-prepare",
+    "text": "Fit the picture",
+    "pos": [
+     880,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-generate",
+    "text": "Encode the prompt, draw, decode",
+    "pos": [
+     1304,
+     276
+    ],
+    "size": [
+     800,
+     0
+    ]
+   },
+   {
+    "id": "note-output",
+    "text": "Sheet and save",
+    "pos": [
+     2256,
+     276
+    ],
+    "size": [
+     534,
+     0
+    ]
+   }
+  ],
+  "gap": 40,
+  "links": {
+   "rs.image": {
+    "tag": true
+   },
+   "enc_turn-right.model": {
+    "tag": true
+   },
+   "enc_turn-right.references#0": {
+    "tag": true
+   },
+   "sample_turn-right.model": {
+    "tag": true
+   },
+   "sample_turn-right.latent": {
+    "tag": true
+   },
+   "save_turn-right.image": {
+    "tag": true
+   },
+   "enc_side-profile.model": {
+    "tag": true
+   },
+   "enc_side-profile.references#0": {
+    "tag": true
+   },
+   "sample_side-profile.model": {
+    "tag": true
+   },
+   "sample_side-profile.latent": {
+    "tag": true
+   },
+   "save_side-profile.image": {
+    "tag": true
+   },
+   "enc_back.model": {
+    "tag": true
+   },
+   "enc_back.references#0": {
+    "tag": true
+   },
+   "sample_back.model": {
+    "tag": true
+   },
+   "sample_back.latent": {
+    "tag": true
+   },
+   "save_back.image": {
+    "tag": true
+   },
+   "enc_low-angle.model": {
+    "tag": true
+   },
+   "enc_low-angle.references#0": {
+    "tag": true
+   },
+   "sample_low-angle.model": {
+    "tag": true
+   },
+   "sample_low-angle.latent": {
+    "tag": true
+   },
+   "save_low-angle.image": {
+    "tag": true
+   },
+   "enc_from-above.model": {
+    "tag": true
+   },
+   "enc_from-above.references#0": {
+    "tag": true
+   },
+   "sample_from-above.model": {
+    "tag": true
+   },
+   "sample_from-above.latent": {
+    "tag": true
+   },
+   "save_from-above.image": {
+    "tag": true
+   },
+   "enc_close-up.model": {
+    "tag": true
+   },
+   "enc_close-up.references#0": {
+    "tag": true
+   },
+   "sample_close-up.model": {
+    "tag": true
+   },
+   "sample_close-up.latent": {
+    "tag": true
+   },
+   "save_close-up.image": {
+    "tag": true
+   },
+   "grid.images#0": {
+    "tag": true
+   },
+   "grid.images#1": {
+    "tag": true
+   },
+   "grid.images#2": {
+    "tag": true
+   },
+   "grid.images#3": {
+    "tag": true
+   },
+   "grid.images#4": {
+    "tag": true
+   },
+   "grid.images#5": {
+    "tag": true
    }
   }
  },

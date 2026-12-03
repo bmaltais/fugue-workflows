@@ -228,88 +228,292 @@
   "nodes": {
    "scene": {
     "pos": [
-     0,
-     0
+     32,
+     304
     ]
    },
    "person": {
     "pos": [
-     0,
-     520
+     32,
+     772
     ]
    },
    "scale_scene": {
     "pos": [
-     340,
-     0
+     1176,
+     304
     ]
    },
    "scale_person": {
     "pos": [
-     340,
-     520
+     1176,
+     808
     ]
    },
    "models": {
     "pos": [
-     340,
-     1000
+     456,
+     304
     ]
    },
    "identity": {
     "pos": [
-     760,
-     1000
+     782,
+     304
     ]
    },
    "encode": {
     "pos": [
-     680,
-     0
+     1600,
+     304
     ]
    },
    "size": {
     "pos": [
-     680,
-     620
+     1600,
+     704
     ]
    },
    "sample": {
     "pos": [
-     1020,
-     0
+     1880,
+     304
     ]
    },
    "decode": {
     "pos": [
-     1360,
-     0
-    ]
-   },
-   "save": {
-    "pos": [
-     2040,
-     520
+     2160,
+     304
     ]
    },
    "align": {
     "pos": [
-     1700,
-     0
+     2552,
+     304
     ]
    },
    "pick_aligned": {
     "pos": [
-     2040,
-     0
+     2832,
+     304
     ],
     "title": "Align to the original"
    },
    "compare": {
     "pos": [
-     2380,
+     3224,
+     304
+    ]
+   },
+   "save": {
+    "pos": [
+     3224,
+     796
+    ]
+   }
+  },
+  "frames": [
+   {
+    "id": "inputs",
+    "title": "Inputs",
+    "rect": [
+     0,
+     240,
+     336,
+     992
+    ],
+    "color": "blue",
+    "nodes": [
+     "scene",
+     "person"
+    ]
+   },
+   {
+    "id": "models",
+    "title": "Models",
+    "rect": [
+     424,
+     240,
+     632,
+     378
+    ],
+    "color": "muted",
+    "nodes": [
+     "models",
+     "identity"
+    ]
+   },
+   {
+    "id": "prepare",
+    "title": "Prepare",
+    "rect": [
+     1144,
+     240,
+     336,
+     1064
+    ],
+    "color": "muted",
+    "nodes": [
+     "scale_scene",
+     "scale_person"
+    ]
+   },
+   {
+    "id": "generate",
+    "title": "Generate",
+    "rect": [
+     1568,
+     240,
+     864,
+     622
+    ],
+    "color": "green",
+    "nodes": [
+     "encode",
+     "sample",
+     "decode",
+     "size"
+    ]
+   },
+   {
+    "id": "refine",
+    "title": "Refine",
+    "rect": [
+     2520,
+     240,
+     584,
+     632
+    ],
+    "color": "green",
+    "nodes": [
+     "align",
+     "pick_aligned"
+    ]
+   },
+   {
+    "id": "output",
+    "title": "Output",
+    "rect": [
+     3192,
+     240,
+     336,
+     1016
+    ],
+    "color": "blue",
+    "nodes": [
+     "compare",
+     "save"
+    ]
+   }
+  ],
+  "comments": [
+   {
+    "id": "how-to-use",
+    "text": "## Krea 2 Turbo, put a person in a scene\n\nPuts the person from one photo into another picture, keeping the scene and the person's likeness, with Krea 2 Turbo and the Krea 2 Identity Edit V2 LoRA in 8 steps: the scene is the first reference, aligned (kept as it is), the person the second.\n\n1. Give it what it needs in [Inputs](frame:inputs).\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.",
+    "pos": [
+     0,
+     0
+    ],
+    "size": [
+     900,
      0
     ]
+   },
+   {
+    "id": "note-inputs",
+    "text": "Your picture",
+    "pos": [
+     32,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-models",
+    "text": "The model and its LoRAs",
+    "pos": [
+     456,
+     276
+    ],
+    "size": [
+     568,
+     0
+    ]
+   },
+   {
+    "id": "note-prepare",
+    "text": "Fit the picture",
+    "pos": [
+     1176,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-generate",
+    "text": "Encode the prompt, draw, decode",
+    "pos": [
+     1600,
+     276
+    ],
+    "size": [
+     800,
+     0
+    ]
+   },
+   {
+    "id": "note-refine",
+    "text": "Blend the result back",
+    "pos": [
+     2552,
+     276
+    ],
+    "size": [
+     520,
+     0
+    ]
+   },
+   {
+    "id": "note-output",
+    "text": "Compare and save",
+    "pos": [
+     3224,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   }
+  ],
+  "gap": 40,
+  "links": {
+   "scale_scene.image": {
+    "tag": true
+   },
+   "scale_person.image": {
+    "tag": true
+   },
+   "encode.model": {
+    "tag": true
+   },
+   "encode.references#0": {
+    "tag": true
+   },
+   "sample.model": {
+    "tag": true
+   },
+   "align.original": {
+    "tag": true
+   },
+   "compare.a": {
+    "tag": true
    }
   }
  }
