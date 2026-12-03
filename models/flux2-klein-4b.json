@@ -10,7 +10,16 @@
       "size": 7751105712,
       "license": "Apache-2.0",
       "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
-      "tested": {}
+      "memory_mb": 11789,
+      "tested": {
+        "date": "2026-12-03",
+        "nodes": [
+          "fugue/load-models",
+          "fugue/text-encode",
+          "fugue/sampler",
+          "fugue/vae-decode"
+        ]
+      }
     },
     {
       "label": "fp8",
@@ -20,7 +29,16 @@
       "size": 4070624520,
       "license": "Apache-2.0",
       "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
-      "tested": {}
+      "memory_mb": 8385,
+      "tested": {
+        "date": "2026-12-03",
+        "nodes": [
+          "fugue/load-models",
+          "fugue/text-encode",
+          "fugue/sampler",
+          "fugue/vae-decode"
+        ]
+      }
     },
     {
       "label": "Q8_0",
@@ -30,7 +48,16 @@
       "size": 4300644928,
       "license": "Apache-2.0",
       "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
-      "tested": {}
+      "memory_mb": 8512,
+      "tested": {
+        "date": "2026-12-03",
+        "nodes": [
+          "fugue/load-models",
+          "fugue/text-encode",
+          "fugue/sampler",
+          "fugue/vae-decode"
+        ]
+      }
     }
   ]
 }
