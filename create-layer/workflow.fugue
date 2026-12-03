@@ -219,69 +219,242 @@
     "nodes": {
       "models": {
         "pos": [
-          0,
-          380
+          456,
+          304
         ]
       },
       "encode": {
         "pos": [
-          380,
-          0
+          880,
+          304
         ]
       },
       "shape": {
         "pos": [
-          0,
-          760
+          880,
+          648
         ]
       },
       "wide": {
         "pos": [
-          380,
-          760
+          1160,
+          304
         ]
       },
       "high": {
         "pos": [
-          760,
-          760
+          1160,
+          612
         ]
       },
       "size": {
         "pos": [
-          380,
-          380
+          1514,
+          304
         ]
       },
       "sample": {
         "pos": [
-          760,
-          0
+          1794,
+          304
         ]
       },
       "decode": {
         "pos": [
-          1140,
-          0
+          2074,
+          304
         ]
       },
       "region": {
         "pos": [
-          1140,
-          380
+          32,
+          304
         ]
       },
       "fit": {
         "pos": [
-          1520,
-          0
+          2466,
+          304
         ]
       },
       "write": {
         "pos": [
-          1900,
+          2890,
+          304
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          824
+        ],
+        "color": "blue",
+        "nodes": [
+          "region"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          848,
+          240,
+          1498,
+          672
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "wide",
+          "size",
+          "sample",
+          "decode",
+          "high",
+          "shape"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          2434,
+          240,
+          336,
+          536
+        ],
+        "color": "green",
+        "nodes": [
+          "fit"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2858,
+          240,
+          336,
+          644
+        ],
+        "color": "blue",
+        "nodes": [
+          "write"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Create layer\n\nMakes a new picture from your words (FLUX.2 Klein 4B, 4 steps) and adds it as a layer: in the selection when there is one, else over the whole canvas. The picture fills that area, with what overflows the shape cut from its edges, and the selection's shape is the layer's mask.\n\n1. Set **Prompt** and **Seed** in the action's panel, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
           0
         ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your selection",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          1434,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Fit it back",
+        "pos": [
+          2466,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Write to the canvas",
+        "pos": [
+          2890,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "encode.model": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "fit.width": {
+        "tag": true
+      },
+      "fit.height": {
+        "tag": true
+      },
+      "write.canvas": {
+        "tag": true
+      },
+      "write.stitch": {
+        "tag": true
       }
     }
   },

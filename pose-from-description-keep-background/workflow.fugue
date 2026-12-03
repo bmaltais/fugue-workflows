@@ -689,6 +689,318 @@
     }
   },
   "layout": {
+    "nodes": {
+      "compare": {
+        "pos": [
+          2256,
+          304
+        ]
+      },
+      "describe": {
+        "pos": [
+          1160,
+          304
+        ]
+      },
+      "edit": {
+        "pos": [
+          1832,
+          304
+        ]
+      },
+      "extra": {
+        "pos": [
+          32,
+          444
+        ]
+      },
+      "load": {
+        "pos": [
+          32,
+          604
+        ]
+      },
+      "load2": {
+        "pos": [
+          32,
+          1072
+        ]
+      },
+      "models": {
+        "pos": [
+          456,
+          304
+        ]
+      },
+      "save": {
+        "pos": [
+          2256,
+          1840
+        ]
+      },
+      "scale": {
+        "pos": [
+          880,
+          304
+        ]
+      },
+      "seed": {
+        "pos": [
+          32,
+          304
+        ]
+      },
+      "show_instruction": {
+        "pos": [
+          2256,
+          1144
+        ]
+      },
+      "show_pose": {
+        "pos": [
+          2256,
+          1492
+        ]
+      },
+      "show_setting": {
+        "pos": [
+          2256,
+          796
+        ]
+      },
+      "show_subject": {
+        "pos": [
+          2256,
+          2713
+        ]
+      },
+      "show_support": {
+        "pos": [
+          2256,
+          2365
+        ]
+      },
+      "write": {
+        "pos": [
+          1440,
+          304
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          1292
+        ],
+        "color": "blue",
+        "nodes": [
+          "seed",
+          "extra",
+          "load",
+          "load2"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          864,
+          596
+        ],
+        "color": "muted",
+        "nodes": [
+          "scale",
+          "describe",
+          "write"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1800,
+          240,
+          336,
+          572
+        ],
+        "color": "green",
+        "nodes": [
+          "edit"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2224,
+          240,
+          361,
+          2813
+        ],
+        "color": "blue",
+        "nodes": [
+          "compare",
+          "show_setting",
+          "show_instruction",
+          "show_pose",
+          "save",
+          "show_support",
+          "show_subject"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Pose from description (keep the background)\n\nSame as Pose from a description, plus: After the edit, Remove Background finds the person in picture 1 and in the result, and the result is pasted over picture 1 inside that mask, so the setting stays pixel for pixel as in picture 1 (Advanced: Keep the background, 0 is off).\n\n1. Give it what it needs in [Inputs](frame:inputs).\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture and your words",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Fit the picture and write the prompt",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Edit the picture",
+        "pos": [
+          1832,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview, compare and save",
+        "pos": [
+          2256,
+          276
+        ],
+        "size": [
+          297,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "compare.a": {
+        "tag": true
+      },
+      "compare.b": {
+        "tag": true
+      },
+      "describe.picture1": {
+        "tag": true
+      },
+      "describe.picture2": {
+        "tag": true
+      },
+      "describe.seed": {
+        "tag": true
+      },
+      "edit.model": {
+        "tag": true
+      },
+      "edit.picture": {
+        "tag": true
+      },
+      "edit.references#0": {
+        "tag": true
+      },
+      "edit.seed": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      },
+      "scale.image": {
+        "tag": true
+      },
+      "show_instruction.value": {
+        "tag": true
+      },
+      "show_pose.value": {
+        "tag": true
+      },
+      "show_setting.value": {
+        "tag": true
+      },
+      "show_subject.value": {
+        "tag": true
+      },
+      "show_support.value": {
+        "tag": true
+      },
+      "write.extra": {
+        "tag": true
+      },
+      "write.seed": {
+        "tag": true
+      }
+    },
     "groups": {
       "local/describe-the-pictures": {
         "nodes": {
@@ -810,111 +1122,6 @@
           }
         }
       }
-    },
-    "nodes": {
-      "compare": {
-        "pos": [
-          2660,
-          0
-        ]
-      },
-      "describe": {
-        "pos": [
-          760,
-          460
-        ]
-      },
-      "edit": {
-        "pos": [
-          2280,
-          0
-        ]
-      },
-      "extra": {
-        "pos": [
-          760,
-          0
-        ]
-      },
-      "load": {
-        "pos": [
-          0,
-          460
-        ]
-      },
-      "load2": {
-        "pos": [
-          0,
-          1380
-        ]
-      },
-      "models": {
-        "pos": [
-          0,
-          0
-        ]
-      },
-      "save": {
-        "pos": [
-          2660,
-          920
-        ]
-      },
-      "scale": {
-        "pos": [
-          380,
-          460
-        ]
-      },
-      "seed": {
-        "pos": [
-          380,
-          0
-        ]
-      },
-      "show_instruction": {
-        "pos": [
-          1900,
-          460
-        ]
-      },
-      "show_pose": {
-        "pos": [
-          1140,
-          920
-        ]
-      },
-      "show_setting": {
-        "pos": [
-          1140,
-          460
-        ]
-      },
-      "show_subject": {
-        "pos": [
-          1140,
-          1840
-        ]
-      },
-      "show_support": {
-        "pos": [
-          1140,
-          1380
-        ]
-      },
-      "write": {
-        "pos": [
-          1520,
-          460
-        ]
-      }
-    },
-    "view": {
-      "center": [
-        1500,
-        700
-      ],
-      "zoom": 0.3
     }
   },
   "requires": {

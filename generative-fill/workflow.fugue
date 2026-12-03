@@ -220,63 +220,250 @@
     "nodes": {
       "models": {
         "pos": [
-          0,
-          600
+          456,
+          304
         ]
       },
       "region": {
         "pos": [
-          380,
-          0
+          32,
+          304
         ]
       },
       "encode": {
         "pos": [
-          760,
-          0
+          1304,
+          304
         ]
       },
       "vae_encode": {
         "pos": [
-          1140,
-          0
+          1304,
+          608
         ]
       },
       "sample": {
         "pos": [
-          1520,
-          0
+          1584,
+          304
         ]
       },
       "decode": {
         "pos": [
-          1900,
-          0
+          1864,
+          304
         ]
       },
       "write": {
         "pos": [
-          2280,
-          0
+          2256,
+          304
         ]
       },
       "preview": {
         "pos": [
-          2660,
-          0
+          2256,
+          892
         ]
       },
       "wrap": {
         "pos": [
-          0,
-          0
+          880,
+          304
         ]
       },
       "prefill": {
         "pos": [
-          380,
-          760
+          880,
+          840
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          824
+        ],
+        "color": "blue",
+        "nodes": [
+          "region"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          336,
+          1024
+        ],
+        "color": "muted",
+        "nodes": [
+          "wrap",
+          "prefill"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1272,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "vae_encode"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2224,
+          240,
+          336,
+          992
+        ],
+        "color": "blue",
+        "nodes": [
+          "write",
+          "preview"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Generative fill\n\nRedraws the selection from the prompt, in the light of what is around it. With no prompt it fills the selection from its surroundings.\n\n1. Set **Prompt** and **Seed** in the action's panel, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your selection",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Write the prompt",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1304,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and write to the canvas",
+        "pos": [
+          2256,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "encode.model": {
+        "tag": true
+      },
+      "vae_encode.model": {
+        "tag": true
+      },
+      "vae_encode.image": {
+        "tag": true
+      },
+      "vae_encode.mask": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "write.canvas": {
+        "tag": true
+      },
+      "write.image": {
+        "tag": true
+      },
+      "write.stitch": {
+        "tag": true
+      },
+      "preview.value": {
+        "tag": true
+      },
+      "prefill.image": {
+        "tag": true
+      },
+      "prefill.mask": {
+        "tag": true
       }
     }
   },

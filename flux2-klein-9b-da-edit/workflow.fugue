@@ -298,6 +298,238 @@
     }
   },
   "layout": {
+    "nodes": {
+      "decode": {
+        "pos": [
+          1440,
+          304
+        ]
+      },
+      "encode": {
+        "pos": [
+          880,
+          304
+        ]
+      },
+      "models": {
+        "pos": [
+          456,
+          304
+        ]
+      },
+      "preview": {
+        "pos": [
+          1832,
+          304
+        ]
+      },
+      "ref1": {
+        "pos": [
+          32,
+          304
+        ]
+      },
+      "ref2": {
+        "pos": [
+          32,
+          724
+        ]
+      },
+      "ref3": {
+        "pos": [
+          32,
+          1144
+        ]
+      },
+      "ref4": {
+        "pos": [
+          32,
+          1564
+        ]
+      },
+      "ref5": {
+        "pos": [
+          32,
+          1984
+        ]
+      },
+      "sample": {
+        "pos": [
+          1160,
+          304
+        ]
+      },
+      "save": {
+        "pos": [
+          1832,
+          652
+        ]
+      },
+      "size": {
+        "pos": [
+          880,
+          776
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          2156
+        ],
+        "color": "blue",
+        "nodes": [
+          "ref1",
+          "ref2",
+          "ref3",
+          "ref4",
+          "ref5"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          848,
+          240,
+          864,
+          694
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "size"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          1800,
+          240,
+          336,
+          872
+        ],
+        "color": "blue",
+        "nodes": [
+          "preview",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Edit with pictures\n\nCombines pictures by a prompt: each is given to the model as a reference, and the prompt says what to do with them (image 1, image 2 and so on). Pictures 4 and 5 are optional. FLUX.2 Klein 9B.\n\n1. Set **What to do with the pictures**, **Picture 1**, **Picture 2** and **Picture 3** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Reference pictures",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and save",
+        "pos": [
+          1832,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "encode.model": {
+        "tag": true
+      },
+      "encode.references#0": {
+        "tag": true
+      },
+      "encode.references#1": {
+        "tag": true
+      },
+      "encode.references#2": {
+        "tag": true
+      },
+      "encode.references#3": {
+        "tag": true
+      },
+      "encode.references#4": {
+        "tag": true
+      },
+      "preview.value": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      }
+    },
     "groups": {
       "local/reference-image": {
         "nodes": {
@@ -314,80 +546,6 @@
             ]
           }
         }
-      }
-    },
-    "nodes": {
-      "decode": {
-        "pos": [
-          1360,
-          0
-        ]
-      },
-      "encode": {
-        "pos": [
-          680,
-          0
-        ]
-      },
-      "models": {
-        "pos": [
-          0,
-          0
-        ]
-      },
-      "preview": {
-        "pos": [
-          1700,
-          0
-        ]
-      },
-      "ref1": {
-        "pos": [
-          0,
-          360
-        ]
-      },
-      "ref2": {
-        "pos": [
-          0,
-          780
-        ]
-      },
-      "ref3": {
-        "pos": [
-          0,
-          1200
-        ]
-      },
-      "ref4": {
-        "pos": [
-          0,
-          1620
-        ]
-      },
-      "ref5": {
-        "pos": [
-          0,
-          2040
-        ]
-      },
-      "sample": {
-        "pos": [
-          1020,
-          0
-        ]
-      },
-      "save": {
-        "pos": [
-          1700,
-          320
-        ]
-      },
-      "size": {
-        "pos": [
-          680,
-          480
-        ]
       }
     }
   },

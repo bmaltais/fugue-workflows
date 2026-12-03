@@ -252,87 +252,300 @@
     "nodes": {
       "align": {
         "pos": [
-          1700,
-          0
+          2256,
+          304
         ]
       },
       "change": {
         "pos": [
-          2040,
-          0
+          2536,
+          304
         ]
       },
       "compare": {
         "pos": [
-          3480,
-          0
+          3208,
+          1000
         ]
       },
       "decode": {
         "pos": [
-          1360,
-          0
+          1864,
+          304
         ]
       },
       "encode": {
         "pos": [
-          680,
-          0
+          1304,
+          304
         ]
       },
       "load": {
         "pos": [
-          0,
-          360
+          32,
+          304
         ]
       },
       "mask_preview": {
         "pos": [
-          3100,
-          0
+          3208,
+          652
         ]
       },
       "models": {
         "pos": [
-          0,
-          0
+          456,
+          304
         ]
       },
       "paste": {
         "pos": [
-          2380,
-          0
+          2816,
+          304
         ]
       },
       "preview": {
         "pos": [
-          2720,
-          0
+          3208,
+          304
         ]
       },
       "sample": {
         "pos": [
-          1020,
-          0
+          1584,
+          304
         ]
       },
       "save": {
         "pos": [
-          2720,
-          320
+          3208,
+          1492
         ]
       },
       "scale": {
         "pos": [
-          340,
-          360
+          880,
+          304
         ]
       },
       "size": {
         "pos": [
-          680,
-          360
+          1304,
+          648
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          524
+        ],
+        "color": "blue",
+        "nodes": [
+          "load"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          336,
+          560
+        ],
+        "color": "muted",
+        "nodes": [
+          "scale"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1272,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "size"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          2224,
+          240,
+          864,
+          704
+        ],
+        "color": "green",
+        "nodes": [
+          "align",
+          "change",
+          "paste"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          3176,
+          240,
+          336,
+          1712
+        ],
+        "color": "blue",
+        "nodes": [
+          "preview",
+          "mask_preview",
+          "compare",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Edit, keep the rest\n\nChange a picture by saying what to change. Everything you did not ask to change stays exactly as it was.\n\n1. Set **Picture** and **What to change** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Fit the picture",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1304,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Blend the result back",
+        "pos": [
+          2256,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview, compare and save",
+        "pos": [
+          3208,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "align.original": {
+        "tag": true
+      },
+      "change.original": {
+        "tag": true
+      },
+      "compare.a": {
+        "tag": true
+      },
+      "compare.b": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "paste.destination": {
+        "tag": true
+      },
+      "preview.value": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      },
+      "scale.image": {
+        "tag": true
       }
     }
   },

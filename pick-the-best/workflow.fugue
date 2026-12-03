@@ -135,63 +135,201 @@
     "nodes": {
       "choose": {
         "pos": [
-          1060,
-          640
+          1408,
+          304
         ]
       },
       "collage": {
         "pos": [
-          1400,
-          0
+          2097,
+          304
         ]
       },
       "decode": {
         "pos": [
-          1060,
-          0
+          1016,
+          304
         ]
       },
       "encode": {
         "pos": [
-          380,
-          0
+          456,
+          304
         ]
       },
       "models": {
         "pos": [
-          0,
-          0
+          32,
+          304
         ]
       },
       "sample": {
         "pos": [
-          720,
-          0
+          736,
+          304
         ]
       },
       "save": {
         "pos": [
-          1800,
-          640
+          2097,
+          856
         ]
       },
       "save_sheet": {
         "pos": [
-          1800,
-          0
+          2377,
+          304
         ]
       },
       "size": {
         "pos": [
-          380,
-          340
+          456,
+          664
         ]
       },
       "upscale": {
         "pos": [
-          1400,
-          640
+          1688,
+          304
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          0,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          424,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "size"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          1376,
+          240,
+          601,
+          541
+        ],
+        "color": "green",
+        "nodes": [
+          "choose",
+          "upscale"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2065,
+          240,
+          584,
+          1076
+        ],
+        "color": "blue",
+        "nodes": [
+          "collage",
+          "save_sheet",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Make several, pick the best, upscale it\n\nMakes six pictures from one prompt with FLUX.2 Klein 4B and saves them as one contact sheet. Then the run stops and shows the six: tick the ones you like and press Continue, and only those are upscaled four times with Real-ESRGAN and saved.\n\n1. Give it what it needs in [Inputs](frame:inputs).\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Upscale it and pick the best",
+        "pos": [
+          1408,
+          276
+        ],
+        "size": [
+          537,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Sheet and save",
+        "pos": [
+          2097,
+          276
+        ],
+        "size": [
+          520,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "collage.images": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
       }
     }
   },

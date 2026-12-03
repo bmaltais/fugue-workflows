@@ -6,6 +6,7 @@
 #   3. fugue template list   Fugue reads every template, with no warnings
 #   4. bin/validate-all   every workflow validates
 #   5. bin/check-apps     every app block reads
+#   6. bin/check-layout   the frames of the templates in layout-clean.txt hold their nodes' largest pictures
 #
 # The Fugue binary is the argument, else $FUGUE, else `fugue` on the PATH, else ../fugue/build/fugue.
 # With none, only steps 1 and 2 run, and a community template's nodes are judged by their `fugue/` prefix; CI runs the rest.
@@ -77,4 +78,5 @@ PY
 
 "$here/bin/validate-all" "$fugue"
 "$here/bin/check-apps" "$fugue"
+"$here/bin/check-layout" "$fugue"
 echo "All checks passed."

@@ -144,69 +144,242 @@
     "nodes": {
       "decode": {
         "pos": [
-          1360,
-          0
+          1864,
+          304
         ]
       },
       "encode": {
         "pos": [
-          680,
-          0
+          1304,
+          304
         ]
       },
       "load": {
         "pos": [
-          0,
-          360
+          32,
+          304
         ]
       },
       "load2": {
         "pos": [
-          0,
-          824
+          32,
+          772
         ]
       },
       "models": {
         "pos": [
-          0,
-          0
+          456,
+          304
         ]
       },
       "preview": {
         "pos": [
-          1700,
-          0
+          2256,
+          304
         ]
       },
       "sample": {
         "pos": [
-          1020,
-          0
+          1584,
+          304
         ]
       },
       "save": {
         "pos": [
-          1700,
-          320
+          2256,
+          652
         ]
       },
       "scale": {
         "pos": [
-          340,
-          360
+          880,
+          304
         ]
       },
       "scale2": {
         "pos": [
-          340,
-          824
+          880,
+          808
         ]
       },
       "size": {
         "pos": [
-          680,
-          360
+          1304,
+          688
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          992
+        ],
+        "color": "blue",
+        "nodes": [
+          "load",
+          "load2"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          336,
+          1064
+        ],
+        "color": "muted",
+        "nodes": [
+          "scale",
+          "scale2"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1272,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "encode",
+          "sample",
+          "decode",
+          "size"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2224,
+          240,
+          336,
+          872
+        ],
+        "color": "blue",
+        "nodes": [
+          "preview",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## FLUX.2 Klein 9B, two pictures\n\nCombine two pictures: the subject of one in the place of the other, both given to the model as references.\n\n1. Give it what it needs in [Inputs](frame:inputs).\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Fit the picture",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          1304,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and save",
+        "pos": [
+          2256,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "encode.model": {
+        "tag": true
+      },
+      "preview.value": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      },
+      "scale.image": {
+        "tag": true
+      },
+      "scale2.image": {
+        "tag": true
       }
     }
   },

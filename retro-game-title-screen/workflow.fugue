@@ -293,135 +293,313 @@
     "nodes": {
       "models": {
         "pos": [
-          0,
-          0
-        ]
-      },
-      "hero_prompt": {
-        "pos": [
-          460,
-          0
+          32,
+          304
         ]
       },
       "encode_scene": {
         "pos": [
-          460,
-          720
+          908,
+          304
+        ]
+      },
+      "hero_prompt": {
+        "pos": [
+          484,
+          304
         ]
       },
       "encode_hero": {
         "pos": [
-          460,
-          1440
+          908,
+          696
         ]
       },
       "size": {
         "pos": [
-          460,
-          2160
+          908,
+          1000
         ]
       },
       "sample_scene": {
         "pos": [
-          800,
-          0
+          1188,
+          304
         ]
       },
       "sample_hero": {
         "pos": [
-          800,
-          720
+          1188,
+          868
         ]
       },
       "scene": {
         "pos": [
-          1140,
-          0
+          1468,
+          304
         ]
       },
       "hero": {
         "pos": [
-          1140,
-          720
+          1468,
+          676
         ]
       },
       "key": {
         "pos": [
-          1480,
-          0
-        ]
-      },
-      "cut": {
-        "pos": [
-          1480,
-          720
+          1860,
+          304
         ]
       },
       "match": {
         "pos": [
-          1820,
-          0
+          2140,
+          304
+        ]
+      },
+      "cut": {
+        "pos": [
+          2140,
+          856
         ]
       },
       "small": {
         "pos": [
-          1820,
-          720
+          2420,
+          304
         ]
       },
       "small_mask": {
         "pos": [
-          1820,
-          1440
+          2420,
+          784
         ]
       },
       "place": {
         "pos": [
-          2160,
-          0
+          2700,
+          304
         ]
       },
       "posterize": {
         "pos": [
-          2500,
-          0
+          2980,
+          304
         ]
       },
       "grade": {
         "pos": [
-          2840,
-          0
+          3260,
+          304
         ]
       },
       "title": {
         "pos": [
-          3180,
-          0
+          3540,
+          304
         ]
       },
       "start": {
         "pos": [
-          3180,
-          720
+          3820,
+          304
         ]
       },
       "pixels": {
         "pos": [
-          3520,
-          0
+          4100,
+          304
         ]
       },
       "preview": {
         "pos": [
-          3860,
-          0
+          4492,
+          304
         ]
       },
       "save": {
         "pos": [
-          3860,
-          720
+          4492,
+          652
         ]
+      }
+    },
+    "frames": [
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          0,
+          240,
+          364,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          452,
+          240,
+          336,
+          592
+        ],
+        "color": "muted",
+        "nodes": [
+          "hero_prompt"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          876,
+          240,
+          864,
+          1184
+        ],
+        "color": "green",
+        "nodes": [
+          "encode_scene",
+          "sample_scene",
+          "scene",
+          "hero",
+          "encode_hero",
+          "sample_hero",
+          "size"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          1828,
+          240,
+          2544,
+          1016
+        ],
+        "color": "green",
+        "nodes": [
+          "key",
+          "match",
+          "small",
+          "place",
+          "posterize",
+          "grade",
+          "title",
+          "start",
+          "pixels",
+          "small_mask",
+          "cut"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          4460,
+          240,
+          336,
+          872
+        ],
+        "color": "blue",
+        "nodes": [
+          "preview",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Retro Game Title Screen\n\nType a title, a scene and a hero: out comes an 8-bit arcade title screen.\n\n1. Set **Game title**, **Scene**, **Hero** and **Seed** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          300,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Write the prompt",
+        "pos": [
+          484,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode the prompt, draw, decode",
+        "pos": [
+          908,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Blend the result back",
+        "pos": [
+          1860,
+          276
+        ],
+        "size": [
+          2480,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Preview and save",
+        "pos": [
+          4492,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "encode_scene.model": {
+        "tag": true
+      },
+      "encode_hero.model": {
+        "tag": true
+      },
+      "sample_scene.model": {
+        "tag": true
+      },
+      "sample_hero.model": {
+        "tag": true
       }
     }
   },
