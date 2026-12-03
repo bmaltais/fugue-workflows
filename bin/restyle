@@ -49,6 +49,7 @@ OVERRIDES: dict[str, dict[str, str]] = {
     "ming-image-02-design-edit": {"vae_encode": "Prepare"},
     # the pictures are sized, and the output size taken from the first, before the Generate stage
     "ming-image-02-design-reference": {"size": "Prepare"},
+    "ming-image-02-design-character": {"size": "Prepare"},
     # the words are turned into a mask and the crop is encoded before Generate; the stitch puts the redrawn crop back after the decode
     "ming-image-02-design-inpaint": {"crop": "Prepare", "vae_encode": "Prepare", "found": "Prepare", "stitch": "Generate"},
 }

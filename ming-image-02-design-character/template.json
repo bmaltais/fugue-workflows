@@ -1,0 +1,12 @@
+{
+  "title": "Ming-Image 0.2 Design, character in a scene",
+  "description": "Give a picture of a character and a picture of a place: Ming-Image 0.2 Design draws the character there. Swap the scene to send the same character somewhere else. Needs about 20 GB of graphics memory.",
+  "category": "edit",
+  "tags": [
+    "Ming-Image",
+    "Image edit",
+    "References",
+    "Character"
+  ],
+  "app": true
+}
