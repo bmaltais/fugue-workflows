@@ -379,7 +379,7 @@
     "comments": [
       {
         "id": "how-to-use",
-        "text": "## Ming-Image 0.2 Design, image to image\n\nRedraw your picture with Ming-Image 0.2 Design: it keeps the layout and the colours and changes the rest as the prompt says.\n\n1. Drop a photo on [Picture](node:picture) and write what to draw in [Prompt](node:prompt). Pick a [Seed](node:seed).\n2. Run. [Prepare](frame:prepare) scales the picture to 1.5 megapixels and encodes it, [Generate](frame:generate) redraws it and [Output](frame:output) shows it, compares it with your picture and saves it.\n3. **Denoise** in [Sampler](node:sample) (Advanced in the App view) sets how much changes: 0.94 keeps the layout and the colours, lower keeps more of your picture, 1 ignores it.\n\nMing takes no reference pictures, so Text Encode's References stays empty: the picture goes in through the latent.",
+        "text": "## Ming-Image 0.2 Design, image to image\n\nRedraw your picture with Ming-Image 0.2 Design: it keeps the layout and the colours and changes the rest as the prompt says.\n\n1. Drop a photo on [Picture](node:picture) and write what to draw in [Prompt](node:prompt). Pick a [Seed](node:seed).\n2. Run. [Prepare](frame:prepare) scales the picture to 1.5 megapixels and encodes it, [Generate](frame:generate) redraws it and [Output](frame:output) shows it, compares it with your picture and saves it.\n3. **Denoise** in [Sampler](node:sample) (Advanced in the App view) sets how much changes: 0.94 keeps the layout and the colours, lower keeps more of your picture, 1 ignores it.\n\nText Encode's References stays empty here: the picture goes in through the latent.",
         "pos": [
           0,
           0

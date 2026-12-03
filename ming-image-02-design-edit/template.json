@@ -1,6 +1,6 @@
 {
   "title": "Ming-Image 0.2 Design, image to image",
-  "description": "Redraw a picture with Ming-Image 0.2 Design: it is scaled to 1.5 megapixels, encoded with Ming's VAE and denoised at 0.94, so the layout and colours of your picture are kept and the rest follows the prompt. Lower Denoise keeps more of it. Ming takes no reference pictures; the picture goes in through the latent. Needs about 20 GB of graphics memory.",
+  "description": "Redraw a picture with Ming-Image 0.2 Design: it is scaled to 1.5 megapixels, encoded with Ming's VAE and denoised at 0.94, so the layout and colours of your picture are kept and the rest follows the prompt. Lower Denoise keeps more of it. The picture goes in through the latent, not as a reference. Needs about 20 GB of graphics memory.",
   "category": "image",
   "tags": [
     "Ming-Image",
