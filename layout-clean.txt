@@ -14,6 +14,7 @@ harmonize
 harmonize-image
 krea2-turbo-person-in-scene
 ming-image-02-design
+ming-image-02-design-edit
 minimax-h3-image-character-swap
 minimax-h3-image-edit
 moss-image-edit

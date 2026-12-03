@@ -44,7 +44,10 @@ PREPARE_FIRST = {"text-concat", "text-template", "text-generate"}
 GENERATE_TYPES = {"text-encode", "vae-encode", "sampler", "vae-decode", "empty-latent", "edit-with-klein-9b"}
 
 # node id -> kind, per template, for what the rules cannot know
-OVERRIDES: dict[str, dict[str, str]] = {}
+OVERRIDES: dict[str, dict[str, str]] = {
+    # the picture is encoded to a latent before the Generate stage: it belongs to Prepare with the resize
+    "ming-image-02-design-edit": {"vae_encode": "Prepare"},
+}
 
 MISSING_SIZE = (340, 700)  # a node of a pack that is not installed here: a card and a picture, a guess
 
