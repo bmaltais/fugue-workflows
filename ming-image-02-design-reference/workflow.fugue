@@ -1,0 +1,533 @@
+{
+  "fugue": 1,
+  "app": {
+    "format": 1,
+    "title": "Ming-Image 0.2 Design, edit with reference",
+    "description": "Say what to change in your picture. Ming-Image 0.2 Design looks at it as a reference and keeps the rest. A second picture is optional.",
+    "defaultView": "app",
+    "inputs": [
+      {
+        "role": "image",
+        "name": "picture",
+        "targets": [
+          "picture.file"
+        ],
+        "label": "Picture"
+      },
+      {
+        "role": "image",
+        "name": "picture2",
+        "targets": [
+          "picture2.file"
+        ],
+        "label": "Second picture",
+        "optional": true,
+        "bypass": [
+          "picture2",
+          "resize2"
+        ]
+      },
+      {
+        "role": "prompt",
+        "targets": [
+          "prompt.text"
+        ],
+        "label": "What to change"
+      },
+      {
+        "role": "seed",
+        "targets": [
+          "seed.value"
+        ],
+        "label": "Seed"
+      },
+      {
+        "name": "steps",
+        "targets": [
+          "sample.steps"
+        ],
+        "label": "Steps",
+        "min": 4,
+        "max": 30,
+        "section": "Advanced"
+      }
+    ],
+    "outputs": [
+      {
+        "node": "save",
+        "label": "Picture"
+      }
+    ]
+  },
+  "graph": {
+    "nodes": {
+      "picture": {
+        "type": "fugue/load-image",
+        "version": "1.1.0",
+        "inputs": {
+          "file": "inputs/street.jpg"
+        }
+      },
+      "picture2": {
+        "type": "fugue/load-image",
+        "version": "1.1.0",
+        "inputs": {
+          "file": "inputs/cat.jpg"
+        },
+        "mode": "bypass"
+      },
+      "prompt": {
+        "type": "fugue/text",
+        "version": "1.0.0",
+        "inputs": {
+          "text": "Turn the car yellow. Keep everything else the same."
+        }
+      },
+      "seed": {
+        "type": "fugue/number",
+        "version": "1.0.0",
+        "inputs": {
+          "value": 7
+        }
+      },
+      "models": {
+        "type": "fugue/load-models",
+        "version": "1.5.0",
+        "inputs": {
+          "diffusion_model": {
+            "resource": "fugue/diffusion-model",
+            "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+            "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d"
+          },
+          "text_encoder": {
+            "resource": "fugue/text-encoder",
+            "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+            "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95"
+          },
+          "vae": {
+            "resource": "fugue/vae",
+            "name": "ming_image_vae_bf16.safetensors",
+            "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a"
+          }
+        }
+      },
+      "resize": {
+        "type": "fugue/resize-megapixels",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "picture.image"
+          },
+          "megapixels": 1,
+          "multiple": 16,
+          "method": "lanczos"
+        }
+      },
+      "resize2": {
+        "type": "fugue/resize-megapixels",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "picture2.image"
+          },
+          "megapixels": 1,
+          "multiple": 16,
+          "method": "lanczos"
+        },
+        "mode": "bypass"
+      },
+      "size": {
+        "type": "fugue/empty-latent",
+        "version": "1.0.0",
+        "inputs": {
+          "width": {
+            "from": "resize.width"
+          },
+          "height": {
+            "from": "resize.height"
+          }
+        }
+      },
+      "encode": {
+        "type": "fugue/text-encode",
+        "version": "1.4.0",
+        "inputs": {
+          "model": {
+            "from": "models.model"
+          },
+          "prompt": {
+            "from": "prompt.text"
+          },
+          "references": [
+            {
+              "from": "resize.image"
+            },
+            {
+              "from": "resize2.image"
+            }
+          ]
+        }
+      },
+      "sample": {
+        "type": "fugue/sampler",
+        "version": "1.6.0",
+        "inputs": {
+          "model": {
+            "from": "models.model"
+          },
+          "conditioning": {
+            "from": "encode.conditioning"
+          },
+          "latent": {
+            "from": "size.latent"
+          },
+          "seed": {
+            "from": "seed.value"
+          },
+          "steps": 12,
+          "guidance": 1,
+          "sampler": "euler",
+          "scheduler": "discrete",
+          "flow_shift": 6,
+          "denoise": 1
+        }
+      },
+      "decode": {
+        "type": "fugue/vae-decode",
+        "version": "1.0.0",
+        "inputs": {
+          "latent": {
+            "from": "sample.latent"
+          }
+        }
+      },
+      "save": {
+        "type": "fugue/save-image",
+        "version": "1.1.0",
+        "inputs": {
+          "image": {
+            "from": "decode.image"
+          },
+          "name": "ming-image-reference"
+        }
+      },
+      "compare": {
+        "type": "fugue/compare-images",
+        "version": "1.0.0",
+        "inputs": {
+          "a": {
+            "from": "resize.image"
+          },
+          "b": {
+            "from": "decode.image"
+          }
+        }
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "resource": "fugue/diffusion-model",
+        "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d",
+        "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+        "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-Q8_0.gguf",
+        "size": 6664343680
+      },
+      {
+        "resource": "fugue/text-encoder",
+        "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95",
+        "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+        "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+        "size": 11824608256
+      },
+      {
+        "resource": "fugue/vae",
+        "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+        "name": "ming_image_vae_bf16.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/vae/ming_image_vae_bf16.safetensors",
+        "size": 253816696
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {
+      "picture": {
+        "pos": [
+          32,
+          304
+        ],
+        "title": "Picture"
+      },
+      "picture2": {
+        "pos": [
+          32,
+          772
+        ],
+        "title": "Second picture"
+      },
+      "prompt": {
+        "pos": [
+          32,
+          1240
+        ],
+        "title": "What to change"
+      },
+      "seed": {
+        "pos": [
+          32,
+          1420
+        ],
+        "title": "Seed"
+      },
+      "models": {
+        "pos": [
+          456,
+          304
+        ],
+        "title": "Models"
+      },
+      "resize": {
+        "pos": [
+          941,
+          304
+        ],
+        "title": "Resize to 1 MP"
+      },
+      "resize2": {
+        "pos": [
+          941,
+          808
+        ],
+        "title": "Resize second"
+      },
+      "size": {
+        "pos": [
+          1221,
+          304
+        ],
+        "title": "Size of the result"
+      },
+      "encode": {
+        "pos": [
+          1613,
+          304
+        ],
+        "title": "Text Encode"
+      },
+      "sample": {
+        "pos": [
+          1893,
+          304
+        ],
+        "title": "Sampler"
+      },
+      "decode": {
+        "pos": [
+          2173,
+          304
+        ],
+        "title": "VAE Decode"
+      },
+      "save": {
+        "pos": [
+          2565,
+          796
+        ],
+        "title": "Save"
+      },
+      "compare": {
+        "pos": [
+          2565,
+          304
+        ],
+        "title": "Compare"
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          1312
+        ],
+        "color": "blue",
+        "nodes": [
+          "picture",
+          "picture2",
+          "prompt",
+          "seed"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          397,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          909,
+          240,
+          584,
+          1064
+        ],
+        "color": "muted",
+        "nodes": [
+          "resize",
+          "resize2",
+          "size"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1581,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "decode",
+          "encode",
+          "sample"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          2533,
+          240,
+          336,
+          1016
+        ],
+        "color": "blue",
+        "nodes": [
+          "compare",
+          "save"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Ming-Image 0.2 Design, edit with reference\n\nSay what to change in your picture. Ming-Image 0.2 Design looks at it as a reference and draws the result at its shape.\n\n1. Drop a picture on [Picture](node:picture), write the change in [What to change](node:prompt) and pick a [Seed](node:seed).\n2. Run. [Prepare](frame:prepare) scales it to 1 megapixel and takes the result's size from it, [Generate](frame:generate) draws, [Output](frame:output) saves and compares.\n3. A second picture is optional: in the App view just add it. On the graph, select [Second picture](node:picture2) and [Resize second](node:resize2) and turn Bypass off (Ctrl+B). Call them the first and the second picture in the prompt, such as \"Put the cat from the second picture on the pavement in the first picture.\"\n\nOnly the first picture sets the size: the second is cut from the middle to the same shape for the drawing, so keep its subject near the middle. Ming-Image needs the text encoder file with the vision tower (the one listed here has it). Small details can change; try another seed.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture and your words",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          333,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Scale to 1 MP; the result takes the first picture's size",
+        "pos": [
+          941,
+          276
+        ],
+        "size": [
+          520,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Read the pictures and the words, draw, decode",
+        "pos": [
+          1613,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Compare and save",
+        "pos": [
+          2565,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "resize.image": {
+        "tag": true
+      },
+      "resize2.image": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "encode.prompt": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "sample.seed": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      },
+      "compare.a": {
+        "tag": true
+      },
+      "compare.b": {
+        "tag": true
+      }
+    }
+  }
+}

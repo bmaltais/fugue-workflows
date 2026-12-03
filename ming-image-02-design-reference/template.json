@@ -1,0 +1,12 @@
+{
+  "title": "Ming-Image 0.2 Design, edit with reference",
+  "description": "Say what to change in your picture. Ming-Image 0.2 Design looks at it as a reference and draws the result at its shape. A second picture is optional. Needs about 20 GB of graphics memory.",
+  "category": "edit",
+  "tags": [
+    "Ming-Image",
+    "Image edit",
+    "References",
+    "Poster"
+  ],
+  "app": true
+}
