@@ -1,0 +1,2 @@
+# Templates whose frames hold their nodes' largest pictures (bin/check-layout fails when one of these stops doing so).
+ming-image-02-design
