@@ -124,6 +124,10 @@ code, out = run([version(size=3 * 1024 * 1024 + 1, memory_mb=4)], ("acme",), "--
 expect("a memory_mb that covers the file passes", code == 0, out)
 refused("a size no machine has is refused", [version(size=10 ** 30)], "size is not a number of bytes", ("acme",), "--offline")
 refused("a size that is a float is refused", [version(size=1e300)], "size is not a number of bytes", ("acme",), "--offline")
+refused("a companion that is no id is refused", [version(companion="../x y")], "companion is the plain id", ("acme",), "--offline")
+refused("a companion that is not text is refused", [version(companion=7)], "companion is the plain id", ("acme",), "--offline")
+code, out = run([version(companion="ming-ling-tokenizer")], ("acme",), "--offline")
+expect("a companion that is a plain id passes", code == 0, out)
 refused("a memory_mb no machine has is refused", [version(memory_mb=10 ** 30)], "memory_mb is not a number of MiB", ("acme",), "--offline")
 base = f"https://huggingface.co/acme/klein/resolve/{COMMIT}/"
 for label, url in (("a .. part", base + "../flux-2-klein-4b.safetensors"), ("an encoded .. part", base + "%2e%2E/flux-2-klein-4b.safetensors"),

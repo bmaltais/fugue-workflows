@@ -10,7 +10,7 @@ Face can say; a rule both make is made the same way (a pull request is checked b
 
 Each `models/<family-id>.json` is one model family and its tested versions:
 {"family": "FLUX.2 Klein 4B", "resource": "fugue/diffusion-model", "versions": [{"label": "bf16", "name": "...",
-"url": "https://huggingface.co/<org>/<repo>/resolve/<40 hex>/<file>", "sha256": "...", "size": N, "memory_mb": N (optional),
+"url": "https://huggingface.co/<org>/<repo>/resolve/<40 hex>/<file>", "sha256": "...", "size": N, "memory_mb": N (optional), "companion": "<catalog id>" (optional: the tokenizer the model reads from beside it),
 "license": "Apache-2.0" (required: the model's licence, as Fugue's other catalogs write it; "license_url", "commercial" and "attribution"
 are optional, as there), "tested": {"date": "YYYY-MM-DD", "nodes": ["..."]}}]}. Fugue reads these files the way it reads templates (src/engine/model_catalog.cpp);
 it checks the same things at its boundary. This script checks them too, and what only Hugging Face can say:
@@ -206,7 +206,7 @@ def check_file(name, family_id, data, trusted, remote, draft):
             problem(here, "is not an object")
             continue
         for key in version:
-            if key not in ("label", "name", "url", "sha256", "size", "memory_mb", "license", "license_url", "commercial", "attribution", "tested"):
+            if key not in ("label", "name", "url", "sha256", "size", "memory_mb", "companion", "license", "license_url", "commercial", "attribution", "tested"):
                 problem(here, f"{c.safe(key)!r} is not a key of a version")
         if not isinstance(label, str) or not LABEL.fullmatch(label):
             problem(here, "needs a short plain label (bf16, fp8, Q8_0)")
@@ -229,6 +229,8 @@ def check_file(name, family_id, data, trusted, remote, draft):
             problem(here, "memory_mb is not a number of MiB")
         elif "memory_mb" in version and whole(version.get("size")) and version["memory_mb"] < -(-version["size"] // MIB):
             problem(here, "memory_mb is less than the file's size in MiB (a model needs at least its own file in memory)")
+        if "companion" in version and (not isinstance(version["companion"], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", version["companion"])):
+            problem(here, "companion is the plain id of a catalog entry (the tokenizer the model reads from beside it)")
         licence = version.get("license")
         if not isinstance(licence, str) or not licence.strip():
             problem(here, "has no license: every version names the licence of the model, as its model card gives it (an SPDX id such as Apache-2.0), "
