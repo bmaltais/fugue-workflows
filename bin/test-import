@@ -399,7 +399,7 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out = run("check", env={"FUGUE_TEMPLATES_ROOT": os.path.join(tmp, "nowhere"), "FUGUE_TEMPLATES_TEST_ROOT": ""})
     expect("the old FUGUE_TEMPLATES_ROOT variable is no longer read", "nowhere" not in out, out)
 
-    # ---- bin/check-pr-scope (8): run from the base's copy, against the pull request's repo, with the author's login ----
+    # ---- bin/check-pr-scope (9): run from the base's copy, against the pull request's repo, with the author's login ----
     def git(cwd, *args):
         done = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", *args], cwd=cwd, capture_output=True, text=True)
         assert done.returncode == 0, done.stderr
@@ -439,6 +439,8 @@ with tempfile.TemporaryDirectory() as tmp:
     scope("a pull request that drops the community mark of its own template is refused", False, lambda: add("alices"))
     scope("a pull request from outside that deletes a template is refused", False, lambda: shutil.rmtree(repo + "/alices"))
     scope("a pull request from outside that edits bin/ or the README is refused", False, lambda: open(repo + "/README.md", "w").write("changed"))
+    scope("a pull request from outside that adds to the model catalog (models/) is refused", False,
+          lambda: (os.makedirs(repo + "/models", exist_ok=True), open(repo + "/models/a-family.json", "w").write("{}")))
     scope("a pull request from outside that adds a community template and touches the README is refused", False,
           lambda: (add("new-three", community={"author": "alice"}), open(repo + "/README.md", "w").write("changed")))
     scope("a deeply nested template.json fails closed with a message, not a traceback", False,

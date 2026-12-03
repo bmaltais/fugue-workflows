@@ -1,0 +1,12 @@
+{
+  "title": "Upscale, best detail: the whole picture, to a new canvas",
+  "description": "A canvas action: the task bar's Upscale, best detail makes the head of the canvas (every layer, flattened) 2 or 3 times bigger with SeedVR2 7B (INT8), which redraws the detail a plain upscale cannot, in one step with tiled encoding, then puts the picture's colors back (lab), and puts it on a new canvas, which opens; the original is untouched. About 15 GB of graphics memory for 1 to 9 megapixels; the result is refused over 16.8 megapixels (4098 x 4098): use Upscale (Real-ESRGAN) for a big picture or a quick job. Needs the SeedVR2 model (8.3 GB) and its VAE (0.5 GB), which the bar offers to download. The Canvas view's task bar lists it; open it here to edit the workflow.",
+  "category": "canvas",
+  "tags": [
+    "Upscale",
+    "Canvas",
+    "Canvas action",
+    "SeedVR2",
+    "Restore"
+  ]
+}
