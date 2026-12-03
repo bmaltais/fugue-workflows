@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""bin/test-check-models: bin/check-models against a stand-in for Hugging Face on this machine. No network, no Fugue.
+
+Each case writes a scratch templates folder (models/), asks bin/check-models --hub <the stand-in> to
+read it, and expects a pass or a sentence of refusal.
+"""
+import http.server
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+
+sys.dont_write_bytecode = True
+BIN = os.path.dirname(os.path.abspath(__file__))
+COMMIT = "a" * 40
+SHA = "b" * 64
+GATED = "c" * 64
+failures = []
+
+# What the stand-in knows: (org, repo, path) -> (sha256, size).
+FILES = {("acme", "klein", "flux-2-klein-4b.safetensors"): (SHA, 1000),
+         ("acme", "klein", "flux-2-klein-4b-Q8_0.gguf"): ("e" * 64, 700),
+         ("acme", "klein", "sub/flux-2-klein-4b-bf16.safetensors"): ("f" * 64, 900),
+         ("acme", "klein-fp8", "flux-2-klein-4b-fp8.safetensors"): ("d" * 64, 500),
+         ("acme", "gated", "flux-2-klein-4b-Q8_0.gguf"): (GATED, 400)}
+
+
+POSTS = []  # one entry per request for Hugging Face's record of files
+
+
+class Hub(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):  # /api/models/<org>/<repo>/paths-info/<sha>
+        parts = self.path.strip("/").split("/")
+        POSTS.append(self.path)
+        wanted = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["paths"]
+        found = [{"type": "file", "path": p, "size": FILES[(parts[2], parts[3], p)][1],
+                  "lfs": {"oid": FILES[(parts[2], parts[3], p)][0], "size": FILES[(parts[2], parts[3], p)][1]}}
+                 for p in wanted if (parts[2], parts[3], p) in FILES]
+        body = json.dumps(found).encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):  # /<org>/<repo>/resolve/<sha>/<path>; the repo "gated" wants a login
+        parts = self.path.strip("/").split("/", 4)
+        code = 401 if parts[1] == "gated" else 206 if (parts[0], parts[1], parts[4]) in FILES else 404
+        self.send_response(code)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Hub)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+HUB = f"http://127.0.0.1:{server.server_address[1]}"
+
+
+def version(label="bf16", repo="klein", name="flux-2-klein-4b.safetensors", sha=SHA, size=1000, org="acme", commit=COMMIT, tested=True, license="Apache-2.0", **more):
+    out = {"label": label, "name": name, "url": f"https://huggingface.co/{org}/{repo}/resolve/{commit}/{name}", "sha256": sha, "size": size}
+    if license:
+        out["license"] = license
+    if tested:
+        out["tested"] = tested if isinstance(tested, dict) else {"date": "2026-12-03", "nodes": ["fugue/sample"]}
+    out.update(more)
+    return out
+
+
+def run(versions, publishers=("acme",), *flags, family="FLUX.2 Klein 4B", file="flux2-klein-4b.json", extra=None):
+    with tempfile.TemporaryDirectory() as root:
+        os.makedirs(f"{root}/models")
+        with open(f"{root}/models/publishers.json", "w") as f:
+            json.dump({"publishers": [{"org": o, "kind": "author", "why": "makes the models in these tests"} for o in publishers]}, f)
+        with open(f"{root}/models/{file}", "w") as f:
+            json.dump({"family": family, "resource": "fugue/diffusion-model", "versions": versions}, f)
+        for name, (other_family, other_versions) in (extra or {}).items():
+            with open(f"{root}/models/{name}", "w") as f:
+                json.dump({"family": other_family, "resource": "fugue/diffusion-model", "versions": other_versions}, f)
+        done = subprocess.run([sys.executable, "-I", f"{BIN}/check-models", "--root", root, "--hub", HUB, *flags], capture_output=True, text=True)
+        return done.returncode, done.stderr + done.stdout
+
+
+def expect(label, ok, detail=""):
+    print(("ok   " if ok else "FAIL ") + label)
+    if not ok:
+        failures.append(label)
+        print("     " + detail.replace("\n", "\n     "))
+
+
+def refused(label, versions, why, *args, **kwargs):
+    code, out = run(versions, *args, **kwargs)
+    expect(label, code == 1 and why in out, out)
+
+
+code, out = run([version()])
+expect("a tested version of a listed publisher with Hugging Face's size and sha256 passes", code == 0, out)
+refused("a sha256 that is not Hugging Face's is refused", [version(sha="e" * 64)], "sha256 is not Hugging Face's own")
+refused("a size that is not Hugging Face's is refused", [version(size=999)], "size is not Hugging Face's own")
+refused("a publisher that is not listed is refused", [version()], "acme is not on models/publishers.json", ("someone-else",))
+refused("a URL on a branch, not a commit, is refused", [version(commit="main")], "not a pinned Hugging Face file")
+refused("a file Hugging Face does not have at that commit is refused", [version(name="flux-2-klein-4b-nope.safetensors")], "no such file")
+refused("a repository that wants a login is refused", [version(repo="gated", name="flux-2-klein-4b-Q8_0.gguf", sha=GATED, size=400)], "401 with no login")
+refused("a version never tested is refused", [version(tested=False)], "has not been tested")
+code, out = run([version(tested=False)], ("acme",), "--draft")
+expect("--draft lets an untested version through", code == 0, out)
+refused("a repeated label is refused", [version(), version(sha="d" * 64, size=500, repo="klein-fp8", name="flux-2-klein-4b-fp8.safetensors")], "label is used twice")
+refused("an unknown key is refused", [version(mood="good")], "'mood' is not a key")
+refused("a version with no license is refused in words", [version(license=None)], "has no license: every version names the licence")
+refused("a blank license is refused", [version(license="  ")], "has no license")
+refused("a license_url that is not https is refused", [version(license_url="ftp://x")], "license_url is not an https address")
+refused("a commercial that is not true or false is refused", [version(commercial="no")], "commercial is true or false")
+code, out = run([version(license="CC-BY-NC-4.0", license_url="https://creativecommons.org/licenses/by-nc/4.0/", commercial=False)])
+expect("a license with its address and a no-commercial mark passes", code == 0, out)
+refused("a bad date is refused", [version(tested={"date": "2026-13-40", "nodes": ["x"]})], "tested.date")
+refused("a memory_mb that is not a number is refused", [version(memory_mb="lots")], "memory_mb")
+
+refused("a memory_mb below the file's own size is refused, offline too", [version(size=5 * 1024 * 1024, memory_mb=1)], "memory_mb is less than the file's size in MiB", ("acme",), "--offline")
+refused("a memory_mb a MiB short of the file is refused", [version(size=3 * 1024 * 1024 + 1, memory_mb=3)], "memory_mb is less than", ("acme",), "--offline")
+code, out = run([version(size=3 * 1024 * 1024 + 1, memory_mb=4)], ("acme",), "--offline")
+expect("a memory_mb that covers the file passes", code == 0, out)
+refused("a size no machine has is refused", [version(size=10 ** 30)], "size is not a number of bytes", ("acme",), "--offline")
+refused("a size that is a float is refused", [version(size=1e300)], "size is not a number of bytes", ("acme",), "--offline")
+refused("a memory_mb no machine has is refused", [version(memory_mb=10 ** 30)], "memory_mb is not a number of MiB", ("acme",), "--offline")
+base = f"https://huggingface.co/acme/klein/resolve/{COMMIT}/"
+for label, url in (("a .. part", base + "../flux-2-klein-4b.safetensors"), ("an encoded .. part", base + "%2e%2E/flux-2-klein-4b.safetensors"),
+                   ("an encoded slash", base + "a%2Fflux-2-klein-4b.safetensors"), ("an empty part", base + "/flux-2-klein-4b.safetensors"),
+                   ("an org of dots", base.replace("/acme/", "/../") + "flux-2-klein-4b.safetensors"),
+                   ("a control in the path", base + "flux-2-klein-4b.safetensors%1b"), ("a query", base + "flux-2-klein-4b.safetensors?download=true")):
+    refused(f"a URL with {label} is refused", [dict(version(), url=url)], "not a pinned Hugging Face file", ("acme",), "--offline")
+refused("a URL that ends in another file than its name is refused", [dict(version(), url=base + "flux-2-klein-4b-Q8_0.gguf")], "does not end in the version's name", ("acme",), "--offline")
+code, out = run([dict(version(name="flux-2-klein-4b-bf16.safetensors", sha="f" * 64, size=900), url=base + "sub/flux-2-klein-4b-bf16.safetensors")])
+expect("a file in a folder of the repository passes, named for its last part", code == 0, out)
+refused("a license with an escape is refused", [version(license="Apache\x1b[2J")], "license is not a short plain", ("acme",), "--offline")
+refused("a license that is a paragraph is refused", [version(license="x" * 81)], "license is not a short plain", ("acme",), "--offline")
+refused("more versions than Fugue reads are refused", [version(label=f"v{i}", sha=f"{i:064x}") for i in range(65)], "more than 64 versions", ("acme",), "--offline")
+refused("a file over 256 KB is refused", [version(note="x" * (256 * 1024))], "is larger than 256 KB", ("acme",), "--offline")
+refused("the same file in two model files is refused", [version()], "the same file is listed in", ("acme",), "--offline", extra={"flux2-klein-9b.json": ("FLUX.2 Klein 9B", [version(name="flux-2-klein-9b.safetensors")])})
+
+POSTS.clear()
+code, out = run([version(), version(label="Q8_0", name="flux-2-klein-4b-Q8_0.gguf", sha="e" * 64, size=700)])
+expect("two versions of one repository at one commit are one request for Hugging Face's record", code == 0 and len(POSTS) == 1, f"{POSTS}\n{out}")
+refused("a check with no time left for Hugging Face fails and says so", [version()], "ran out", ("acme",), "--budget", "0")
+
+with tempfile.TemporaryDirectory() as root:  # bin/check leaves models/ alone, and says a template may not be named models
+    os.makedirs(f"{root}/models")
+    for name, data in (("categories.json", {"categories": []}),):
+        with open(f"{root}/{name}", "w") as f:
+            json.dump(data, f)
+    done = subprocess.run([sys.executable, "-I", f"{BIN}/check", "--root", root], capture_output=True, text=True)
+    expect("bin/check does not read models/ as a template", "models" not in done.stderr, done.stderr)
+
+server.shutdown()
+print(f"\n{len(failures)} failures" if failures else "\nAll passed.")
+sys.exit(1 if failures else 0)

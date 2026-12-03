@@ -5,8 +5,12 @@ name: Check
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]  # a draft turned ready is checked again, with no --draft
   push:
     branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"  # weekly: Hugging Face's own record of every pinned file, which no change of ours shows (a deleted or gated repository)
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,6 +22,7 @@ jobs:
   shape:
     name: Template shape
     runs-on: ubuntu-latest
+    timeout-minutes: 15  # the Hugging Face calls share a 4 minute budget (bin/check-models --budget)
     steps:
       # actions/checkout v7.0.1 (every third-party action is pinned to a commit)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -38,6 +43,35 @@ jobs:
         if: (github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
         run: python3 -I pr/bin/check --root pr
 
+      # The curated model catalog (models/): its shape, the publishers, and Hugging Face's own size and sha256 for each pinned file.
+      # A draft pull request may carry versions not tested yet (--draft); one that is ready for review may not. Hugging Face is asked
+      # only when models/ changes (and by the weekly run, and by hand): a run that changes no catalog file would prove nothing new.
+      - name: Does this run need Hugging Face?
+        id: hub
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          online=false
+          case "$EVENT" in
+            schedule|workflow_dispatch) online=true ;;
+            *) if changed=$(git -C pr diff --name-only HEAD^1 HEAD -- models/); then [ -z "$changed" ] || online=true; else online=true; fi ;;
+          esac
+          if [ "$online" = true ]; then echo "flags=" >> "$GITHUB_OUTPUT"; else echo "flags=--offline" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Model catalog (the base branch's script)
+        if: hashFiles('base/bin/check-models') != ''
+        env:
+          DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
+          HUB: ${{ steps.hub.outputs.flags }}
+        run: python3 -I base/bin/check-models --root pr $DRAFT $HUB
+
+      - name: Model catalog (the pull request's own script)
+        if: (github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
+        env:
+          DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
+          HUB: ${{ steps.hub.outputs.flags }}
+        run: python3 -I pr/bin/check-models --root pr $DRAFT $HUB
+
       # Someone without write access may only add or change their own community templates, and nothing else.
       # The bot's own pull requests (the import Action) are made from a branch of this repo by a maintainer's label.
       - name: A pull request from outside changes its own community templates only
@@ -48,6 +82,7 @@ jobs:
 
   fugue:
     name: Fugue reads every template
+    if: github.event_name != 'schedule'  # the weekly run asks Hugging Face (the job above); Fugue's reading needs no clock
     runs-on: ubuntu-latest
     container: archlinux:latest
     defaults:
@@ -90,3 +125,12 @@ jobs:
       - name: Check every template (the pull request's own scripts)
         if: (github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
         run: templates/bin/check-all "$GITHUB_WORKSPACE/fugue/build/fugue"
+
+      # One judge: the model catalog read by Fugue's own code (the family its table gives, the limits, and every template's model of a
+      # family with a catalog against that catalog), the way a person's Fugue reads the feed's copy. Needs Fugue's main branch to have
+      # `fugue model check-catalog`.
+      - name: Fugue reads the model catalog
+        run: |
+          export FUGUE_HOME="$RUNNER_TEMP/fugue-home"
+          mkdir -p "$FUGUE_HOME"
+          "$GITHUB_WORKSPACE/fugue/build/fugue" model check-catalog templates/models --templates templates
