@@ -1,0 +1,435 @@
+{
+ "fugue": 1,
+ "app": {
+  "format": 2,
+  "title": "Ming-Image 0.2 Design",
+  "description": "A picture from a prompt with Ming-Image 0.2 Design: posters, layouts and pictures with words in them, and objects on a transparent background. Switch on Upscale to make it twice as big.",
+  "defaultView": "app",
+  "inputs": [
+   {
+    "role": "prompt",
+    "targets": [
+     "prompt.text"
+    ],
+    "label": "What to draw"
+   },
+   {
+    "role": "seed",
+    "targets": [
+     "seed.value"
+    ],
+    "label": "Seed"
+   },
+   {
+    "name": "width",
+    "targets": [
+     "size.width"
+    ],
+    "label": "Width (pixels)",
+    "min": 512,
+    "max": 1664
+   },
+   {
+    "name": "height",
+    "targets": [
+     "size.height"
+    ],
+    "label": "Height (pixels)",
+    "min": 512,
+    "max": 1664
+   },
+   {
+    "name": "upscale",
+    "label": "Upscale 2x",
+    "bypass": [
+     "restore"
+    ],
+    "default": false,
+    "section": "Upscale",
+    "off": "the picture goes on at the size it was made"
+   },
+   {
+    "name": "steps",
+    "targets": [
+     "sample.steps"
+    ],
+    "label": "Steps",
+    "min": 4,
+    "max": 30,
+    "section": "Advanced"
+   }
+  ],
+  "outputs": [
+   {
+    "node": "save",
+    "label": "Picture"
+   }
+  ]
+ },
+ "graph": {
+  "nodes": {
+   "prompt": {
+    "type": "fugue/text",
+    "version": "1.0.0",
+    "inputs": {
+     "text": "A vintage travel poster of a small island with a white lighthouse, the words \"LITTLE ISLAND\" in large letters across the top, flat illustration, warm colours"
+    }
+   },
+   "seed": {
+    "type": "fugue/number",
+    "version": "1.0.0",
+    "inputs": {
+     "value": 7
+    }
+   },
+   "models": {
+    "type": "fugue/load-models",
+    "version": "1.4.0",
+    "inputs": {
+     "diffusion_model": {
+      "resource": "fugue/diffusion-model",
+      "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+      "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d"
+     },
+     "text_encoder": {
+      "resource": "fugue/text-encoder",
+      "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+      "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95"
+     },
+     "vae": {
+      "resource": "fugue/vae",
+      "name": "ming_image_vae_bf16.safetensors",
+      "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a"
+     }
+    }
+   },
+   "size": {
+    "type": "fugue/empty-latent",
+    "version": "1.0.0",
+    "inputs": {
+     "width": 1024,
+     "height": 1536
+    }
+   },
+   "encode": {
+    "type": "fugue/text-encode",
+    "version": "1.3.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "prompt": {
+      "from": "prompt.text"
+     }
+    }
+   },
+   "sample": {
+    "type": "fugue/sampler",
+    "version": "1.6.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "conditioning": {
+      "from": "encode.conditioning"
+     },
+     "latent": {
+      "from": "size.latent"
+     },
+     "seed": {
+      "from": "seed.value"
+     },
+     "steps": 12,
+     "guidance": 1,
+     "sampler": "euler",
+     "scheduler": "discrete",
+     "flow_shift": 6
+    }
+   },
+   "decode": {
+    "type": "fugue/vae-decode",
+    "version": "1.0.0",
+    "inputs": {
+     "latent": {
+      "from": "sample.latent"
+     }
+    }
+   },
+   "restore": {
+    "type": "fugue/restore-image",
+    "version": "1.0.0",
+    "inputs": {
+     "image": {
+      "from": "decode.image"
+     },
+     "model": {
+      "resource": "fugue/seedvr2-model",
+      "name": "seedvr2_7b_int8_convrot.safetensors",
+      "hash": "sha256:5aa0d25fc9d35e449b659d0c9a5dcb22e2a4fa04032101b95a39da42b32c1be6"
+     },
+     "vae": {
+      "resource": "fugue/seedvr2-vae",
+      "name": "ema_vae_fp16.safetensors",
+      "hash": "sha256:20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1"
+     },
+     "factor": 2,
+     "color_fix": "lab",
+     "seed": 0,
+     "tile": 512,
+     "overlap": 64
+    }
+   },
+   "save": {
+    "type": "fugue/save-image",
+    "version": "1.1.0",
+    "inputs": {
+     "image": {
+      "from": "restore.image"
+     },
+     "name": "ming-image"
+    }
+   }
+  }
+ },
+ "layout": {
+  "nodes": {
+   "prompt": {
+    "pos": [
+     32,
+     304
+    ],
+    "title": "Prompt"
+   },
+   "seed": {
+    "pos": [
+     32,
+     530
+    ],
+    "title": "Seed"
+   },
+   "models": {
+    "pos": [
+     456,
+     304
+    ],
+    "title": "Ming-Image 0.2 Design"
+   },
+   "encode": {
+    "pos": [
+     849,
+     304
+    ],
+    "title": "Text Encode"
+   },
+   "size": {
+    "pos": [
+     849,
+     592
+    ],
+    "title": "Size"
+   },
+   "sample": {
+    "pos": [
+     1153,
+     304
+    ],
+    "title": "Sampler"
+   },
+   "decode": {
+    "pos": [
+     1457,
+     304
+    ],
+    "title": "VAE Decode"
+   },
+   "restore": {
+    "pos": [
+     1833,
+     304
+    ],
+    "title": "Upscale 2x"
+   },
+   "save": {
+    "pos": [
+     2258,
+     304
+    ],
+    "title": "Save"
+   }
+  },
+  "frames": [
+   {
+    "id": "inputs",
+    "title": "Inputs",
+    "rect": [
+     0,
+     240,
+     336,
+     422
+    ],
+    "color": "blue",
+    "nodes": [
+     "prompt",
+     "seed"
+    ]
+   },
+   {
+    "id": "generate",
+    "title": "Generate",
+    "rect": [
+     424,
+     240,
+     1289,
+     509
+    ],
+    "color": "green",
+    "nodes": [
+     "models",
+     "encode",
+     "size",
+     "sample",
+     "decode"
+    ]
+   },
+   {
+    "id": "upscale",
+    "title": "Upscale",
+    "rect": [
+     1801,
+     240,
+     337,
+     488
+    ],
+    "color": "muted",
+    "nodes": [
+     "restore"
+    ]
+   },
+   {
+    "id": "output",
+    "title": "Output",
+    "rect": [
+     2226,
+     240,
+     336,
+     488
+    ],
+    "color": "blue",
+    "nodes": [
+     "save"
+    ]
+   }
+  ],
+  "comments": [
+   {
+    "id": "how-to-use",
+    "text": "## Ming-Image 0.2 Design\n\nText to image with a 6B model that draws **words, posters and layouts** well.\n\n1. Write what you want in [Prompt](node:prompt). Put words to draw in quotes.\n2. Choose the picture size in [Size](node:size) and a [Seed](node:seed).\n3. Run. [Generate](frame:generate) makes the picture and [Output](frame:output) shows it and saves it.\n4. For a bigger picture, switch on Upscale in the App view or turn on [Upscale](frame:upscale) here.\n\nAsk for \"a transparent background\" to cut an object out: the picture has an alpha channel and Save Image keeps it.\n\nKeep the size under about 3 megapixels (1664 x 1664 fits a 24 GB card). With a second machine, pin Text Encode to it, and this machine holds only the image model.",
+    "pos": [
+     0,
+     0
+    ],
+    "size": [
+     900,
+     0
+    ]
+   },
+   {
+    "id": "note-inputs",
+    "text": "What to draw",
+    "pos": [
+     32,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-generate",
+    "text": "Encode the prompt, draw, decode",
+    "pos": [
+     456,
+     276
+    ],
+    "size": [
+     1225,
+     0
+    ]
+   },
+   {
+    "id": "note-upscale",
+    "text": "Optional: twice as big, with SeedVR2",
+    "pos": [
+     1833,
+     276
+    ],
+    "size": [
+     273,
+     0
+    ]
+   },
+   {
+    "id": "note-output",
+    "text": "The picture, saved with its alpha",
+    "pos": [
+     2258,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   }
+  ],
+  "gap": 40,
+  "links": {
+   "encode.prompt": {
+    "tag": true
+   },
+   "sample.seed": {
+    "tag": true
+   }
+  }
+ },
+ "requires": {
+  "fugue": "0.1.0",
+  "models": [
+   {
+    "resource": "fugue/diffusion-model",
+    "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d",
+    "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-Q8_0.gguf",
+    "size": 6664343680
+   },
+   {
+    "resource": "fugue/text-encoder",
+    "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95",
+    "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+    "size": 11824608256
+   },
+   {
+    "resource": "fugue/vae",
+    "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+    "name": "ming_image_vae_bf16.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/vae/ming_image_vae_bf16.safetensors",
+    "size": 253816696
+   },
+   {
+    "resource": "fugue/seedvr2-model",
+    "hash": "sha256:5aa0d25fc9d35e449b659d0c9a5dcb22e2a4fa04032101b95a39da42b32c1be6",
+    "name": "seedvr2_7b_int8_convrot.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/df48879708206a403d2a61acd55578c2e80fd233/diffusion_models/seedvr2_7b_int8_convrot.safetensors",
+    "size": 8334897976
+   },
+   {
+    "resource": "fugue/seedvr2-vae",
+    "hash": "sha256:20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1",
+    "name": "ema_vae_fp16.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/df48879708206a403d2a61acd55578c2e80fd233/vae/ema_vae_fp16.safetensors",
+    "size": 501324814
+   }
+  ]
+ }
+}

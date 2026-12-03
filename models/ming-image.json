@@ -1,0 +1,25 @@
+{
+  "family": "Ming-Image",
+  "resource": "fugue/diffusion-model",
+  "versions": [
+    {
+      "label": "Q8_0",
+      "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+      "url": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-Q8_0.gguf",
+      "sha256": "62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d",
+      "size": 6664343680,
+      "license": "MIT",
+      "license_url": "https://opensource.org/license/mit",
+      "memory_mb": 9800,
+      "tested": {
+        "date": "2026-12-03",
+        "nodes": [
+          "fugue/load-models",
+          "fugue/text-encode",
+          "fugue/sampler",
+          "fugue/vae-decode"
+        ]
+      }
+    }
+  ]
+}
