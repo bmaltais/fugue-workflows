@@ -1,0 +1,12 @@
+{
+  "title": "Ming-Image 0.2 Design, edit a region",
+  "description": "Name a part of a picture in words (\"the car\", \"gloves\") and say what it becomes with Ming-Image 0.2 Design: GroundingDINO finds it, SAM 2.1 cuts it out, only that part is cropped, redrawn at about a megapixel and stitched back through a soft edge, so the rest of the picture keeps its own pixels. Needs the Segment pack (Fugue offers to install it) and two small models, 477 MB in all, besides Ming's. Ming takes no reference pictures; the picture goes in through the latent. Needs about 10 GB of graphics memory.",
+  "category": "edit",
+  "tags": [
+    "Ming-Image",
+    "Inpaint",
+    "Select by words",
+    "Mask"
+  ],
+  "app": true
+}

@@ -47,6 +47,8 @@ GENERATE_TYPES = {"text-encode", "vae-encode", "sampler", "vae-decode", "empty-l
 OVERRIDES: dict[str, dict[str, str]] = {
     # the picture is encoded to a latent before the Generate stage: it belongs to Prepare with the resize
     "ming-image-02-design-edit": {"vae_encode": "Prepare"},
+    # the words are turned into a mask and the crop is encoded before Generate; the stitch puts the redrawn crop back after the decode
+    "ming-image-02-design-inpaint": {"crop": "Prepare", "vae_encode": "Prepare", "found": "Prepare", "stitch": "Generate"},
 }
 
 MISSING_SIZE = (340, 700)  # a node of a pack that is not installed here: a card and a picture, a guess
