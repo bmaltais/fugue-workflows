@@ -139,7 +139,7 @@ for example `models/flux2-klein-4b.json`. It reaches people through the template
 family's id and the family must be the one Fugue's table names for it (`FLUX.2 Klein 4B`). Each version has a `label`, the `name` it is saved
 under, a `url` pinned to a Hugging Face commit (`https://huggingface.co/<org>/<repo>/resolve/<40-hex commit>/<file>`, plain parts only: no `.` or `..`, however written; its last part is the `name`), its `sha256` and `size`
 (Hugging Face's own record of that file at that commit: its API shows both, so nothing is downloaded), optionally `memory_mb` (MiB it needs, at least the file's own size in MiB; it
-replaces Fugue's size-and-a-fifth guess), a **`license`** (required: the model's licence as its model card names it, an SPDX id such as
+replaces Fugue's size-and-a-fifth guess), optionally `companion` (the id of a catalog entry whose file the model reads from beside it, such as a tokenizer: Get ready lists it with the model), a **`license`** (required: the model's licence as its model card names it, an SPDX id such as
 `Apache-2.0`, shown before the download; optionally `license_url`, `commercial: false` when it forbids commercial use, `attribution: true`
 when it asks for credit, as Fugue's own catalogs write them; a re-publication such as a GGUF carries the original model's licence), and `tested` (`{"date": "YYYY-MM-DD", "nodes": [...]}`: the nodes it ran through once).
 
