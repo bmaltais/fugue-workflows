@@ -72,7 +72,7 @@
     "type": "fugue/text",
     "version": "1.0.0",
     "inputs": {
-     "text": "A vintage travel poster of a small island with a white lighthouse, the words \"LITTLE ISLAND\" in large letters across the top, flat illustration, warm colours"
+     "text": "A vintage travel poster of a small island with a white lighthouse. The title \"LITTLE ISLAND\" in large letters across the top and a ribbon at the bottom with the words \"SAIL AWAY\". No other text. Flat illustration, warm colours."
     }
    },
    "seed": {
@@ -84,7 +84,7 @@
    },
    "models": {
     "type": "fugue/load-models",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "inputs": {
      "diffusion_model": {
       "resource": "fugue/diffusion-model",
