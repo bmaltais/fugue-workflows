@@ -10,7 +10,7 @@
       "size": 6664343680,
       "license": "MIT",
       "license_url": "https://opensource.org/license/mit",
-      "memory_mb": 9800,
+      "memory_mb": 20900,
       "companion": "ming-ling-tokenizer",
       "tested": {
         "date": "2026-12-03",
