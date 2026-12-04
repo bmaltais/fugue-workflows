@@ -78,7 +78,8 @@ def result(status, why=""):
 def clean_env(home, **more):
     """Nothing of the caller's environment (keys, a session, a provider's address) reaches what reads a template."""
     return {"PATH": os.environ.get("PATH", "/usr/bin"), "HOME": str(home), "XDG_RUNTIME_DIR": str(home), "LANG": "C.UTF-8",
-            "QT_QPA_PLATFORM": "offscreen", **more}
+            # A helper of each command's own: a shared one would outlive the check by ten minutes.
+            "QT_QPA_PLATFORM": "offscreen", "FUGUE_HELPER_PER_PROCESS": "1", **more}
 
 
 def links_in(folder):
