@@ -40,7 +40,7 @@ MODEL_TYPES = {"load-models", "apply-lora"}
 INPUT_TYPES = {"load-image", "text", "number", "canvas-region", "reference-image", "camera-move"}
 VALUE_TYPES = {"text", "number", "expression", "number-math"}  # a shared value: its links to another stage are tagged
 SETTING_TYPES = {"switch", "number", "number-math", "expression"}
-PREPARE_FIRST = {"text-concat", "text-template", "text-generate"}
+PREPARE_FIRST = {"text-concat", "text-template", "text-generate", "prompt-skill"}
 GENERATE_TYPES = {"text-encode", "vae-encode", "sampler", "vae-decode", "empty-latent", "edit-with-klein-9b"}
 
 # node id -> kind, per template, for what the rules cannot know
@@ -296,7 +296,7 @@ def note_for(k, types):
             words.append("fit the picture")
         if has("grow-mask", "combine-masks", "invert-mask", "solid-mask", "mask-from-color", "blur", "composite-masked"):
             words.append("build the mask")
-        if has("text-concat", "text-template", "text-generate", "describe-the-pictures", "write-the-edit-instruction"):
+        if has("text-concat", "text-template", "text-generate", "prompt-skill", "describe-the-pictures", "write-the-edit-instruction"):
             words.append("write the prompt")
         if has("depth-estimate"):
             words.append("read the depth")
@@ -368,9 +368,14 @@ def how_to(doc, meta, kinds_present):
     else:
         lines.append("1. Give it what it needs in [Inputs](frame:inputs).")
     work = [k for k in ("Generate", "Refine") if k in kinds_present]
-    lines.append("2. Run. " + (join([f"[{k}](frame:{k.lower()})" for k in work]) + (" does" if len(work) == 1 else " do") + " the work and " if work else "") + "[Output](frame:output) shows the result.")
+    types = {short(node["type"]) for node in doc["graph"]["nodes"].values()}
+    if {"prompt-skill", "pause"} <= types:  # the written prompt is read, and changed, before anything is drawn
+        lines.append("2. Run. A language model writes the prompt in [Prepare](frame:prepare) and the run stops: read it, then press **Continue**.")
+        lines.append("3. To change it, copy **Prompt used** into **My edited prompt**, switch **Use my edited prompt** on and Run again.")
+    else:
+        lines.append("2. Run. " + (join([f"[{k}](frame:{k.lower()})" for k in work]) + (" does" if len(work) == 1 else " do") + " the work and " if work else "") + "[Output](frame:output) shows the result.")
     if any(item.get("section") for item in app.get("inputs", [])):
-        lines.append("3. Fine settings sit under Advanced.")
+        lines.append(f"{4 if 'prompt-skill' in types else 3}. Fine settings sit under Advanced.")
     return "\n".join(lines)
 
 

@@ -53,6 +53,7 @@ my-id/template.json    title, description, category, tags (and optional app, pre
 my-id/workflow.fugue   the workflow
 my-id/preview.webp     what it makes (.png or .jpg also work)
 my-id/inputs/          sample pictures, audio or video that its Load nodes name as inputs/<name>
+my-id/skills/<name>/   a skill its Prompt Skill nodes name as skills/<name>: SKILL.md, references/, LICENSE (optional)
 my-id/packs/<pack id>/ a pack it needs, copied in (optional)
 ```
 
@@ -112,6 +113,9 @@ What it means:
   A **community** template's samples are pictures only: a maintainer adds audio, video or a `.cube` by hand. No local paths in the workflow: a Load node names `inputs/<name>`.
 - Make them with Fugue, or use a picture you have the right to share. No photos of other people without their
   consent, and no private pictures.
+- A skill is text a language model reads: `SKILL.md` with a frontmatter `name` and `description`, `references/`
+  text files, and `LICENSE`/`NOTICE` files (carried, not read). At most 128 KB and 32 files; nothing in it runs. Give
+  the licence of text you did not write. A community template carries none: a maintainer adds one by hand.
 - If a node has a painted mask, its file goes in `inputs/` too (an 8-bit gray PNG, white is redrawn).
 
 ### Models
