@@ -184,6 +184,13 @@ Build first, in the fugue repo: `bin/build fugue fake_fugue_helper test_template
 look at, in `.verify/pictures/`; then `--update-goldens <id>`. A new template needs its golden. What it cannot check is in
 [IMPOSSIBLE.md](IMPOSSIBLE.md).
 
+CI runs the same script on every push to main, and on a pull request when a compiler cache for that Fugue ref exists
+(`.github/workflows/verify-templates.yml`). A pull request never saves the cache, so with no cache yet its run skips the build
+and the verify and says so: the cold build of Fugue would take about 20 minutes for nothing that is kept. It builds Fugue
+at the commit `FUGUE_REF` pins there, so a golden is compared with the Fugue that drew it. A changed or new picture fails the job:
+look at it in the `verify-templates` artifact of the run. To move to a newer Fugue, bump `FUGUE_REF` (and
+`FUGUE_LAYOUT_FONT_SHA256` if the bundled layout font changed) and update the goldens that changed.
+
 ### Licence of your contribution
 
 This repo is MIT (see `LICENSE`). By opening an issue or a pull request you agree that what you send is yours to share

@@ -55,7 +55,9 @@ checks that the run ends and its Save nodes write files, not what is in them. It
 
 ## The harness itself
 
-- It needs Linux with `unshare --net` for unprivileged users, and refuses to run without it. It is **not wired into CI**, and
-  has not been tried in a CI container.
+- It needs Linux with `unshare --net` for unprivileged users, and refuses to run without it. CI runs it
+  (`.github/workflows/verify-templates.yml`, the job "Every template verifies itself") in the same Arch container as the other
+  checks, as an ordinary user, with the container's seccomp unconfined so `unshare` is allowed. It builds Fugue at the commit
+  `FUGUE_REF` pins, checks the bundled layout font's sha256, and never passes `--gpu`.
 - It needs a Fugue with the `test_template_pictures` target and the stand-in helper's `FAKE_HELPER_SIZED`.
 - Nothing here judges whether a description is true, a licence is right or a sample picture is fine to publish.
