@@ -116,7 +116,7 @@
     "type": "fugue/prompt-skill",
     "version": "1.0.0",
     "inputs": {
-     "skill": "skills/edit-with-references",
+     "skill": "edit-with-references",
      "description": {
       "from": "idea.text"
      },

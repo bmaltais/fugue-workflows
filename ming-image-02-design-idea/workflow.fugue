@@ -120,7 +120,7 @@
     "type": "fugue/prompt-skill",
     "version": "1.0.0",
     "inputs": {
-     "skill": "skills/new-picture",
+     "skill": "new-picture",
      "description": {
       "from": "idea.text"
      },
