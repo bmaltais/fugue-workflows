@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels that pull request's older run. A push to main, the weekly run and a manual run each
+# get their own group (run_id), so a main run is never cancelled before it saves the compiler cache (verify-templates.yml).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 # A pull request's own copy of the scripts is not trusted (it could weaken them to pass): the checks run from the BASE branch
 # (`base/`) against the pull request's folders (`pr/` or `templates/`). A change to the scripts themselves, from someone with write
 # access, is also run with its own copy, so a new check is exercised before it is merged.
@@ -88,7 +94,15 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      # bin/build uses ccache when it is installed; its folder is kept between runs below (as in bmaltais/fugue test.yml).
+      CCACHE_MAXSIZE: 400M
     steps:
+      # In a container job `github.workspace` is the host's path, not where the checkout is mounted (/__w/...), so ccache
+      # would write outside the folder the cache steps restore and save.
+      - name: Point ccache at the cached folder
+        run: echo "CCACHE_DIR=$GITHUB_WORKSPACE/.ccache" >> "$GITHUB_ENV"
+
       - name: Install git for the checkouts
         run: pacman -Syu --noconfirm --needed git python
 
@@ -103,7 +117,11 @@ jobs:
           persist-credentials: false
 
       - name: Check out Fugue's main branch
-        run: git clone --depth 1 https://github.com/bmaltais/fugue.git fugue
+        run: |
+          git clone --depth 1 https://github.com/bmaltais/fugue.git fugue
+          # The compiler cache key names the Fugue commit that was built: this job follows Fugue's main branch.
+          echo "FUGUE_REF=$(git -C fugue rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Fugue: $(git -C fugue log -1 --format='%h %s')"
 
       - name: Install Fugue's build dependencies
         run: |
@@ -111,10 +129,49 @@ jobs:
           deps=("${depends[@]}" "${makedepends[@]}")
           wanted=()
           for dep in "${deps[@]%%[<>=]*}"; do [[ $dep == cuda ]] || wanted+=("$dep"); done
-          pacman -S --noconfirm --needed base-devel cmake "${wanted[@]}"
+          pacman -S --noconfirm --needed base-devel ccache cmake "${wanted[@]}"
+
+      # actions/cache v6.1.0
+      - name: Restore the compiler cache
+        # The newest main entry for this Fugue commit is the start (a pull request reads main's caches). The entry is saved
+        # right after the build, not at the end of the job, so a run whose checks fail still keeps what it compiled.
+        # Another prefix than verify-templates.yml's verify-ccache-: that job builds a pinned Fugue with more targets
+        # (fake_fugue_helper, test_template_pictures) and Ninja.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .ccache
+          key: check-ccache-${{ env.FUGUE_REF }}-${{ github.sha }}
+          restore-keys: |
+            check-ccache-${{ env.FUGUE_REF }}-
+
+      - name: Zero the compiler cache statistics
+        # ccache's counters live in the restored folder; zero them so "Compiler cache use" shows this run only.
+        run: ccache -z
 
       - name: Build fugue
         run: fugue/bin/build fugue
+
+      - name: Stop a build that is still running
+        # A cancelled run kills only the docker client: the compile goes on in the container and would keep writing .ccache
+        # while the save tars it (tar exits 1 and the save is lost). Harmless when nothing is running.
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          pkill -KILL -x 'cmake|ninja|make|ccache|cc1plus|collect2|ld|g\+\+|c\+\+' || true
+          sleep 2
+
+      # actions/cache v6.1.0
+      - name: Save the compiler cache
+        # Saved on main only (a push or a manual run there): a cache saved on a branch is read by that branch alone and can
+        # evict main's from the repo's 10 GB.
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .ccache
+          key: check-ccache-${{ env.FUGUE_REF }}-${{ github.sha }}
+
+      - name: Compiler cache use
+        if: always()
+        run: ccache -s || true
 
       # bin/check-all is what a contributor runs: bin/check, `fugue template list` with no warnings, every workflow
       # validates (a node of a pack the template carries is allowed: CI cannot install and trust packs, see bin/validate-all),
