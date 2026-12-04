@@ -1,0 +1,586 @@
+{
+ "fugue": 1,
+ "app": {
+  "format": 2,
+  "title": "Ming-Image 0.2 Design, from your idea",
+  "description": "Say what you want in a few words. A language model writes the full prompt by following a skill, you read it, and Ming-Image 0.2 Design draws it. To change it, copy Prompt used into My edited prompt and switch that on.",
+  "defaultView": "app",
+  "inputs": [
+   {
+    "name": "skill",
+    "targets": [
+     "write.skill"
+    ],
+    "label": "Skill"
+   },
+   {
+    "role": "prompt",
+    "targets": [
+     "idea.text"
+    ],
+    "label": "What you want (name the shape, such as portrait 2:3)"
+   },
+   {
+    "role": "seed",
+    "targets": [
+     "seed.value"
+    ],
+    "label": "Seed"
+   },
+   {
+    "name": "check",
+    "label": "Stop to read the prompt",
+    "bypass": [
+     "check"
+    ],
+    "default": true,
+    "off": "the picture is drawn without asking"
+   },
+   {
+    "name": "use_own",
+    "targets": [
+     "use.condition"
+    ],
+    "label": "Use my edited prompt"
+   },
+   {
+    "name": "own",
+    "targets": [
+     "own.text"
+    ],
+    "label": "My edited prompt"
+   },
+   {
+    "name": "prompt_seed",
+    "targets": [
+     "prompt_seed.value"
+    ],
+    "label": "Prompt seed",
+    "section": "Advanced"
+   },
+   {
+    "name": "width",
+    "targets": [
+     "size.width"
+    ],
+    "label": "Width (pixels)",
+    "min": 512,
+    "max": 1664,
+    "section": "Advanced"
+   },
+   {
+    "name": "height",
+    "targets": [
+     "size.height"
+    ],
+    "label": "Height (pixels)",
+    "min": 512,
+    "max": 1664,
+    "section": "Advanced"
+   },
+   {
+    "name": "steps",
+    "targets": [
+     "sample.steps"
+    ],
+    "label": "Steps",
+    "min": 4,
+    "max": 30,
+    "section": "Advanced"
+   }
+  ],
+  "outputs": [
+   {
+    "node": "save",
+    "label": "Picture"
+   },
+   {
+    "node": "show",
+    "label": "Prompt used"
+   }
+  ]
+ },
+ "graph": {
+  "nodes": {
+   "idea": {
+    "type": "fugue/text",
+    "version": "1.0.0",
+    "inputs": {
+     "text": "A poster for a Sunday farmers market on June 14. Headline: Fresh Local Food. Portrait, 2:3."
+    }
+   },
+   "prompt_seed": {
+    "type": "fugue/number",
+    "version": "1.0.0",
+    "inputs": {
+     "value": 7
+    }
+   },
+   "write": {
+    "type": "fugue/prompt-skill",
+    "version": "1.0.0",
+    "inputs": {
+     "skill": "new-picture",
+     "description": {
+      "from": "idea.text"
+     },
+     "seed": {
+      "from": "prompt_seed.value"
+     }
+    }
+   },
+   "own": {
+    "type": "fugue/text",
+    "version": "1.0.0",
+    "inputs": {
+     "text": ""
+    }
+   },
+   "use": {
+    "type": "fugue/switch",
+    "version": "1.0.0",
+    "inputs": {
+     "condition": false,
+     "on_true": {
+      "from": "own.text"
+     },
+     "on_false": {
+      "from": "write.text"
+     }
+    }
+   },
+   "show": {
+    "type": "fugue/preview",
+    "version": "1.0.0",
+    "inputs": {
+     "value": {
+      "from": "use.value"
+     }
+    }
+   },
+   "check": {
+    "type": "fugue/pause",
+    "version": "1.0.0",
+    "inputs": {
+     "value": {
+      "from": "use.value"
+     }
+    }
+   },
+   "seed": {
+    "type": "fugue/number",
+    "version": "1.0.0",
+    "inputs": {
+     "value": 7
+    }
+   },
+   "models": {
+    "type": "fugue/load-models",
+    "version": "1.5.0",
+    "inputs": {
+     "diffusion_model": {
+      "resource": "fugue/diffusion-model",
+      "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+      "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d"
+     },
+     "text_encoder": {
+      "resource": "fugue/text-encoder",
+      "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+      "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95"
+     },
+     "vae": {
+      "resource": "fugue/vae",
+      "name": "ming_image_vae_bf16.safetensors",
+      "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a"
+     }
+    }
+   },
+   "size": {
+    "type": "fugue/empty-latent",
+    "version": "1.0.0",
+    "inputs": {
+     "width": 1024,
+     "height": 1536
+    }
+   },
+   "encode": {
+    "type": "fugue/text-encode",
+    "version": "1.3.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "prompt": {
+      "from": "check.value"
+     }
+    }
+   },
+   "sample": {
+    "type": "fugue/sampler",
+    "version": "1.6.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "conditioning": {
+      "from": "encode.conditioning"
+     },
+     "latent": {
+      "from": "size.latent"
+     },
+     "seed": {
+      "from": "seed.value"
+     },
+     "steps": 12,
+     "guidance": 1,
+     "sampler": "euler",
+     "scheduler": "discrete",
+     "flow_shift": 6
+    }
+   },
+   "decode": {
+    "type": "fugue/vae-decode",
+    "version": "1.0.0",
+    "inputs": {
+     "latent": {
+      "from": "sample.latent"
+     }
+    }
+   },
+   "save": {
+    "type": "fugue/save-image",
+    "version": "1.1.0",
+    "inputs": {
+     "image": {
+      "from": "decode.image"
+     },
+     "name": "ming-image-idea"
+    }
+   }
+  }
+ },
+ "requires": {
+  "fugue": "0.1.0",
+  "models": [
+   {
+    "resource": "fugue/diffusion-model",
+    "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d",
+    "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-Q8_0.gguf",
+    "size": 6664343680
+   },
+   {
+    "resource": "fugue/text-encoder",
+    "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95",
+    "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+    "size": 11824608256
+   },
+   {
+    "resource": "fugue/vae",
+    "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+    "name": "ming_image_vae_bf16.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/vae/ming_image_vae_bf16.safetensors",
+    "size": 253816696
+   },
+   {
+    "resource": "fugue/seedvr2-model",
+    "hash": "sha256:5aa0d25fc9d35e449b659d0c9a5dcb22e2a4fa04032101b95a39da42b32c1be6",
+    "name": "seedvr2_7b_int8_convrot.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/df48879708206a403d2a61acd55578c2e80fd233/diffusion_models/seedvr2_7b_int8_convrot.safetensors",
+    "size": 8334897976
+   },
+   {
+    "resource": "fugue/seedvr2-vae",
+    "hash": "sha256:20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1",
+    "name": "ema_vae_fp16.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/df48879708206a403d2a61acd55578c2e80fd233/vae/ema_vae_fp16.safetensors",
+    "size": 501324814
+   }
+  ]
+ },
+ "layout": {
+  "nodes": {
+   "idea": {
+    "pos": [
+     32,
+     304
+    ],
+    "title": "What you want"
+   },
+   "prompt_seed": {
+    "pos": [
+     32,
+     500
+    ],
+    "title": "Prompt seed"
+   },
+   "write": {
+    "pos": [
+     941,
+     304
+    ],
+    "title": "Write the prompt"
+   },
+   "own": {
+    "pos": [
+     32,
+     640
+    ],
+    "title": "My edited prompt"
+   },
+   "use": {
+    "pos": [
+     1221,
+     304
+    ],
+    "title": "Which prompt"
+   },
+   "show": {
+    "pos": [
+     2845,
+     304
+    ],
+    "title": "Prompt used"
+   },
+   "check": {
+    "pos": [
+     1501,
+     304
+    ],
+    "title": "Check the prompt"
+   },
+   "seed": {
+    "pos": [
+     32,
+     800
+    ],
+    "title": "Seed"
+   },
+   "models": {
+    "pos": [
+     456,
+     304
+    ],
+    "title": "Ming-Image 0.2 Design"
+   },
+   "size": {
+    "pos": [
+     1893,
+     304
+    ],
+    "title": "Size"
+   },
+   "encode": {
+    "pos": [
+     1893,
+     470
+    ],
+    "title": "Text Encode"
+   },
+   "sample": {
+    "pos": [
+     2173,
+     304
+    ],
+    "title": "Sampler"
+   },
+   "decode": {
+    "pos": [
+     2453,
+     304
+    ],
+    "title": "VAE Decode"
+   },
+   "save": {
+    "pos": [
+     2845,
+     652
+    ],
+    "title": "Save"
+   }
+  },
+  "frames": [
+   {
+    "id": "inputs",
+    "title": "Inputs",
+    "rect": [
+     0,
+     240,
+     336,
+     692
+    ],
+    "color": "blue",
+    "nodes": [
+     "idea",
+     "prompt_seed",
+     "own",
+     "seed"
+    ]
+   },
+   {
+    "id": "models",
+    "title": "Models",
+    "rect": [
+     424,
+     240,
+     397,
+     378
+    ],
+    "color": "muted",
+    "nodes": [
+     "models"
+    ]
+   },
+   {
+    "id": "prepare",
+    "title": "Prepare",
+    "rect": [
+     909,
+     240,
+     864,
+     452
+    ],
+    "color": "muted",
+    "nodes": [
+     "write",
+     "use",
+     "check"
+    ]
+   },
+   {
+    "id": "generate",
+    "title": "Generate",
+    "rect": [
+     1861,
+     240,
+     864,
+     620
+    ],
+    "color": "green",
+    "nodes": [
+     "size",
+     "encode",
+     "sample",
+     "decode"
+    ]
+   },
+   {
+    "id": "output",
+    "title": "Output",
+    "rect": [
+     2813,
+     240,
+     336,
+     872
+    ],
+    "color": "blue",
+    "nodes": [
+     "show",
+     "save"
+    ]
+   }
+  ],
+  "comments": [
+   {
+    "id": "how-to-use",
+    "text": "## Ming-Image 0.2 Design, from your idea\n\nSay what you want in a few words. A language model writes the full prompt by following a skill, you read it, and Ming-Image 0.2 Design draws it. To change it, copy Prompt used into My edited prompt and switch that on.\n\n1. Set **Skill**, **What you want**, **Seed** and **Stop to read the prompt** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. A language model writes the prompt in [Prepare](frame:prepare) and the run stops: read it, then press **Continue**.\n3. To change it, copy **Prompt used** into **My edited prompt**, switch **Use my edited prompt** on and Run again.\n4. Fine settings sit under Advanced.",
+    "pos": [
+     0,
+     0
+    ],
+    "size": [
+     900,
+     0
+    ]
+   },
+   {
+    "id": "note-inputs",
+    "text": "Your words and settings",
+    "pos": [
+     32,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-models",
+    "text": "The model it loads",
+    "pos": [
+     456,
+     276
+    ],
+    "size": [
+     333,
+     0
+    ]
+   },
+   {
+    "id": "note-prepare",
+    "text": "Write the prompt and set the numbers",
+    "pos": [
+     941,
+     276
+    ],
+    "size": [
+     800,
+     0
+    ]
+   },
+   {
+    "id": "note-generate",
+    "text": "Encode the prompt, draw, decode",
+    "pos": [
+     1893,
+     276
+    ],
+    "size": [
+     800,
+     0
+    ]
+   },
+   {
+    "id": "note-output",
+    "text": "Preview and save",
+    "pos": [
+     2845,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   }
+  ],
+  "gap": 40,
+  "links": {
+   "write.description": {
+    "tag": true
+   },
+   "write.seed": {
+    "tag": true
+   },
+   "use.on_true": {
+    "tag": true
+   },
+   "show.value": {
+    "tag": true
+   },
+   "encode.model": {
+    "tag": true
+   },
+   "sample.model": {
+    "tag": true
+   },
+   "sample.seed": {
+    "tag": true
+   },
+   "save.image": {
+    "tag": true
+   }
+  }
+ }
+}

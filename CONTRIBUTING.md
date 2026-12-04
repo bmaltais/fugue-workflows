@@ -53,7 +53,7 @@ my-id/template.json    title, description, category, tags (and optional app, pre
 my-id/workflow.fugue   the workflow
 my-id/preview.webp     what it makes (.png or .jpg also work)
 my-id/inputs/          sample pictures, audio or video that its Load nodes name as inputs/<name>
-my-id/skills/<name>/   a skill its Prompt Skill nodes name as skills/<name>: SKILL.md, references/, LICENSE (optional)
+my-id/skills/<name>/   a skill its Prompt Skill nodes name by <name> alone: SKILL.md, references/, LICENSE (optional)
 my-id/packs/<pack id>/ a pack it needs, copied in (optional)
 ```
 

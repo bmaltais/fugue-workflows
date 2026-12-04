@@ -16,6 +16,8 @@ krea2-turbo-person-in-scene
 ming-image-02-design
 ming-image-02-design-character
 ming-image-02-design-edit
+ming-image-02-design-idea
+ming-image-02-design-idea-pictures
 ming-image-02-design-inpaint
 ming-image-02-design-reference
 minimax-h3-image-character-swap

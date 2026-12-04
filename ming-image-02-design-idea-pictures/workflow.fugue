@@ -1,0 +1,715 @@
+{
+ "fugue": 1,
+ "app": {
+  "format": 2,
+  "title": "Ming-Image 0.2 Design, from your idea and pictures",
+  "description": "Give a scene, a picture of what to bring into it, and say what should happen. A vision model writes the prompt, you read it, and Ming-Image 0.2 Design draws it. To change it, copy Prompt used into My edited prompt and switch that on.",
+  "defaultView": "app",
+  "inputs": [
+   {
+    "role": "image",
+    "name": "scene",
+    "targets": [
+     "scene.file"
+    ],
+    "label": "Picture 1 (the one to change)"
+   },
+   {
+    "role": "image",
+    "name": "character",
+    "targets": [
+     "character.file"
+    ],
+    "label": "Picture 2 (to bring in)"
+   },
+   {
+    "name": "skill",
+    "targets": [
+     "write.skill"
+    ],
+    "label": "Skill"
+   },
+   {
+    "role": "prompt",
+    "targets": [
+     "idea.text"
+    ],
+    "label": "What should happen"
+   },
+   {
+    "role": "seed",
+    "targets": [
+     "seed.value"
+    ],
+    "label": "Seed"
+   },
+   {
+    "name": "check",
+    "label": "Stop to read the prompt",
+    "bypass": [
+     "check"
+    ],
+    "default": true,
+    "off": "the picture is drawn without asking"
+   },
+   {
+    "name": "use_own",
+    "targets": [
+     "use.condition"
+    ],
+    "label": "Use my edited prompt"
+   },
+   {
+    "name": "own",
+    "targets": [
+     "own.text"
+    ],
+    "label": "My edited prompt"
+   },
+   {
+    "name": "prompt_seed",
+    "targets": [
+     "prompt_seed.value"
+    ],
+    "label": "Prompt seed",
+    "section": "Advanced"
+   },
+   {
+    "name": "steps",
+    "targets": [
+     "sample.steps"
+    ],
+    "label": "Steps",
+    "min": 4,
+    "max": 30,
+    "section": "Advanced"
+   }
+  ],
+  "outputs": [
+   {
+    "node": "save",
+    "label": "Picture"
+   },
+   {
+    "node": "show",
+    "label": "Prompt used"
+   }
+  ]
+ },
+ "graph": {
+  "nodes": {
+   "idea": {
+    "type": "fugue/text",
+    "version": "1.0.0",
+    "inputs": {
+     "text": "Stand the character on the pavement beside the flower pots, waving."
+    }
+   },
+   "prompt_seed": {
+    "type": "fugue/number",
+    "version": "1.0.0",
+    "inputs": {
+     "value": 7
+    }
+   },
+   "write": {
+    "type": "fugue/prompt-skill",
+    "version": "1.0.0",
+    "inputs": {
+     "skill": "edit-with-references",
+     "description": {
+      "from": "idea.text"
+     },
+     "seed": {
+      "from": "prompt_seed.value"
+     },
+     "pictures": [
+      {
+       "from": "resize.image"
+      },
+      {
+       "from": "character.image"
+      }
+     ]
+    }
+   },
+   "own": {
+    "type": "fugue/text",
+    "version": "1.0.0",
+    "inputs": {
+     "text": ""
+    }
+   },
+   "use": {
+    "type": "fugue/switch",
+    "version": "1.0.0",
+    "inputs": {
+     "condition": false,
+     "on_true": {
+      "from": "own.text"
+     },
+     "on_false": {
+      "from": "write.text"
+     }
+    }
+   },
+   "show": {
+    "type": "fugue/preview",
+    "version": "1.0.0",
+    "inputs": {
+     "value": {
+      "from": "use.value"
+     }
+    }
+   },
+   "check": {
+    "type": "fugue/pause",
+    "version": "1.0.0",
+    "inputs": {
+     "value": {
+      "from": "use.value"
+     }
+    }
+   },
+   "scene": {
+    "type": "fugue/load-image",
+    "version": "1.1.0",
+    "inputs": {
+     "file": "inputs/street.jpg"
+    }
+   },
+   "character": {
+    "type": "fugue/load-image",
+    "version": "1.1.0",
+    "inputs": {
+     "file": "inputs/explorer.jpg"
+    }
+   },
+   "resize": {
+    "type": "fugue/resize-megapixels",
+    "version": "1.0.0",
+    "inputs": {
+     "image": {
+      "from": "scene.image"
+     },
+     "megapixels": 1,
+     "multiple": 16,
+     "method": "lanczos"
+    }
+   },
+   "fit_character": {
+    "type": "fugue/resize",
+    "version": "1.0.0",
+    "inputs": {
+     "image": {
+      "from": "character.image"
+     },
+     "width": {
+      "from": "resize.width"
+     },
+     "height": {
+      "from": "resize.height"
+     },
+     "fit": "contain",
+     "method": "lanczos"
+    }
+   },
+   "pad_character": {
+    "type": "fugue/pad",
+    "version": "1.2.0",
+    "inputs": {
+     "image": {
+      "from": "fit_character.image"
+     },
+     "target_width": {
+      "from": "resize.width"
+     },
+     "target_height": {
+      "from": "resize.height"
+     },
+     "fill": "edge"
+    }
+   },
+   "seed": {
+    "type": "fugue/number",
+    "version": "1.0.0",
+    "inputs": {
+     "value": 7
+    }
+   },
+   "models": {
+    "type": "fugue/load-models",
+    "version": "1.5.0",
+    "inputs": {
+     "diffusion_model": {
+      "resource": "fugue/diffusion-model",
+      "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+      "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d"
+     },
+     "text_encoder": {
+      "resource": "fugue/text-encoder",
+      "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+      "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95"
+     },
+     "vae": {
+      "resource": "fugue/vae",
+      "name": "ming_image_vae_bf16.safetensors",
+      "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a"
+     }
+    }
+   },
+   "size": {
+    "type": "fugue/empty-latent",
+    "version": "1.0.0",
+    "inputs": {
+     "width": {
+      "from": "resize.width"
+     },
+     "height": {
+      "from": "resize.height"
+     }
+    }
+   },
+   "encode": {
+    "type": "fugue/text-encode",
+    "version": "1.4.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "prompt": {
+      "from": "check.value"
+     },
+     "references": [
+      {
+       "from": "resize.image"
+      },
+      {
+       "from": "pad_character.image"
+      }
+     ]
+    }
+   },
+   "sample": {
+    "type": "fugue/sampler",
+    "version": "1.6.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "conditioning": {
+      "from": "encode.conditioning"
+     },
+     "latent": {
+      "from": "size.latent"
+     },
+     "seed": {
+      "from": "seed.value"
+     },
+     "steps": 12,
+     "guidance": 1,
+     "sampler": "euler",
+     "scheduler": "discrete",
+     "flow_shift": 6,
+     "denoise": 1
+    }
+   },
+   "decode": {
+    "type": "fugue/vae-decode",
+    "version": "1.0.0",
+    "inputs": {
+     "latent": {
+      "from": "sample.latent"
+     }
+    }
+   },
+   "save": {
+    "type": "fugue/save-image",
+    "version": "1.1.0",
+    "inputs": {
+     "image": {
+      "from": "decode.image"
+     },
+     "name": "ming-image-idea-pictures"
+    }
+   }
+  }
+ },
+ "requires": {
+  "fugue": "0.1.0",
+  "models": [
+   {
+    "resource": "fugue/diffusion-model",
+    "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d",
+    "name": "Ming-Image-0.2-Design-Q8_0.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-Q8_0.gguf",
+    "size": 6664343680
+   },
+   {
+    "resource": "fugue/text-encoder",
+    "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95",
+    "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+    "size": 11824608256
+   },
+   {
+    "resource": "fugue/vae",
+    "hash": "sha256:7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+    "name": "ming_image_vae_bf16.safetensors",
+    "source": "https://huggingface.co/Comfy-Org/Ming-Image/resolve/6d403d8d73dcad7de33d60c856ceeb1e6a90e591/vae/ming_image_vae_bf16.safetensors",
+    "size": 253816696
+   }
+  ]
+ },
+ "layout": {
+  "nodes": {
+   "idea": {
+    "pos": [
+     32,
+     304
+    ],
+    "title": "What you want"
+   },
+   "prompt_seed": {
+    "pos": [
+     32,
+     484
+    ],
+    "title": "Prompt seed"
+   },
+   "write": {
+    "pos": [
+     1221,
+     304
+    ],
+    "title": "Write the prompt"
+   },
+   "own": {
+    "pos": [
+     32,
+     624
+    ],
+    "title": "My edited prompt"
+   },
+   "use": {
+    "pos": [
+     1503,
+     304
+    ],
+    "title": "Which prompt"
+   },
+   "show": {
+    "pos": [
+     3127,
+     304
+    ],
+    "title": "Prompt used"
+   },
+   "check": {
+    "pos": [
+     1783,
+     304
+    ],
+    "title": "Check the prompt"
+   },
+   "scene": {
+    "pos": [
+     32,
+     784
+    ],
+    "title": "Picture 1"
+   },
+   "character": {
+    "pos": [
+     32,
+     1252
+    ],
+    "title": "Picture 2"
+   },
+   "resize": {
+    "pos": [
+     941,
+     304
+    ],
+    "title": "Size Picture 1"
+   },
+   "fit_character": {
+    "pos": [
+     1221,
+     652
+    ],
+    "title": "Fit Picture 2"
+   },
+   "pad_character": {
+    "pos": [
+     1503,
+     492
+    ],
+    "title": "Pad Picture 2"
+   },
+   "seed": {
+    "pos": [
+     32,
+     1720
+    ],
+    "title": "Seed"
+   },
+   "models": {
+    "pos": [
+     456,
+     304
+    ],
+    "title": "Ming-Image 0.2 Design"
+   },
+   "size": {
+    "pos": [
+     2175,
+     304
+    ],
+    "title": "Size"
+   },
+   "encode": {
+    "pos": [
+     2175,
+     470
+    ],
+    "title": "Text Encode"
+   },
+   "sample": {
+    "pos": [
+     2455,
+     304
+    ],
+    "title": "Sampler"
+   },
+   "decode": {
+    "pos": [
+     2735,
+     304
+    ],
+    "title": "VAE Decode"
+   },
+   "save": {
+    "pos": [
+     3127,
+     652
+    ],
+    "title": "Save"
+   }
+  },
+  "frames": [
+   {
+    "id": "inputs",
+    "title": "Inputs",
+    "rect": [
+     0,
+     240,
+     336,
+     1612
+    ],
+    "color": "blue",
+    "nodes": [
+     "idea",
+     "prompt_seed",
+     "own",
+     "scene",
+     "character",
+     "seed"
+    ]
+   },
+   {
+    "id": "models",
+    "title": "Models",
+    "rect": [
+     424,
+     240,
+     397,
+     378
+    ],
+    "color": "muted",
+    "nodes": [
+     "models"
+    ]
+   },
+   {
+    "id": "prepare",
+    "title": "Prepare",
+    "rect": [
+     909,
+     240,
+     1146,
+     884
+    ],
+    "color": "muted",
+    "nodes": [
+     "write",
+     "use",
+     "check",
+     "resize",
+     "fit_character",
+     "pad_character"
+    ]
+   },
+   {
+    "id": "generate",
+    "title": "Generate",
+    "rect": [
+     2143,
+     240,
+     864,
+     620
+    ],
+    "color": "green",
+    "nodes": [
+     "size",
+     "encode",
+     "sample",
+     "decode"
+    ]
+   },
+   {
+    "id": "output",
+    "title": "Output",
+    "rect": [
+     3095,
+     240,
+     336,
+     872
+    ],
+    "color": "blue",
+    "nodes": [
+     "show",
+     "save"
+    ]
+   }
+  ],
+  "comments": [
+   {
+    "id": "how-to-use",
+    "text": "## Ming-Image 0.2 Design, from your idea and pictures\n\nGive a scene, a picture of what to bring into it, and say what should happen. A vision model writes the prompt, you read it, and Ming-Image 0.2 Design draws it. To change it, copy Prompt used into My edited prompt and switch that on.\n\n1. Set **Picture 1**, **Picture 2**, **Skill** and **What should happen** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. A language model writes the prompt in [Prepare](frame:prepare) and the run stops: read it, then press **Continue**.\n3. To change it, copy **Prompt used** into **My edited prompt**, switch **Use my edited prompt** on and Run again.\n4. Fine settings sit under Advanced.",
+    "pos": [
+     0,
+     0
+    ],
+    "size": [
+     900,
+     0
+    ]
+   },
+   {
+    "id": "note-inputs",
+    "text": "Your picture and your words",
+    "pos": [
+     32,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-models",
+    "text": "The model it loads",
+    "pos": [
+     456,
+     276
+    ],
+    "size": [
+     333,
+     0
+    ]
+   },
+   {
+    "id": "note-prepare",
+    "text": "Fit the picture and write the prompt",
+    "pos": [
+     941,
+     276
+    ],
+    "size": [
+     1082,
+     0
+    ]
+   },
+   {
+    "id": "note-generate",
+    "text": "Encode the prompt, draw, decode",
+    "pos": [
+     2175,
+     276
+    ],
+    "size": [
+     800,
+     0
+    ]
+   },
+   {
+    "id": "note-output",
+    "text": "Preview and save",
+    "pos": [
+     3127,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   }
+  ],
+  "gap": 40,
+  "links": {
+   "write.description": {
+    "tag": true
+   },
+   "write.seed": {
+    "tag": true
+   },
+   "write.pictures#1": {
+    "tag": true
+   },
+   "use.on_true": {
+    "tag": true
+   },
+   "show.value": {
+    "tag": true
+   },
+   "resize.image": {
+    "tag": true
+   },
+   "fit_character.image": {
+    "tag": true
+   },
+   "fit_character.width": {
+    "tag": true
+   },
+   "fit_character.height": {
+    "tag": true
+   },
+   "pad_character.target_width": {
+    "tag": true
+   },
+   "pad_character.target_height": {
+    "tag": true
+   },
+   "size.width": {
+    "tag": true
+   },
+   "size.height": {
+    "tag": true
+   },
+   "encode.model": {
+    "tag": true
+   },
+   "sample.model": {
+    "tag": true
+   },
+   "sample.seed": {
+    "tag": true
+   },
+   "save.image": {
+    "tag": true
+   }
+  }
+ }
+}
