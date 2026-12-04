@@ -1,0 +1,13 @@
+{
+  "title": "Ming-Image 0.2 Design, from your idea and pictures",
+  "description": "Give a scene, a picture of what to bring into it, and say what should happen: a vision language model looks at them and writes the prompt by following a skill, you read it and Ming-Image 0.2 Design draws it. Needs a text model that takes images and about 20 GB of graphics memory for the picture.",
+  "category": "edit",
+  "tags": [
+    "Ming-Image",
+    "Image edit",
+    "References",
+    "Prompt skill",
+    "Vision model"
+  ],
+  "app": true
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Ming-Image 0.2 Design, from your idea",
+  "description": "Say what you want in a few words: a language model writes the full layout prompt by following a skill, you read it and Ming-Image 0.2 Design draws it. Needs a text model (this machine or a paired one) and about 20 GB of graphics memory for the picture.",
+  "category": "image",
+  "tags": [
+    "Ming-Image",
+    "Text to image",
+    "Poster",
+    "Prompt skill",
+    "Language model"
+  ],
+  "app": true
+}
