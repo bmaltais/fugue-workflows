@@ -7,13 +7,18 @@ that does not hold a node and the nodes whose reserved bounds overlap (Fugue's d
 
 Not every template is laid out this way yet. The ones in layout-clean.txt (one folder name a line) must pass, and a problem in one
 of them fails the check; the others are counted and listed, and do not fail it. Move a template into the list when it passes.
+A template Fugue does not answer for (it does not load) counts as failing, listed or not.
 A Fugue that has no `layout check` yet (an older build) skips the check with a line saying so.
+
+Fugue measures with its own bundled font, so the answer does not depend on this machine's fonts, and it runs in a scratch
+FUGUE_HOME, so an installed pack changes nothing either.
 """
 import json
 import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
@@ -27,29 +32,40 @@ flows = sorted(root.glob("*/workflow.fugue"))
 listed = pathlib.Path(__file__).resolve().parent.parent / "layout-clean.txt"  # this repo's, also when --root checks a pull request's folder
 must = {line.strip() for line in listed.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")} if listed.exists() else set()
 
-done = subprocess.run([fugue, "layout", "check", "--json", *map(str, flows)], capture_output=True, text=True)
+with tempfile.TemporaryDirectory() as home:
+    done = subprocess.run([fugue, "layout", "check", "--json", *map(str, flows)], capture_output=True, text=True,
+                          env=dict(os.environ, FUGUE_HOME=home))
 try:
     reply = json.loads(done.stdout)
 except ValueError:
+    reply = None
+# An older Fugue answers with a usage error ("Unknown command"); anything else without its files is read below as unread.
+if reply is None or ("files" not in reply and any(e.get("code") == "usage" for e in reply.get("errors", []))):
     print("layout check: this Fugue has no `layout check` yet, skipped.")
     sys.exit(0)
 
-failed = 0
+answers = {pathlib.Path(e["file"]).parent.name: e.get("problems", []) for e in reply.get("files", [])}
+failing = []  # listed in layout-clean.txt, or not read at all
 loose = []
-for entry in reply.get("files", []):
-    folder = pathlib.Path(entry["file"]).parent.name
-    problems = entry.get("problems", [])
-    if not problems:
-        continue
-    if folder in must:
-        failed += 1
+for flow in flows:
+    folder = flow.parent.name
+    problems = answers.get(folder)
+    if problems is None:
+        failing.append(folder)
+        print(c.safe(f"layout: {folder}: Fugue did not read it: {done.stderr.strip()}"))
+    elif problems and folder in must:
+        failing.append(folder)
         for problem in problems:
             print(c.safe(f"layout: {folder}: [{problem.get('code')}] {problem.get('message')}"))
-    else:
+    elif problems:
         loose.append(folder)
 # A list entry that names no template (renamed or removed) guards nothing: said, but only when this repo's own folders are checked.
-for folder in sorted(set(must) - {p.parent.name for p in flows}) if root == listed.parent else []:
+gone = sorted(must - {p.parent.name for p in flows}) if root == listed.parent else []
+for folder in gone:
     print(c.safe(f"layout: layout-clean.txt names {folder}, which is not a template"))
-    failed += 1
-print(f"layout: {len(flows) - len(loose)} of {len(flows)} workflows hold their nodes' largest pictures; {len(must)} must; {len(loose)} not yet")
-sys.exit(1 if failed else 0)
+holding = len(flows) - len(loose) - len(failing)
+summary = f"layout: {holding} of {len(flows)} workflows hold their nodes' largest pictures; {len(must)} must; {len(loose)} not yet"
+if failing:
+    summary = f"layout: FAILED, {len(failing)} required or unread: {', '.join(failing)}. " + summary.removeprefix("layout: ")
+print(c.safe(summary))
+sys.exit(1 if failing or gone else 0)
