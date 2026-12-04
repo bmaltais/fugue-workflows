@@ -1,0 +1,223 @@
+name: Verify templates
+
+# bin/verify-templates: every template proves itself with no person at a window. It runs bin/check-all's template checks
+# (shape, listing, validation, apps, layout), a headless run of each template with stand-in models, helper and provider in a
+# network namespace with no network, and a picture of each graph against its golden in .goldens/. The GPU render (--gpu) is
+# never passed here, and fal.ai is never called: the run has no network, and the fal templates are skips (IMPOSSIBLE.md).
+#
+# Fugue is built from bmaltais/fugue at a pinned commit (FUGUE_REF below), not from its main branch: a golden belongs to one
+# Fugue and one Qt (IMPOSSIBLE.md, "The picture"), so following Fugue's main would turn this check red on template pull requests
+# that changed nothing. Bump the pin on purpose, and look at the pictures it changes. The job "Fugue reads every template"
+# (check.yml) still reads every template with Fugue's main branch.
+#
+# The font: layout and pictures are measured and drawn with the layout font Fugue carries (share/fonts/FugueTestSans-Regular.ttf,
+# a Noto Sans subset), and the picture check runs with no system fonts. The earlier red builds (PRs #90 to #95) came from a
+# layout check that used the system font, which CI's container did not have. The pinned commit carries the bundled font, and
+# the job checks its sha256 (FUGUE_LAYOUT_FONT_SHA256), so no font package is installed here.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels that pull request's older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # bmaltais/fugue main as of 2026-12-04: the merge of #923 (layout-font), which has the bundled layout font and the
+  # test_template_pictures target and the sized stand-in helper that bin/verify-templates needs.
+  FUGUE_REF: 3986bdfcead58d80cfa61fee5032e53e6036623f
+  FUGUE_LAYOUT_FONT_SHA256: ef91547a1f7ff606f81de246940497853b48154ed7212b6c8d6fdbc5ead36d20
+  CCACHE_MAXSIZE: 400M
+
+jobs:
+  verify:
+    name: Every template verifies itself
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    # The app ships as an Arch package built against Arch's Qt, and the goldens were drawn with it.
+    # bin/verify-templates runs every template in a network namespace of its own (`unshare --user --net`). A container job's
+    # Docker seccomp profile refuses `unshare`, so the container runs with seccomp unconfined; the harness itself still gives
+    # every run no network.
+    container:
+      image: archlinux:latest
+      options: --security-opt seccomp=unconfined
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # In a container job `github.workspace` is the host's path, not where the checkout is mounted (/__w/...).
+      - name: Point ccache at the cached folder
+        run: echo "CCACHE_DIR=$GITHUB_WORKSPACE/.ccache" >> "$GITHUB_ENV"
+
+      - name: Install git and Python for the checkouts and the harness
+        run: pacman -Syu --noconfirm --needed git python util-linux
+
+      # As in check.yml: a pull request's own copy of the scripts is not trusted, so the base branch's copy judges the pull
+      # request's folders. A change to the scripts, from someone with write access, is also run with its own copy.
+      # actions/checkout v7.0.1 (every third-party action is pinned to a commit)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: templates
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Check out the pinned Fugue
+        run: |
+          git init -q fugue
+          git -C fugue remote add origin https://github.com/bmaltais/fugue.git
+          git -C fugue fetch -q --depth 1 origin "$FUGUE_REF"
+          git -C fugue checkout -q FETCH_HEAD
+          test "$(git -C fugue rev-parse HEAD)" = "$FUGUE_REF"
+          echo "Fugue: $(git -C fugue log -1 --format='%h %s')"
+
+      - name: The pinned Fugue carries the layout font
+        run: echo "$FUGUE_LAYOUT_FONT_SHA256  fugue/share/fonts/FugueTestSans-Regular.ttf" | sha256sum -c -
+
+      - name: Install Fugue's build dependencies
+        # The PKGBUILD is the one list of what the app needs. cuda is left out (only the CUDA helper needs it); noto-fonts
+        # (checkdepends) is left out too: nothing here measures with a system font.
+        run: |
+          source fugue/packaging/PKGBUILD
+          deps=("${depends[@]}" "${makedepends[@]}")
+          wanted=()
+          for dep in "${deps[@]%%[<>=]*}"; do [[ $dep == cuda ]] || wanted+=("$dep"); done
+          pacman -S --noconfirm --needed base-devel ccache cmake ninja "${wanted[@]}"
+          pacman -Q qt6-base qt6-declarative
+
+      # actions/cache v6.1.0
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .ccache
+          key: verify-ccache-${{ env.FUGUE_REF }}-${{ github.sha }}
+          restore-keys: |
+            verify-ccache-${{ env.FUGUE_REF }}-
+
+      - name: Set up an ordinary user
+        # The harness runs as a person, not as root (it says so where it makes the network namespace).
+        run: |
+          useradd -m tester
+          chown -R tester "$GITHUB_WORKSPACE"
+
+      - name: Check this machine can make a network namespace
+        run: |
+          su tester -c 'unshare --user --map-current-user --net true' && echo "unshare --user --net: ok" || {
+            echo "::error::this runner cannot make a network namespace (unshare --user --net); bin/verify-templates refuses to run without one"
+            exit 1
+          }
+
+      - name: Build fugue, fake_fugue_helper and test_template_pictures
+        id: build
+        run: su tester -c 'fugue/bin/build fugue fake_fugue_helper test_template_pictures'
+
+      - name: Stop a build that is still running
+        # A cancelled run kills only the docker client: the compile goes on in the container and would keep writing .ccache.
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          pkill -KILL -u tester || true
+          sleep 2
+
+      # actions/cache v6.1.0
+      - name: Save the compiler cache
+        # Saved on main only: a cache saved on a branch is read by that branch alone and can evict main's.
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .ccache
+          key: verify-ccache-${{ env.FUGUE_REF }}-${{ github.sha }}
+
+      - name: Verify every template (the base branch's harness)
+        id: base
+        if: steps.build.outcome == 'success'
+        run: |
+          mkdir -p out/base && chown tester out/base
+          set +e
+          su tester -c "base/bin/verify-templates '$GITHUB_WORKSPACE/fugue/build' --root '$GITHUB_WORKSPACE/templates' --out '$GITHUB_WORKSPACE/out/base'"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Verify every template (the pull request's own harness)
+        id: own
+        if: >-
+          (github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))
+          && !cancelled() && steps.build.outcome == 'success'
+        run: |
+          if diff -rq -x __pycache__ base/bin templates/bin > /dev/null && cmp -s base/layout-clean.txt templates/layout-clean.txt; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+            echo "The pull request's bin/ and layout-clean.txt are the base branch's: the run above is the answer."
+            exit 0
+          fi
+          mkdir -p out/own && chown tester out/own
+          set +e
+          su tester -c "templates/bin/verify-templates '$GITHUB_WORKSPACE/fugue/build' --root '$GITHUB_WORKSPACE/templates' --out '$GITHUB_WORKSPACE/out/own'"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Summary
+        if: always()
+        env:
+          BASE_CODE: ${{ steps.base.outputs.code }}
+          OWN_CODE: ${{ steps.own.outputs.code }}
+          OWN_SAME: ${{ steps.own.outputs.same }}
+        run: |
+          python3 -I - "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, os, pathlib, sys
+          summary = open(sys.argv[1], "a", encoding="utf-8")
+          columns = ["shape", "listing", "validation", "apps", "layout", "run", "picture", "gpu"]
+          print(f"Fugue pinned at `{os.environ['FUGUE_REF']}`; layout font sha256 `{os.environ['FUGUE_LAYOUT_FONT_SHA256']}`. No `--gpu`, no fal.\n", file=summary)
+          for name, code, same in (("base", os.environ.get("BASE_CODE"), ""), ("own", os.environ.get("OWN_CODE"), os.environ.get("OWN_SAME"))):
+              path = pathlib.Path(f"out/{name}/results.json")
+              if same == "true":
+                  print(f"**{name} branch's harness**: same scripts as the base branch, not run again.\n", file=summary)
+                  continue
+              if not path.is_file():
+                  print(f"**{name} branch's harness**: no results (exit {code or 'not run'}).\n", file=summary)
+                  continue
+              data = json.loads(path.read_text())
+              rows = data["templates"]
+              print(f"**{name} branch's harness**: {len(rows)} templates, exit {code} (0 ok, 1 FAIL, 3 a picture to look at).\n", file=summary)
+              print("| check | " + " | ".join(columns) + " |", file=summary)
+              print("|---|" + "---|" * len(columns), file=summary)
+              statuses = sorted({row[c]["status"] for row in rows.values() for c in columns})
+              for status in statuses:
+                  cells = [str(sum(1 for row in rows.values() if row[c]["status"] == status) or "") for c in columns]
+                  print(f"| {status} | " + " | ".join(cells) + " |", file=summary)
+              skips = [f"{i} ({row['run'].get('why', '')})" for i, row in rows.items() if row["run"]["status"] == "skip"]
+              if skips:
+                  print("\nRun skips: " + "; ".join(skips), file=summary)
+              for line in data.get("other_problems", []):
+                  print(f"\n- other problem: {line}", file=summary)
+              print("", file=summary)
+          PY
+
+      # actions/upload-artifact v7.0.2
+      - name: Keep the results and the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verify-templates
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Fail when a template fails or a picture needs a look
+        if: always()
+        env:
+          BASE_CODE: ${{ steps.base.outputs.code }}
+          OWN_CODE: ${{ steps.own.outputs.code }}
+          OWN_SAME: ${{ steps.own.outputs.same }}
+        run: |
+          bad=0
+          [[ $BASE_CODE == 0 ]] || { echo "::error::the base branch's harness exited ${BASE_CODE:-without running}"; bad=1; }
+          if [[ $OWN_SAME != true && -n ${OWN_CODE:-} && $OWN_CODE != 0 ]]; then echo "::error::the pull request's own harness exited $OWN_CODE"; bad=1; fi
+          exit $bad
