@@ -47,6 +47,7 @@ MODEL_FOLDERS = {"upscale-model": "upscale_models", "seedvr2-model": "seedvr2", 
                  "vggt-weights": "vggt"}
 TIMEOUT = 120  # seconds for one template's run; the stand-ins answer at once, so this only catches a hang
 GPU_TIMEOUT = 3600
+CHECKS_TIMEOUT = 900  # one static script, or all the pictures; a FIFO or a stuck window must not hang the harness
 # No network (nothing to download or bill), as the person themselves: never as root, which would pass their files' permissions.
 NO_NETWORK = ["unshare", "--user", "--map-current-user", "--net"]
 
@@ -98,7 +99,8 @@ def static_checks(fugue, root, ids, scratch, only):
     unblamed = []
 
     def run(*command):
-        return subprocess.run([*NO_NETWORK, *[str(x) for x in command]], env=env, capture_output=True, text=True, errors="replace")
+        return subprocess.run([*NO_NETWORK, *[str(x) for x in command]], env=env, capture_output=True, text=True, errors="replace",
+                              timeout=CHECKS_TIMEOUT)  # on expiry the harness stops with an error
 
     def blame(column, done):
         """Each line a script prints that names a template goes to it; a failing script that names none is said as is."""
@@ -111,7 +113,7 @@ def static_checks(fugue, root, ids, scratch, only):
                     table[found.group(1)][column].append(found.group(2) or line)
                 elif done.returncode and not only:
                     unblamed.append(f"{column}: {line.strip()}")  # a folder with no row: its failure still counts
-        if done.returncode and not named:
+        if done.returncode and (not named or "Traceback" in done.stderr):  # a crash is never only its last template's
             unblamed.append(f"{column}: {(done.stdout + done.stderr).strip()[-2000:]}")
 
     nodes = scratch / "nodes.json"
@@ -376,7 +378,8 @@ def picture_check(build, root, ids, out, scratch, shapes):
             verdicts[i] = result("not run", "not drawn: it failed the shape check or holds a link")
         else:
             shutil.copytree(root / i, drawn / i, symlinks=True)
-    shutil.copy(root / "categories.json", drawn)
+    if (root / "categories.json").is_file() and not (root / "categories.json").is_symlink():
+        shutil.copy(root / "categories.json", drawn)
     pictures = out / "pictures"
     shutil.rmtree(pictures, ignore_errors=True)
     pictures.mkdir(parents=True)
@@ -394,7 +397,11 @@ def picture_check(build, root, ids, out, scratch, shapes):
     log = out / "pictures.log"
     with open(log, "w") as f:
         if rows:  # with no row named, the test would draw them all
-            subprocess.run([*NO_NETWORK, str(build / "test_template_pictures"), *rows], env=env, stdout=f, stderr=subprocess.STDOUT)
+            try:  # a picture not drawn by then has no verdict file, and fails below
+                subprocess.run([*NO_NETWORK, str(build / "test_template_pictures"), *rows], env=env, stdout=f,
+                               stderr=subprocess.STDOUT, timeout=CHECKS_TIMEOUT)
+            except subprocess.TimeoutExpired:
+                f.write("timed out\n")
     for i in wanted:
         try:
             verdict = load(pictures / f"{i}.json")
@@ -410,11 +417,15 @@ def picture_check(build, root, ids, out, scratch, shapes):
 
 def update_goldens(root, out, which, ids):
     goldens = root / ".goldens"
+    # A checked folder may be a stranger's: nothing is read or written through a link in it.
+    if goldens.is_symlink() or (goldens / "tolerances.json").is_symlink():
+        sys.exit(c.safe(f"{goldens}: holds a link where goldens are written; nothing updated"))
     goldens.mkdir(exist_ok=True)
     recorded = load(goldens / "tolerances.json") if (goldens / "tolerances.json").exists() else {}
     for i in ids if which == ["all"] else which:
         drawn = out / "pictures" / f"{i}.png"
         if drawn.is_file():
+            (goldens / f"{i}.png").unlink(missing_ok=True)
             shutil.copy(drawn, goldens / f"{i}.png")
             recorded.setdefault(i, TOLERANCE)
             print(c.safe(f"golden updated: {i}"))
@@ -446,7 +457,7 @@ def gpu_check(args, build, root, ident, scratch):
     (work / "home" / "data" / "fugue" / "models").symlink_to(models)
     env = clean_env(work, FUGUE_HOME=str(work / "home"), FUGUE_HELPER=str(pathlib.Path(args.helper).resolve()))
     if needs_canvas(flow):
-        subprocess.run([str(build / "fugue"), *NEW_CANVAS], env=env, capture_output=True)
+        subprocess.run([*NO_NETWORK, str(build / "fugue"), *NEW_CANVAS], env=env, capture_output=True, timeout=TIMEOUT)
     # No network, so nothing is downloaded and nothing that bills is called.
     try:
         done = subprocess.run([*NO_NETWORK, str(build / "fugue"), "run", "workflow.fugue", "--wait", "--json", "--continue-pauses"],
