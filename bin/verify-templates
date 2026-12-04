@@ -1,0 +1,555 @@
+#!/usr/bin/env python3
+"""bin/verify-templates <fugue build folder>: every template proves itself, with no person at a window.
+
+One row a template, one column a check:
+
+  shape, listing, validation, apps, layout   what bin/check-all runs
+  run       a headless run in a scratch home with stand-ins for every model: the stand-in helper (Fugue's
+            tests/helper_support/fake_fugue_helper.cpp) and bin/stand_in_provider.py, in a network namespace with no network.
+            Every node runs, or is skipped for a stated reason, and every Save node writes a file.
+  picture   the graph as the window draws it (offscreen, bundled font), against .goldens/<id>.png
+  gpu       a real render. Only with --gpu, which a person passes; otherwise "not run".
+
+The build folder needs the targets: fugue fake_fugue_helper test_template_pictures
+(`bin/build fugue fake_fugue_helper test_template_pictures` in the fugue repo).
+
+Results: pass, FAIL, warn (a layout problem in a template not yet in layout-clean.txt), skip (part of the template could not
+be run, for the reason given), changed / new (a picture a person has to look at), n/a, not run. The table is printed and
+written with results.json into --out. Exit 0 with nothing to look at, 1 for a FAIL, 3 for no FAIL but a picture to look at.
+IMPOSSIBLE.md says what none of this can check.
+"""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True
+import _contrib as c  # noqa: E402  (safe(): what a package says is never printed raw)
+
+COLUMNS = ["shape", "listing", "validation", "apps", "layout", "run", "picture", "gpu"]
+SINKS = {"fugue/save-image", "fugue/save-video", "fugue/save-audio", "fugue/canvas-write"}
+# A golden's tolerance, written beside it when it is made: a pixel differs when a channel is more than `channel` off, and the
+# picture has changed when more than `fraction` of its pixels differ. Edit .goldens/tolerances.json to loosen one template.
+TOLERANCE = {"channel": 24, "fraction": 0.00005}
+# Where Fugue looks for a model of a resource type, when that is not the type's own name.
+MODEL_FOLDERS = {"upscale-model": "upscale_models", "seedvr2-model": "seedvr2", "seedvr2-vae": "seedvr2_vae", "vggt-model": "vggt",
+                 "vggt-weights": "vggt"}
+TIMEOUT = 120  # seconds for one template's run; the stand-ins answer at once, so this only catches a hang
+GPU_TIMEOUT = 3600
+# No network (nothing to download or bill), as the person themselves: never as root, which would pass their files' permissions.
+NO_NETWORK = ["unshare", "--user", "--map-current-user", "--net"]
+
+
+def args_of():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("build", help="Fugue's build folder")
+    parser.add_argument("--root", default=str(REPO), help="the templates folder (default: this repo)")
+    parser.add_argument("--out", default=str(REPO / ".verify"), help="where the results go (default: .verify)")
+    parser.add_argument("--only", nargs="+", metavar="ID", help="these templates only")
+    parser.add_argument("--update-goldens", nargs="+", metavar="ID", help="after looking at them: make these templates' new pictures the golden ('all' for every one)")
+    parser.add_argument("--gpu", action="store_true", help="render on the GPU with real models (a person's choice: it runs models)")
+    parser.add_argument("--models", help="--gpu: the models folder, laid out as Fugue's")
+    parser.add_argument("--helper", help="--gpu: the real fugue-helper")
+    return parser.parse_args()
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def result(status, why=""):
+    return {"status": status, **({"why": why} if why else {})}
+
+
+# ---- 1: what bin/check-all runs ------------------------------------------------------------------------------------
+
+def clean_env(home, **more):
+    """Nothing of the caller's environment (keys, a session, a provider's address) reaches what reads a template."""
+    return {"PATH": os.environ.get("PATH", "/usr/bin"), "HOME": str(home), "XDG_RUNTIME_DIR": str(home), "LANG": "C.UTF-8",
+            "QT_QPA_PLATFORM": "offscreen", **more}
+
+
+def links_in(folder):
+    """The links of a template folder: a template with one is never copied, run or drawn (it could point at a person's files)."""
+    if folder.is_symlink():
+        return ["."]
+    return sorted(str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_symlink())
+
+
+def static_checks(fugue, root, ids, scratch, only):
+    """The five columns of bin/check-all, per template; and the problems no template can be blamed for."""
+    home = scratch / "static-home"
+    home.mkdir()
+    env = clean_env(home, FUGUE_HOME=str(home), FUGUE_TEMPLATES=str(root), FUGUE_TEMPLATES_TEST_ROOT=str(root))
+    table = {i: {column: [] for column in COLUMNS[:5]} for i in ids}
+    unblamed = []
+
+    def run(*command):
+        return subprocess.run([*NO_NETWORK, *[str(x) for x in command]], env=env, capture_output=True, text=True, errors="replace")
+
+    def blame(column, done):
+        """Each line a script prints that names a template goes to it; a failing script that names none is said as is."""
+        named = False
+        for line in (done.stdout + done.stderr).splitlines():
+            found = re.match(r"^\s*(?:invalid: |layout: )?([a-z0-9][a-z0-9-]*)[/:]\s*(.*)", line)
+            if found and (root / found.group(1)).is_dir():
+                named = True
+                if found.group(1) in table:
+                    table[found.group(1)][column].append(found.group(2) or line)
+                elif done.returncode and not only:
+                    unblamed.append(f"{column}: {line.strip()}")  # a folder with no row: its failure still counts
+        if done.returncode and not named:
+            unblamed.append(f"{column}: {(done.stdout + done.stderr).strip()[-2000:]}")
+
+    nodes = scratch / "nodes.json"
+    done = run(fugue, "node", "list", "--json")
+    nodes.write_text(done.stdout)
+    blame("shape", run(sys.executable, HERE / "check", "--root", root, "--nodes", nodes))
+
+    done = run(fugue, "template", "list", "--json")
+    try:
+        reply = json.loads(done.stdout)
+        listed = {t["id"] for t in reply["data"]["templates"]}
+        for i in ids:
+            if i not in listed:
+                table[i]["listing"].append("not listed")
+        for warning in reply.get("warnings", []):
+            named = [i for i in ids if re.search(rf"(?<![a-z0-9-]){re.escape(i)}(?![a-z0-9-])", warning["message"])]
+            for i in named:
+                table[i]["listing"].append(warning["message"])
+            if not named:
+                unblamed.append(f"listing: {warning['message']}")
+    except (ValueError, KeyError):
+        unblamed.append(f"listing: fugue template list gave no answer: {done.stderr.strip()}")
+
+    blame("validation", run(sys.executable, HERE / "validate-all", fugue))
+    blame("apps", run(sys.executable, HERE / "check-apps", fugue))
+
+    done = run(fugue, "layout", "check", "--json", *[root / i / "workflow.fugue" for i in ids])
+    must = set()
+    if (REPO / "layout-clean.txt").exists():
+        must = {x.strip() for x in (REPO / "layout-clean.txt").read_text().splitlines() if x.strip() and not x.startswith("#")}
+    try:
+        answers = {pathlib.Path(e["file"]).parent.name: e["problems"] for e in json.loads(done.stdout)["files"]}
+    except (ValueError, KeyError):
+        answers = {}
+
+    rows = {}
+    for i in ids:
+        row = {}
+        for column in COLUMNS[:4]:
+            found = table[i][column]
+            row[column] = result("FAIL", "; ".join(found[:3])) if found else result("pass")
+        try:
+            has_app = "app" in load(root / i / "workflow.fugue")
+        except (OSError, ValueError, TypeError):
+            has_app = True  # unreadable: the columns above say so
+        if not has_app:
+            row["apps"] = row["apps"] if table[i]["apps"] else result("n/a")
+        problems = answers.get(i)
+        if problems is None:
+            row["layout"] = result("FAIL", "fugue layout check gave no answer for it")
+        elif problems:
+            row["layout"] = result("FAIL" if i in must else "warn", "; ".join(p["message"] for p in problems[:3]))
+        else:
+            row["layout"] = result("pass")
+        rows[i] = row
+    return rows, unblamed
+
+
+# ---- 2: the run with stand-ins ---------------------------------------------------------------------------------------
+
+# Tensor names Fugue reads from a file's header to tell what it is, before it runs anything.
+TENSORS = {"seedvr2-model": ["vid_in.proj.weight", "positive_conditioning"],
+           "seedvr2-vae": ["encoder.conv_out.bias", "decoder.up_blocks.0.upsamplers.0.upscale_conv.weight"]}
+
+
+def stand_in_file(kind, wanted_hash):
+    """The bytes of a model's stand-in: its own for each model, and a safetensors header where Fugue reads one."""
+    if kind not in TENSORS:
+        return f"stand-in for {wanted_hash}".encode()
+    header = {"__metadata__": {"stand_in_for": wanted_hash}}
+    for number, name in enumerate(TENSORS[kind]):
+        header[name] = {"dtype": "F32", "shape": [1], "data_offsets": [4 * number, 4 * number + 4]}
+    text = json.dumps(header).encode()
+    return struct.pack("<Q", len(text)) + text + bytes(4 * len(TENSORS[kind]))
+
+
+def stand_in_models(workflow_text, models_dir):
+    """A small file for each model the workflow names, and the workflow naming that file's hash instead."""
+    for model in json.loads(workflow_text).get("requires", {}).get("models", []):
+        kind = model["resource"].split("/")[-1]
+        path = (models_dir / MODEL_FOLDERS.get(kind, kind) / model["name"]).resolve()
+        if models_dir.resolve() not in path.parents:
+            raise ValueError(f"a model name leaves the models folder: {model['name']}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = stand_in_file(kind, model["hash"])
+        path.write_bytes(data)
+        workflow_text = workflow_text.replace(model["hash"], "sha256:" + hashlib.sha256(data).hexdigest())
+    return workflow_text
+
+
+def known_gap(error, node_type):
+    """Why a node's error is a limit of this harness or of what a machine with no person may do, not a template's fault."""
+    code, message = error.get("code", ""), error.get("message", "")
+    pack = node_type.split("/")[0] if node_type.count("/") == 1 and "." in node_type.split("/")[0] else ""
+    if code == "unknown_node_type":
+        found = re.search(r"has type (\S+)/\S+, which is not installed", message)
+        pack = found.group(1) if found else pack
+        if pack and "." in pack:
+            return f"needs the pack {pack}, which only a person installs and trusts"
+    if code == "model_missing" and re.search(r"No provider has fal-ai/", message):
+        return "needs a paid cloud service, never called here"
+    if code == "capability_unavailable" and "point cloud" in message:
+        return "needs 3D reconstruction, which the stand-in helper does not make"
+    return ""
+
+
+def needs_canvas(flow):
+    """Whether it works on a canvas: a canvas action, or any Canvas node, reads the active canvas."""
+    nodes = [*flow.get("graph", {}).get("nodes", {}).values(), *[n for g in flow.get("groups", {}).values() for n in g.get("nodes", {}).values()]]
+    return any(n["type"].startswith("fugue/canvas-") for n in nodes)
+
+
+NEW_CANVAS = ("canvas", "new", "--size", "1024x1024", "--background", "white", "--json")
+
+
+def run_check(build, root, ident, scratch):
+    """The run's verdict. A template that breaks the harness itself is that template's FAIL, not the end of every row."""
+    try:
+        links = links_in(root / ident)
+        if links:
+            return {**result("FAIL", f"not run: the folder holds links: {', '.join(links[:3])}"), "nodes": {}}
+        return run_template(build, root, ident, scratch)
+    except Exception as e:  # hostile or broken input can fail anywhere
+        return {**result("FAIL", f"could not be run: {type(e).__name__}: {e}"), "nodes": {}}
+
+
+def run_template(build, root, ident, scratch):
+    work = scratch / "runs" / ident
+    home = work / "home"
+    shutil.copytree(root / ident, work / "w", symlinks=True)
+    flow_file = work / "w" / "workflow.fugue"
+    flow = load(flow_file)
+    text = stand_in_models(flow_file.read_text(encoding="utf-8"), home / "data" / "fugue" / "models")
+    flow_file.write_text(text, encoding="utf-8")
+
+    module = home / "data" / "fugue" / "providers" / "stand-in"
+    module.mkdir(parents=True)
+    (module / "provider.json").write_text(json.dumps({
+        "manifest": 1, "id": "stand-in", "version": "1.0.0", "transport": "stdio",
+        "start": {"command": [sys.executable, "-I", str(HERE / "stand_in_provider.py")]},
+        "capabilities": ["image.generate", "image.edit", "text.generate", "video.generate", "audio.generate"]}))
+    (home / "config" / "fugue").mkdir(parents=True)
+    (home / "config" / "fugue" / "providers.json").write_text(json.dumps({"providers": [
+        {"name": "Local", "type": "fugue-helper"}, {"name": "Stand-in", "type": "stand-in"}]}))
+
+    env = clean_env(work, FUGUE_HOME=str(home), FUGUE_HELPER=str(build / "fake_fugue_helper"), FAKE_HELPER_SIZED="1")
+    fugue = [*NO_NETWORK, str(build / "fugue")]
+
+    def call(*command):
+        return subprocess.run([*fugue, *command], cwd=work / "w", env=env, capture_output=True, text=True, timeout=TIMEOUT)
+
+    graph = flow.get("graph", {}).get("nodes", {})
+    groups = flow.get("groups", {})
+    try:
+        if needs_canvas(flow):
+            call(*NEW_CANVAS)  # an empty one of the scratch home
+        done = call("run", "workflow.fugue", "--wait", "--json", "--continue-pauses")
+    except subprocess.TimeoutExpired:
+        return {**result("FAIL", f"did not end within {TIMEOUT} s"), "nodes": {}}
+
+    events = []
+    for line in done.stdout.splitlines():
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            pass
+    return judge(graph, events, done, groups)
+
+
+def sinks_of(graph, groups, prefix="", depth=0):
+    """Every Save node by the id its events carry: a group's inner node is "<the group node>/<id>"."""
+    found = []
+    for ident, node in graph.items():
+        if node["type"] in SINKS:
+            found.append(prefix + ident)
+        elif node["type"] in groups and depth < 8:
+            found += sinks_of(groups[node["type"]].get("nodes", {}), groups, f"{prefix}{ident}/", depth + 1)
+    return found
+
+
+def judge(graph, events, done, groups):
+    """What became of every node of the graph, from the run's events."""
+    end = next((e for e in reversed(events) if e.get("event") == "run.done"), None)
+    nodes, gaps, faults, files, exact = {}, [], [], {}, {}
+    for event in events:
+        name, node = event.get("event", ""), event.get("node")
+        if not node or name not in ("node.done", "node.cached", "node.skipped", "node.error", "node.bypassed"):
+            continue
+        top = node.split("/")[0]  # a group's inner node counts for the group
+        state = name.split(".")[1]
+        if state == "error":
+            error = event.get("error", {})
+            why = known_gap(error, graph.get(top, {}).get("type", ""))
+            (gaps if why else faults).append(why or f"{node}: [{error.get('code')}] {error.get('message')}")
+        if state == "skipped":
+            state = f"skipped: {event.get('reason', '')}" if event.get("reason") else "skipped with no reason"
+        if nodes.get(top) not in ("error",):
+            nodes[top] = state
+        exact[node] = state
+        files.setdefault(node, []).extend(paths(event.get("outputs", {})))
+
+    if end is None:
+        # Refused before it started: the reply's own errors say why.
+        for event in events:
+            for error in event.get("errors", [event["error"]] if "error" in event else []):
+                node = error.get("node", "")
+                why = known_gap(error, graph.get(node.split("/")[0], {}).get("type", ""))
+                (gaps if why else faults).append(why or f"{node}: [{error.get('code')}] {error.get('message')}")
+        if not gaps and not faults:
+            faults.append(f"no run.done event (exit {done.returncode}): {done.stderr.strip()[-500:]}")
+
+    for ident, node in graph.items():
+        if node.get("bypass") or node.get("mode") == "bypass":
+            nodes.setdefault(ident, "skipped: bypassed")
+        if ident not in nodes and end is not None:
+            faults.append(f"{ident}: never ran, and no reason was given")
+        if nodes.get(ident) == "skipped with no reason":
+            faults.append(f"{ident}: skipped with no reason")
+    # Every Save node writes a file, unless a gap stopped the run before it, or it is bypassed or a switch left it out.
+    for ident in sinks_of(graph, groups) if end is not None else []:
+        state = exact.get(ident) or nodes.get(ident.split("/")[0], "never ran")
+        if state in ("done", "cached"):
+            if not any(os.path.isfile(p) and os.path.getsize(p) for p in files.get(ident, [])):
+                faults.append(f"{ident}: a Save node that wrote no file")
+        elif state not in ("skipped: bypassed", "skipped: not_chosen") and not gaps:
+            faults.append(f"{ident}: a Save node that did not run ({state})")
+    if any(str(s).startswith("skipped: upstream") for s in nodes.values()) and not gaps and not faults:
+        faults.append("nodes were skipped after a failure that no event explains")
+
+    if faults:
+        out = result("FAIL", "; ".join(dict.fromkeys(faults)))
+    elif gaps:
+        ran = sum(1 for s in nodes.values() if s in ("done", "cached"))
+        out = result("skip", f"{ran} of {len(graph)} nodes ran; " + "; ".join(dict.fromkeys(gaps)))
+    elif done.returncode or not end or end.get("status") != "ok":
+        out = result("FAIL", f"the run ended with exit {done.returncode}")
+    else:
+        out = result("pass")
+    return {**out, "nodes": {k: nodes.get(k, "not run") for k in sorted(graph)}}
+
+
+def paths(value):
+    """Every file a node's outputs name."""
+    if isinstance(value, dict):
+        found = [value["path"]] if isinstance(value.get("path"), str) else []
+        return found + [p for v in value.values() for p in paths(v)]
+    if isinstance(value, list):
+        return [p for v in value for p in paths(v)]
+    return [value] if isinstance(value, str) and value.startswith("/") else []
+
+
+# ---- 3: the picture ------------------------------------------------------------------------------------------------
+
+def picture_check(build, root, ids, out, scratch, shapes):
+    # The window reads any path, so it draws a copy of only the templates that hold no link and passed the shape check (which
+    # refuses a path of this machine).
+    drawn = scratch / "drawn"
+    drawn.mkdir()
+    verdicts = {}
+    for i in ids:
+        if shapes[i]["status"] != "pass" or links_in(root / i):
+            verdicts[i] = result("not run", "not drawn: it failed the shape check or holds a link")
+        else:
+            shutil.copytree(root / i, drawn / i, symlinks=True)
+    shutil.copy(root / "categories.json", drawn)
+    pictures = out / "pictures"
+    shutil.rmtree(pictures, ignore_errors=True)
+    pictures.mkdir(parents=True)
+    # No system fonts: what the window draws then comes from what Fugue carries, on every machine.
+    fonts = scratch / "no-fonts"
+    fonts.mkdir()
+    conf = scratch / "no-fonts.conf"
+    conf.write_text(f"<fontconfig><dir>{fonts}</dir><cachedir>{fonts}</cachedir></fontconfig>")
+    home = scratch / "picture-home"
+    home.mkdir()
+    env = clean_env(home, FONTCONFIG_FILE=str(conf), FUGUE_PICTURES_TEMPLATES=str(drawn), FUGUE_PICTURES_OUT=str(pictures),
+                    FUGUE_PICTURES_GOLDENS=str(root / ".goldens"))
+    wanted = [i for i in ids if i not in verdicts]
+    rows = [f"picture:{i}" for i in wanted]
+    log = out / "pictures.log"
+    with open(log, "w") as f:
+        if rows:  # with no row named, the test would draw them all
+            subprocess.run([*NO_NETWORK, str(build / "test_template_pictures"), *rows], env=env, stdout=f, stderr=subprocess.STDOUT)
+    for i in wanted:
+        try:
+            verdict = load(pictures / f"{i}.json")
+        except (OSError, ValueError):
+            verdicts[i] = result("FAIL", f"no picture was drawn (see {log})")
+            continue
+        status = {"match": "pass"}.get(verdict["status"], verdict["status"])
+        why = verdict.get("why") or (f"{verdict['differing']:.4%} of pixels differ" if status == "changed" else "")
+        verdicts[i] = {**result(status, why), "tolerance": {"channel": verdict["channel"], "fraction": verdict["fraction"]},
+                       **({"differing": verdict["differing"]} if "differing" in verdict else {})}
+    return verdicts
+
+
+def update_goldens(root, out, which, ids):
+    goldens = root / ".goldens"
+    goldens.mkdir(exist_ok=True)
+    recorded = load(goldens / "tolerances.json") if (goldens / "tolerances.json").exists() else {}
+    for i in ids if which == ["all"] else which:
+        drawn = out / "pictures" / f"{i}.png"
+        if drawn.is_file():
+            shutil.copy(drawn, goldens / f"{i}.png")
+            recorded.setdefault(i, TOLERANCE)
+            print(c.safe(f"golden updated: {i}"))
+        else:
+            print(c.safe(f"no picture of {i} to make a golden of"), file=sys.stderr)
+    (goldens / "tolerances.json").write_text(json.dumps(recorded, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+# ---- 4: the GPU ----------------------------------------------------------------------------------------------------
+
+def gpu_check(args, build, root, ident, scratch):
+    if not args.gpu:
+        return result("not run", "a real render runs models: a person passes --gpu")
+    if not shutil.which("nvidia-smi") or subprocess.run(["nvidia-smi", "-L"], capture_output=True).returncode:
+        return result("not run", "no NVIDIA GPU here")
+    if not args.models or not args.helper:
+        return result("not run", "--gpu needs --models and --helper")
+    if links_in(root / ident):
+        return result("not run", "the folder holds links")
+    flow = load(root / ident / "workflow.fugue")
+    models = pathlib.Path(args.models).resolve()
+    absent = [m["name"] for m in flow.get("requires", {}).get("models", [])
+              if not (models / MODEL_FOLDERS.get(m["resource"].split("/")[-1], m["resource"].split("/")[-1]) / m["name"]).is_file()]
+    if absent:
+        return result("not run", f"models not here: {', '.join(absent)}")
+    work = scratch / "gpu" / ident
+    shutil.copytree(root / ident, work / "w", symlinks=True)
+    (work / "home" / "data" / "fugue").mkdir(parents=True)
+    (work / "home" / "data" / "fugue" / "models").symlink_to(models)
+    env = clean_env(work, FUGUE_HOME=str(work / "home"), FUGUE_HELPER=str(pathlib.Path(args.helper).resolve()))
+    if needs_canvas(flow):
+        subprocess.run([str(build / "fugue"), *NEW_CANVAS], env=env, capture_output=True)
+    # No network, so nothing is downloaded and nothing that bills is called.
+    try:
+        done = subprocess.run([*NO_NETWORK, str(build / "fugue"), "run", "workflow.fugue", "--wait", "--json", "--continue-pauses"],
+                              cwd=work / "w", env=env, capture_output=True, text=True, timeout=GPU_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return result("FAIL", f"did not end within {GPU_TIMEOUT} s")
+    events = []
+    for line in done.stdout.splitlines():
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            pass
+    verdict = judge(flow["graph"]["nodes"], events, done, flow.get("groups", {}))
+    verdict.pop("nodes")
+    return verdict
+
+
+# ---- the table -----------------------------------------------------------------------------------------------------
+
+def table(rows):
+    width = max(len(i) for i in rows)
+    lines = [" ".join([f"{'template':<{width}}"] + [f"{column:<10}" for column in COLUMNS])]
+    for ident, row in rows.items():
+        lines.append(" ".join([f"{ident:<{width}}"] + [f"{row[column]['status']:<10}" for column in COLUMNS]))
+    return "\n".join(line.rstrip() for line in lines)
+
+
+def limits(rows):
+    """Why things were not checked, each reason once with its templates: what a release note's "Known limits" can quote."""
+    found = {}
+    for ident, row in rows.items():
+        for column in COLUMNS:
+            if row[column]["status"] in ("skip", "not run", "warn"):
+                why = re.sub(r"^\d+ of \d+ nodes ran; ", "", row[column].get("why", ""))
+                for reason in why.split("; ") if column == "run" else [why]:
+                    found.setdefault((column, reason), []).append(ident)
+    return [{"check": column, "reason": reason, "templates": ids} for (column, reason), ids in sorted(found.items())]
+
+
+def main():
+    args = args_of()
+    build = pathlib.Path(args.build).resolve()
+    root = pathlib.Path(args.root).resolve()
+    out = pathlib.Path(args.out).resolve()
+    missing = [n for n in ("fugue", "fake_fugue_helper", "test_template_pictures") if not os.access(build / n, os.X_OK)]
+    if missing:
+        sys.exit(f"{build} has no {', '.join(missing)}: bin/build fugue fake_fugue_helper test_template_pictures")
+    if subprocess.run([*NO_NETWORK, "true"], capture_output=True).returncode:
+        sys.exit("this machine cannot make a network namespace (unshare --net): runs are not made with a network to bill or download on")
+    c.ROOT = str(root)
+    os.environ["FUGUE_TEMPLATES_TEST_ROOT"] = str(root)
+    every = sorted(p.parent.name for p in root.glob("*/workflow.fugue"))
+    ids = args.only or every
+    unknown = sorted(set(ids) - set(every))
+    if unknown:
+        sys.exit(f"no such template: {', '.join(unknown)}")
+    out.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="verify-templates-") as temp:
+        scratch = pathlib.Path(temp)
+        rows, unblamed = static_checks(build / "fugue", root, ids, scratch, args.only)
+        print("static checks done", file=sys.stderr)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            for ident, verdict in zip(ids, pool.map(lambda i: run_check(build, root, i, scratch), ids)):
+                rows[ident]["run"] = verdict
+        print("stand-in runs done", file=sys.stderr)
+        shapes = {i: rows[i]["shape"] for i in ids}
+        for ident, verdict in picture_check(build, root, ids, out, scratch, shapes).items():
+            rows[ident]["picture"] = verdict
+        print("pictures done", file=sys.stderr)
+        for ident in ids:  # one at a time: one GPU
+            try:
+                rows[ident]["gpu"] = gpu_check(args, build, root, ident, scratch)
+            except Exception as e:  # as in run_check
+                rows[ident]["gpu"] = result("FAIL", f"could not be run: {type(e).__name__}: {e}")
+        # A run's messages name its scratch folder, which differs each time: the same result must read the same.
+        report = json.dumps({"templates": rows, "other_problems": unblamed, "known_limits": limits(rows)}, indent=1, sort_keys=True)
+        report = report.replace(temp, "<scratch>")
+        report = re.sub(r"/runs/\d{8}-\d{6}-\d{3}-[a-z0-9]{4}/", "/runs/<run>/", report)
+        report = re.sub(r"canvas-[0-9a-f]{12}", "canvas-<id>", report)
+
+    (out / "results.json").write_text(report + "\n", encoding="utf-8")
+    rows = json.loads(report)["templates"]
+    shown = table(rows)
+    (out / "table.txt").write_text(shown + "\n", encoding="utf-8")
+    for line in shown.splitlines():
+        print(c.safe(line))
+    failed = [f"{i}: {column}: {row[column].get('why', '')}" for i, row in rows.items() for column in COLUMNS if row[column]["status"] == "FAIL"]
+    look = [i for i, row in rows.items() if row["picture"]["status"] in ("changed", "new")]
+    for line in failed + unblamed:
+        print(c.safe(f"FAIL {line}"[:600]))
+    if look:
+        print(c.safe(f"A person has to look at {len(look)} picture(s) in {out / 'pictures'} (then --update-goldens <id>): {' '.join(look)}"))
+    counts = {column: {} for column in COLUMNS}
+    for row in rows.values():
+        for column in COLUMNS:
+            status = row[column]["status"]
+            counts[column][status] = counts[column].get(status, 0) + 1
+    print(f"{len(rows)} templates. " + "; ".join(f"{column}: " + ", ".join(f"{n} {s}" for s, n in sorted(counts[column].items())) for column in COLUMNS))
+    print(f"{out / 'results.json'}")
+    if args.update_goldens:
+        update_goldens(root, out, args.update_goldens, ids)
+    sys.exit(1 if failed or unblamed else 3 if look else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -38,9 +38,10 @@ with tempfile.TemporaryDirectory() as home:
 try:
     reply = json.loads(done.stdout)
 except ValueError:
-    reply = None
+    # No answer at all (a crash, no Qt platform): never a skip, or required templates would go unchecked and pass.
+    sys.exit(c.safe(f"layout: FAILED, `fugue layout check` gave no answer (exit {done.returncode}): {done.stderr.strip()}"))
 # An older Fugue answers with a usage error ("Unknown command"); anything else without its files is read below as unread.
-if reply is None or ("files" not in reply and any(e.get("code") == "usage" for e in reply.get("errors", []))):
+if "files" not in reply and any(e.get("code") == "usage" for e in reply.get("errors", [])):
     print("layout check: this Fugue has no `layout check` yet, skipped.")
     sys.exit(0)
 
@@ -65,7 +66,7 @@ for folder in gone:
     print(c.safe(f"layout: layout-clean.txt names {folder}, which is not a template"))
 holding = len(flows) - len(loose) - len(failing)
 summary = f"layout: {holding} of {len(flows)} workflows hold their nodes' largest pictures; {len(must)} must; {len(loose)} not yet"
-if failing:
-    summary = f"layout: FAILED, {len(failing)} required or unread: {', '.join(failing)}. " + summary.removeprefix("layout: ")
+if failing or gone:
+    summary = f"layout: FAILED, {len(failing + gone)} required, unread or gone: {', '.join(failing + gone)}. " + summary.removeprefix("layout: ")
 print(c.safe(summary))
 sys.exit(1 if failing or gone else 0)

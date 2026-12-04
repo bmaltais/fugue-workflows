@@ -1,0 +1,338 @@
+{
+ "3d-view": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "camera-angles": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "camera-angles-klein": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "camera-move": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "create": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "create-layer": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "edit-keep-the-rest": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "edit-picture-fal": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "enhance-prompt": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "enhance-to-video": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "expand": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "extend-song": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-4b": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-base-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-detail": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-edit-depth": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-image-to-image": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-inpaint": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-outpaint": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-restore": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-da-text-to-image": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "flux2-klein-9b-edit-2-refs": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "generative-fill": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "harmonize": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "harmonize-image": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "image-chain-to-video": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "image-to-video": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "image-upscale": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "inpaint-region": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "instrumental": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "krea2-turbo-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "krea2-turbo-person-in-scene": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "krea2-turbo-restage-person": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "krea2-turbo-style-reference": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "krea2-turbo-text-to-image": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ming-image-02-design": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ming-image-02-design-character": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ming-image-02-design-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ming-image-02-design-idea": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ming-image-02-design-idea-pictures": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ming-image-02-design-inpaint": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ming-image-02-design-reference": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "minimax-h3-image-character-swap": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "minimax-h3-image-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "minimax-h3-image-text-to-image": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "moss-image-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "mystery-postcard": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "outpaint": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "pick-the-best": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "pose-from-description": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "pose-from-description-keep-background": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "pose-transfer": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "quick-sketch-fal": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "qwen-image-2-1-turbo-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "qwen-image-2-1-turbo-person-in-scene": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "refine": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "remix-song": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "remove": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "remove-background": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "remove-background-action": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "repaint-song": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "retro-game-title-screen": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "select-object": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "select-subject": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "select-words": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "song-for-a-picture": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "song-from-a-song": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "text-to-image": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "text-to-image-fal": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "text-to-song": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "text-to-video": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "upscale": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "upscale-best-detail": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "upscale-no-model": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "video-to-video": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "video-upscale": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "video-upscale-with-model": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "wan22-i2v": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "write-lyrics-then-sing": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "z-image-turbo": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "z-image-turbo-enhance": {
+  "channel": 24,
+  "fraction": 5e-05
+ }
+}

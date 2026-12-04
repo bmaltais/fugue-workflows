@@ -175,6 +175,15 @@ If `workflow.fugue` has an `app` block, the template is also an app: Fugue shows
 `bin/check-apps` checks this. A top-level `action` block makes it a canvas action; use category `canvas`.
 Both are described in the README. Start from `edit-keep-the-rest` (app) or `generative-fill` (canvas action).
 
+### Every template, with no person at a window (maintainers)
+
+`bin/verify-templates <fugue build folder>` runs `bin/check-all`'s template checks (not the tests of the scripts themselves), then runs each template headless with stand-in
+models and providers (no GPU, no network), and draws its graph in the real window to compare with its golden in `.goldens/`.
+Build first, in the fugue repo: `bin/build fugue fake_fugue_helper test_template_pictures`. It prints one row a template and writes
+`.verify/results.json` (`known_limits` says what was not checked, for a release note). A picture that changed or is new is yours to
+look at, in `.verify/pictures/`; then `--update-goldens <id>`. A new template needs its golden. What it cannot check is in
+[IMPOSSIBLE.md](IMPOSSIBLE.md).
+
 ### Licence of your contribution
 
 This repo is MIT (see `LICENSE`). By opening an issue or a pull request you agree that what you send is yours to share
