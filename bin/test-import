@@ -399,6 +399,29 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out = run("check", env={"FUGUE_TEMPLATES_ROOT": os.path.join(tmp, "nowhere"), "FUGUE_TEMPLATES_TEST_ROOT": ""})
     expect("the old FUGUE_TEMPLATES_ROOT variable is no longer read", "nowhere" not in out, out)
 
+    # ---- the top-level skills/ is checked as skills, not as a template ----
+    def with_skill(files, link=None):
+        shutil.rmtree(os.path.join(root, "skills"), ignore_errors=True)
+        folder = os.path.join(root, "skills", "a-skill")
+        os.makedirs(folder + "/references")
+        for path, text in files.items():
+            open(os.path.join(folder, path), "w").write(text)
+        if link:
+            os.symlink("/etc/hostname", os.path.join(folder, link))
+        result = run("check", env=env)
+        shutil.rmtree(os.path.join(root, "skills"))
+        return result
+
+    good = "---\nname: a-skill\ndescription: d\n---\ntext\n"
+    code, out = with_skill({"SKILL.md": good, "LICENSE": "MIT", "references/r.md": "r"})
+    expect("a sound built-in skill is not read as a template and passes", "skills" not in out, out)
+    for label, files, link in (("no SKILL.md", {"LICENSE": "x"}, None), ("another name", {"SKILL.md": good.replace("a-skill", "b")}, None),
+                               ("no description", {"SKILL.md": good.replace("description: d", "description:")}, None),
+                               ("a script", {"SKILL.md": good, "run.sh": "x"}, None), ("a README.md", {"SKILL.md": good, "references/README.md": "x"}, None),
+                               ("a link", {"SKILL.md": good}, "references/l.md"), ("too much text", {"SKILL.md": good + "x" * (128 * 1024)}, None)):
+        code, out = with_skill(files, link)
+        expect(f"a built-in skill with {label} is refused", code != 0 and "skills/a-skill" in out and "Traceback" not in out, out)
+
     # ---- bin/check-pr-scope (9): run from the base's copy, against the pull request's repo, with the author's login ----
     def git(cwd, *args):
         done = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", *args], cwd=cwd, capture_output=True, text=True)
@@ -441,6 +464,8 @@ with tempfile.TemporaryDirectory() as tmp:
     scope("a pull request from outside that edits bin/ or the README is refused", False, lambda: open(repo + "/README.md", "w").write("changed"))
     scope("a pull request from outside that adds to the model catalog (models/) is refused", False,
           lambda: (os.makedirs(repo + "/models", exist_ok=True), open(repo + "/models/a-family.json", "w").write("{}")))
+    scope("a pull request from outside that adds a built-in skill (skills/) is refused", False,
+          lambda: (os.makedirs(repo + "/skills/x", exist_ok=True), open(repo + "/skills/x/SKILL.md", "w").write("x")))
     scope("a pull request from outside that adds a community template and touches the README is refused", False,
           lambda: (add("new-three", community={"author": "alice"}), open(repo + "/README.md", "w").write("changed")))
     scope("a deeply nested template.json fails closed with a message, not a traceback", False,

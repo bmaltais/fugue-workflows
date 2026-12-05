@@ -50,6 +50,9 @@ One folder per template; the folder's name is its id.
                       mask's PNG (8-bit gray, white is redrawn) when a node has one
 ```
 
+Two folders are not templates: `models/` (the tested model versions) and `skills/` (the skills every Fugue offers its Prompt
+Skill node, CONTRIBUTING.md).
+
 - `source` (optional) says where a workflow comes from: `{"name", "author", "url", "note"}`, each optional text, `url` starting
   `http://` or `https://`. The card says "Based on <name> by <author>" and links to the `url`. A field that is not as said, or an unknown one, is
   left out and is a warning of `fugue template list` (CI fails on warnings).
