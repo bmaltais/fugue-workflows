@@ -55,7 +55,7 @@ def run(args):
     problems, folders = [], set()
     for status, path in zip(fields[0::2], fields[1::2]):
         top = path.split("/")[0]
-        if "/" not in path or not ID.match(top) or top in ("bin", "models"):  # models/ is the curated catalog: only a maintainer adds to it
+        if "/" not in path or not ID.match(top) or top in ("bin", "models", "skills"):  # the model catalog and the built-in skills: only a maintainer adds to them
             problems.append(f"{path}: a change outside the template folders; only a maintainer changes this")
         else:
             folders.add(top)

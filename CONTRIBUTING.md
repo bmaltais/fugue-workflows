@@ -136,6 +136,14 @@ Link to a commit (`resolve/<40-hex commit>/...`), not `main`, so the file cannot
 **Licences.** Read the model's licence. If it limits use (non-commercial, research only, a gated download), say so in
 the `description`. Do not add a template for a model you may not point people to.
 
+### The built-in skills (`skills/`)
+
+`skills/<name>/` is a skill every Fugue offers any workflow's Prompt Skill node, templates' too: `SKILL.md` (frontmatter
+`name`, the folder's own, and `description`), an optional `references/` of text files, and `LICENSE*`/`NOTICE*` files; UTF-8
+text only, at most 128 KB and 32 files of `SKILL.md` and `references/`. It ships with Fugue and reaches people through the
+template feed, so a change here changes what their nodes write: keep a name's meaning, and add a new name for another job.
+Only a maintainer changes `skills/`. `bin/check` checks it; it is not a template, and an older Fugue ignores the folder.
+
 ### The model catalog (`models/`)
 
 `models/<family-id>.json` lists the **tested versions** of one model family (bf16, fp8, Q8_0, ...) that Fugue's version picker offers,

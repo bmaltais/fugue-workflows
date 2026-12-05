@@ -50,9 +50,9 @@ def load(path):
         return None
 
 
-def check_skill(name, folder):
-    """skills/<skill>/: SKILL.md with a name and a description, references/ and LICENSE*/NOTICE* files, all UTF-8 text."""
-    where = f"{name}/skills/{os.path.basename(folder)}"
+def check_skill(where, folder):
+    """One skill's folder: SKILL.md with a name and a description, references/ and LICENSE*/NOTICE* files, all UTF-8 text.
+    `where` is how a problem names it. Returns SKILL.md's frontmatter lines."""
     total, files = 0, 0
     for here, _, names in os.walk(folder):
         rel = os.path.relpath(here, folder)
@@ -88,6 +88,55 @@ def check_skill(name, folder):
     front = lines[1:lines.index("---", 1)] if lines[:1] == ["---"] and "---" in lines[1:] else []
     if not all(any(line.startswith(key + ":") for line in front) for key in ("name", "description")):
         problems.append(f"{where}: needs a SKILL.md with a frontmatter name and description")
+    return front
+
+
+def check_builtin_skills(top):
+    """The top-level skills/: not a template, but the skills every Fugue offers any workflow (spec 14.2). One folder a skill, plain
+    files only, each skill as Fugue takes it, named as its folder is."""
+    if os.path.islink(top) or not os.path.isdir(top):
+        problems.append("skills: is the folder of the built-in skills, a plain folder with one folder a skill")
+        return
+    for skill in sorted(os.listdir(top)):
+        folder = os.path.join(top, skill)
+        where = f"skills/{skill}"
+        if os.path.islink(folder) or not os.path.isdir(folder):
+            problems.append(f"{where}: skills/ holds one folder a skill")
+            continue
+        # `bin` and any README.md are what the install of the templates leaves out.
+        if not re.match(r"^[a-z0-9][a-z0-9-]*$", skill) or skill == "bin":
+            problems.append(f"{where}: a skill's folder name is lowercase letters, digits and dashes, and not bin")
+        seen, plain = {}, True
+        for here, dirs, files in os.walk(folder):
+            for entry in sorted(dirs + files):
+                path = os.path.join(here, entry)
+                rel = os.path.relpath(path, folder)
+                if os.path.islink(path) or not (os.path.isfile(path) or os.path.isdir(path)):
+                    problems.append(f"{where}/{rel}: a link (only plain files)")
+                    plain = False
+                if c.DANGEROUS.search(entry) or entry.startswith(".") or entry in ("README.md", "bin") or any(x in entry for x in "\\:"):
+                    problems.append(f"{where}/{rel}: a name Fugue's feed or its install does not take")
+                key = (here, unicodedata.normalize("NFC", entry).casefold())
+                if key in seen:
+                    problems.append(f"{where}/{rel}: the name matches {seen[key]!r} by case or Unicode form")
+                seen[key] = entry
+                if os.path.isdir(path) and len(rel.split(os.sep)) > 5:
+                    problems.append(f"{where}/{rel}: references/ is too deep")
+        if not plain:
+            continue
+        front = check_skill(where, folder)
+        fields = {}
+        for number, line in enumerate(front):
+            key, colon, value = line.partition(":")
+            if colon and not line[:1].isspace():
+                value = value.strip().strip("\"'")
+                if value in ("", ">", "|", ">-", "|-"):  # continued by the indented lines after it
+                    value = " ".join(x.strip() for x in front[number + 1:number + 2] if x[:1].isspace())
+                fields[key.strip()] = value
+        if front and fields.get("name") != skill:
+            problems.append(f"{where}: the frontmatter name is the folder's name, {skill}")
+        if front and not fields.get("description"):
+            problems.append(f"{where}: the frontmatter description is empty")
 
 
 def handles(value, out):
@@ -221,7 +270,7 @@ def check_template(name, folder):
             problems.append(f"{name}: a community template carries no skills/ (a maintainer adds one by hand)")
         for skill in sorted(os.listdir(skills)):
             if os.path.isdir(os.path.join(skills, skill)):
-                check_skill(name, os.path.join(skills, skill))
+                check_skill(f"{name}/skills/{skill}", os.path.join(skills, skill))
     if not isinstance(flow, dict):
         if flow is not None:
             problems.append(f"{name}/workflow.fugue: is not a workflow (a JSON object)")
@@ -267,6 +316,14 @@ def check_template(name, folder):
 count = 0
 for name in sorted(os.listdir(ROOT)):
     folder = os.path.join(ROOT, name)
+    if name == "skills":  # the built-in skills, not a template
+        if any(os.path.lexists(os.path.join(folder, x)) for x in ("template.json", "workflow.fugue")):
+            problems.append("skills: is the folder of the built-in skills, not a template's: pick another id")
+        try:
+            check_builtin_skills(folder)
+        except Exception as e:  # fail closed, as for a template
+            problems.append(f"skills: could not be checked ({type(e).__name__}: {e})")
+        continue
     if name.startswith(".") or not os.path.isdir(folder) or name == "bin":
         continue
     if name == "models":  # the curated model catalog, not a template: bin/check-models reads it
