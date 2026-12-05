@@ -199,6 +199,10 @@
   "channel": 24,
   "fraction": 5e-05
  },
+ "object-to-3d-new-angle": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
  "outpaint": {
   "channel": 24,
   "fraction": 5e-05

@@ -1,0 +1,696 @@
+{
+ "fugue": 1,
+ "app": {
+  "format": 1,
+  "title": "Turn an object (3D)",
+  "description": "Shows the object in your photo from another angle. Remove Background cuts it out, Object to 3D (TripoSplat) makes a rough 3D version and draws it from the camera you set, and Qwen Image 2.1 with the AnyAngle LoRA redraws your photo from that camera. One object, whole in the picture; turns of about 30 degrees work best. Non-commercial use only (Qwen Image 2.1's research licence).",
+  "defaultView": "app",
+  "inputs": [
+   {
+    "role": "image",
+    "name": "picture",
+    "targets": [
+     "load.file"
+    ],
+    "label": "Your picture (one object, all of it in view)"
+   },
+   {
+    "name": "azimuth",
+    "targets": [
+     "object.azimuth"
+    ],
+    "label": "Turn around the object (degrees; right is positive)",
+    "min": -90,
+    "max": 90
+   },
+   {
+    "name": "elevation",
+    "targets": [
+     "object.elevation"
+    ],
+    "label": "Camera height (degrees; up looks down on the object)",
+    "min": -45,
+    "max": 60
+   },
+   {
+    "name": "distance",
+    "targets": [
+     "object.distance"
+    ],
+    "label": "Distance (1 is the original, less is closer)",
+    "min": 0.6,
+    "max": 1.6
+   },
+   {
+    "role": "seed",
+    "targets": [
+     "sample.seed"
+    ],
+    "label": "Seed",
+    "section": "Advanced"
+   },
+   {
+    "name": "shape_seed",
+    "targets": [
+     "object.seed"
+    ],
+    "label": "3D seed (another guess at what the photo does not show)",
+    "section": "Advanced"
+   },
+   {
+    "name": "steps",
+    "targets": [
+     "sample.steps"
+    ],
+    "label": "Steps (8 is quick; the LoRA's author suggests 20 or more for the best result)",
+    "section": "Advanced",
+    "min": 8,
+    "max": 40
+   }
+  ],
+  "outputs": [
+   {
+    "node": "save",
+    "label": "New angle"
+   },
+   {
+    "node": "show_view",
+    "label": "The 3D view it follows"
+   }
+  ]
+ },
+ "graph": {
+  "nodes": {
+   "load": {
+    "type": "fugue/load-image",
+    "version": "1.1.0",
+    "inputs": {
+     "file": "inputs/cat.jpg"
+    }
+   },
+   "scale": {
+    "type": "fugue/resize-megapixels",
+    "version": "1.0.0",
+    "inputs": {
+     "image": {
+      "from": "load.image"
+     },
+     "megapixels": 1,
+     "multiple": 32,
+     "method": "lanczos"
+    }
+   },
+   "cut": {
+    "type": "io.github.bmaltais.fugue-remove-background/cutout",
+    "version": "1.0.0",
+    "inputs": {
+     "image": {
+      "from": "scale.image"
+     },
+     "model": {
+      "resource": "io.github.bmaltais.fugue-remove-background/birefnet-model",
+      "name": "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
+      "hash": "sha256:5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333"
+     }
+    }
+   },
+   "object": {
+    "type": "fugue/object-3d",
+    "version": "1.0.0",
+    "inputs": {
+     "image": {
+      "from": "cut.image"
+     },
+     "model": {
+      "resource": "fugue/triposplat-model",
+      "name": "triposplat_flow.onnx",
+      "hash": "sha256:492865704ff6dedd6bade476dd670790dd42c8b5ff7af91028abd41fd55247d9"
+     },
+     "azimuth": 30,
+     "elevation": 0,
+     "distance": 1,
+     "aspect": "photo",
+     "seed": 42
+    }
+   },
+   "models": {
+    "type": "fugue/load-models",
+    "version": "1.0.0",
+    "inputs": {
+     "diffusion_model": {
+      "resource": "fugue/diffusion-model",
+      "name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "hash": "sha256:8144a0182964aa8403ad6dbc011db837304167d235161b9aabaa8532e967314c"
+     },
+     "text_encoder": {
+      "resource": "fugue/text-encoder",
+      "name": "qwen3vl_8b_int8_convrot.safetensors",
+      "hash": "sha256:8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f"
+     },
+     "vae": {
+      "resource": "fugue/vae",
+      "name": "qwen_image_2.1_vae_bf16.safetensors",
+      "hash": "sha256:bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9"
+     }
+    }
+   },
+   "anyangle": {
+    "type": "fugue/apply-lora",
+    "version": "1.0.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "lora": {
+      "resource": "fugue/lora",
+      "name": "qwen_image_2.1/QwenImage2.1_AnyAngle.safetensors",
+      "hash": "sha256:e4d7a0d44a45ed62daabd0f2484a1a59046618a4c47e76b1eab5e386a7a35d8a"
+     },
+     "strength": 1.0
+    }
+   },
+   "encode": {
+    "type": "fugue/text-encode",
+    "version": "1.0.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "prompt": "Change the camera angle from <image2> to <image1>.",
+     "references": [
+      {
+       "from": "scale.image"
+      },
+      {
+       "from": "object.view"
+      }
+     ]
+    }
+   },
+   "start": {
+    "type": "fugue/vae-encode",
+    "version": "1.1.0",
+    "inputs": {
+     "model": {
+      "from": "models.model"
+     },
+     "image": {
+      "from": "object.view"
+     }
+    }
+   },
+   "sample": {
+    "type": "fugue/sampler",
+    "version": "1.0.0",
+    "inputs": {
+     "model": {
+      "from": "anyangle.model"
+     },
+     "conditioning": {
+      "from": "encode.conditioning"
+     },
+     "latent": {
+      "from": "start.latent"
+     },
+     "seed": 1,
+     "steps": 8,
+     "guidance": 3
+    }
+   },
+   "decode": {
+    "type": "fugue/vae-decode",
+    "version": "1.0.0",
+    "inputs": {
+     "latent": {
+      "from": "sample.latent"
+     }
+    }
+   },
+   "show_view": {
+    "type": "fugue/preview",
+    "version": "1.0.0",
+    "inputs": {
+     "value": {
+      "from": "object.view"
+     }
+    }
+   },
+   "compare": {
+    "type": "fugue/compare-images",
+    "version": "1.0.0",
+    "inputs": {
+     "a": {
+      "from": "scale.image"
+     },
+     "b": {
+      "from": "decode.image"
+     }
+    }
+   },
+   "save": {
+    "type": "fugue/save-image",
+    "version": "1.1.0",
+    "inputs": {
+     "image": {
+      "from": "decode.image"
+     },
+     "name": "object-3d/new-angle"
+    }
+   }
+  }
+ },
+ "groups": {
+  "io.github.bmaltais.fugue-remove-background/cutout": {
+   "category": "Image/Mask",
+   "description": "Cut the subject out of a picture: the image back as a cutout with a transparent background (RGBA), and the subject's mask.",
+   "inputs": [
+    {
+     "label": "Image",
+     "name": "image",
+     "targets": [
+      "find.image",
+      "alpha.image"
+     ]
+    },
+    {
+     "label": "Model",
+     "name": "model",
+     "targets": [
+      "find.model"
+     ]
+    },
+    {
+     "label": "Threshold",
+     "name": "threshold",
+     "section": "Advanced",
+     "targets": [
+      "find.threshold"
+     ]
+    },
+    {
+     "label": "Edge shrink",
+     "name": "feather",
+     "section": "Advanced",
+     "targets": [
+      "soften.radius"
+     ]
+    }
+   ],
+   "name": "Remove Background",
+   "nodes": {
+    "alpha": {
+     "inputs": {
+      "mask": {
+       "from": "soften.mask"
+      }
+     },
+     "type": "fugue/mask-to-alpha",
+     "version": "1.0.0"
+    },
+    "find": {
+     "inputs": {},
+     "type": "io.github.bmaltais.fugue-remove-background/remove-background",
+     "version": "1.0.1"
+    },
+    "soften": {
+     "inputs": {
+      "direction": "inward",
+      "mask": {
+       "from": "find.mask"
+      },
+      "radius": 0
+     },
+     "type": "fugue/feather-mask",
+     "version": "1.0.0"
+    }
+   },
+   "outputs": [
+    {
+     "from": "alpha.image",
+     "label": "Cutout",
+     "name": "image"
+    },
+    {
+     "from": "soften.mask",
+     "label": "Mask",
+     "name": "mask"
+    }
+   ],
+   "version": "1.0.0"
+  }
+ },
+ "layout": {
+  "nodes": {
+   "load": {
+    "pos": [
+     32,
+     304
+    ]
+   },
+   "scale": {
+    "pos": [
+     1128,
+     304
+    ]
+   },
+   "cut": {
+    "pos": [
+     1408,
+     304
+    ]
+   },
+   "object": {
+    "pos": [
+     1788,
+     304
+    ]
+   },
+   "models": {
+    "pos": [
+     456,
+     304
+    ]
+   },
+   "anyangle": {
+    "pos": [
+     736,
+     304
+    ]
+   },
+   "encode": {
+    "pos": [
+     2180,
+     304
+    ]
+   },
+   "start": {
+    "pos": [
+     2180,
+     672
+    ]
+   },
+   "sample": {
+    "pos": [
+     2460,
+     304
+    ]
+   },
+   "decode": {
+    "pos": [
+     2740,
+     304
+    ]
+   },
+   "show_view": {
+    "pos": [
+     3132,
+     304
+    ]
+   },
+   "compare": {
+    "pos": [
+     3132,
+     652
+    ]
+   },
+   "save": {
+    "pos": [
+     3132,
+     1144
+    ]
+   }
+  },
+  "frames": [
+   {
+    "id": "inputs",
+    "title": "Inputs",
+    "rect": [
+     0,
+     240,
+     336,
+     548
+    ],
+    "color": "blue",
+    "nodes": [
+     "load"
+    ]
+   },
+   {
+    "id": "models",
+    "title": "Models",
+    "rect": [
+     424,
+     240,
+     584,
+     378
+    ],
+    "color": "muted",
+    "nodes": [
+     "models",
+     "anyangle"
+    ]
+   },
+   {
+    "id": "prepare",
+    "title": "Prepare",
+    "rect": [
+     1096,
+     240,
+     964,
+     796
+    ],
+    "color": "muted",
+    "nodes": [
+     "cut",
+     "object",
+     "scale"
+    ]
+   },
+   {
+    "id": "generate",
+    "title": "Generate",
+    "rect": [
+     2148,
+     240,
+     864,
+     620
+    ],
+    "color": "green",
+    "nodes": [
+     "encode",
+     "sample",
+     "decode",
+     "start"
+    ]
+   },
+   {
+    "id": "output",
+    "title": "Output",
+    "rect": [
+     3100,
+     240,
+     336,
+     1364
+    ],
+    "color": "blue",
+    "nodes": [
+     "show_view",
+     "compare",
+     "save"
+    ]
+   }
+  ],
+  "comments": [
+   {
+    "id": "how-to-use",
+    "text": "## Turn an object (3D)\n\nShows the object in your photo from another angle. Remove Background cuts it out, Object to 3D (TripoSplat) makes a rough 3D version and draws it from the camera you set, and Qwen Image 2.1 with the AnyAngle LoRA redraws your photo from that camera.\n\n1. Set **Your picture**, **Turn around the object**, **Camera height** and **Distance** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) does the work and [Output](frame:output) shows the result.\n3. Drag in the view on **Object to 3D** in [Prepare](frame:prepare) to place the camera. One object, all of it in the picture; turns of about 30 degrees work best.\n4. Fine settings sit under Advanced. Non-commercial use only (Qwen Image 2.1's research licence).",
+    "pos": [
+     0,
+     0
+    ],
+    "size": [
+     900,
+     0
+    ]
+   },
+   {
+    "id": "note-inputs",
+    "text": "Your picture",
+    "pos": [
+     32,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
+    "id": "note-models",
+    "text": "Qwen Image 2.1 Turbo and the AnyAngle LoRA",
+    "pos": [
+     456,
+     276
+    ],
+    "size": [
+     520,
+     0
+    ]
+   },
+   {
+    "id": "note-prepare",
+    "text": "Cut the object out, make it 3D, draw it from your camera",
+    "pos": [
+     1128,
+     276
+    ],
+    "size": [
+     900,
+     0
+    ]
+   },
+   {
+    "id": "note-generate",
+    "text": "Encode the prompt, draw, decode",
+    "pos": [
+     2180,
+     276
+    ],
+    "size": [
+     800,
+     0
+    ]
+   },
+   {
+    "id": "note-output",
+    "text": "Preview, compare and save",
+    "pos": [
+     3132,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   }
+  ],
+  "gap": 40,
+  "links": {
+   "scale.image": {
+    "tag": true
+   },
+   "cut.image": {
+    "tag": true
+   },
+   "anyangle.model": {
+    "tag": true
+   },
+   "encode.model": {
+    "tag": true
+   },
+   "encode.references#0": {
+    "tag": true
+   },
+   "encode.references#1": {
+    "tag": true
+   },
+   "start.model": {
+    "tag": true
+   },
+   "start.image": {
+    "tag": true
+   },
+   "sample.model": {
+    "tag": true
+   },
+   "show_view.value": {
+    "tag": true
+   },
+   "compare.a": {
+    "tag": true
+   },
+   "compare.b": {
+    "tag": true
+   },
+   "save.image": {
+    "tag": true
+   }
+  },
+  "groups": {
+   "io.github.bmaltais.fugue-remove-background/cutout": {
+    "nodes": {
+     "alpha": {
+      "pos": [
+       680,
+       0
+      ]
+     },
+     "find": {
+      "pos": [
+       0,
+       0
+      ]
+     },
+     "soften": {
+      "pos": [
+       340,
+       0
+      ]
+     }
+    }
+   }
+  }
+ },
+ "requires": {
+  "fugue": "0.1.0",
+  "models": [
+   {
+    "hash": "sha256:5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333",
+    "name": "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
+    "resource": "io.github.bmaltais.fugue-remove-background/birefnet-model",
+    "size": 224005088,
+    "source": "https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx"
+   },
+   {
+    "resource": "fugue/triposplat-model",
+    "name": "triposplat_flow.onnx",
+    "hash": "sha256:492865704ff6dedd6bade476dd670790dd42c8b5ff7af91028abd41fd55247d9",
+    "source": "https://huggingface.co/cyburn/TripoSplat-flow-ONNX-fp16/resolve/d3efa2506d5507a8fc4b0cc4c5e3e7f78c5e1c6e/triposplat_flow.onnx",
+    "size": 18361171
+   },
+   {
+    "hash": "sha256:8144a0182964aa8403ad6dbc011db837304167d235161b9aabaa8532e967314c",
+    "name": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "resource": "fugue/diffusion-model",
+    "size": 7256787829,
+    "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_turbo_int8_convrot.safetensors"
+   },
+   {
+    "hash": "sha256:8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+    "name": "qwen3vl_8b_int8_convrot.safetensors",
+    "resource": "fugue/text-encoder",
+    "size": 9350798360,
+    "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+   },
+   {
+    "hash": "sha256:bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9",
+    "name": "qwen_image_2.1_vae_bf16.safetensors",
+    "resource": "fugue/vae",
+    "size": 675509688,
+    "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors"
+   },
+   {
+    "resource": "fugue/lora",
+    "name": "qwen_image_2.1/QwenImage2.1_AnyAngle.safetensors",
+    "hash": "sha256:e4d7a0d44a45ed62daabd0f2484a1a59046618a4c47e76b1eab5e386a7a35d8a",
+    "source": "https://huggingface.co/lilylilith/QI_2.1_AnyAngle/resolve/5c8b4c8e05ba6328d54bf8d34ec724fef5a414ae/QI2.1_AnyAngle.safetensors",
+    "size": 119590312
+   }
+  ],
+  "packs": {
+   "io.github.bmaltais.fugue-remove-background": {
+    "version": "1.1.0"
+   }
+  }
+ }
+}

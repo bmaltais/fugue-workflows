@@ -1,0 +1,19 @@
+{
+  "title": "New angle of an object (3D)",
+  "description": "The object in your photo seen from another angle, with its look kept: Remove Background cuts it out, Object to 3D draws a rough 3D version from the camera you set (drag in its view), and Qwen Image 2.1 Turbo with the AnyAngle LoRA redraws the photo from there. Best with one whole object and a turn of about 30 degrees. Non-commercial use only (Qwen Image 2.1's Qwen Research License; TripoSplat's image encoder is under Meta's DINOv3 License). Needs the Remove Background pack, which this template offers to install, an NVIDIA card with onnxruntime-cuda, and about 23 GB of models.",
+  "category": "edit",
+  "tags": [
+    "3D",
+    "Camera",
+    "New view",
+    "Object",
+    "TripoSplat",
+    "AnyAngle",
+    "Qwen Image 2.1"
+  ],
+  "app": {
+    "title": "Turn an object (3D)",
+    "summary": "See the object in your photo from another angle.",
+    "kind": "image"
+  }
+}

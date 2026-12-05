@@ -23,6 +23,7 @@ ming-image-02-design-reference
 minimax-h3-image-character-swap
 minimax-h3-image-edit
 moss-image-edit
+object-to-3d-new-angle
 outpaint
 pick-the-best
 pose-from-description
