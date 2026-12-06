@@ -31,9 +31,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # bmaltais/fugue main as of 2026-12-04: the merge of #923 (layout-font), which has the bundled layout font and the
-  # test_template_pictures target and the sized stand-in helper that bin/verify-templates needs.
-  FUGUE_REF: 3986bdfcead58d80cfa61fee5032e53e6036623f
+  # bmaltais/fugue main as of 2026-12-05: eca4c34b, what fugue's next release is cut from. It has the Object to 3D node
+  # (#952) that object-to-3d-new-angle needs, and the node faces the goldens show: Frame switches (#944), Load Image's Resize
+  # and Crop, file rows by name, and nodes that keep their width.
+  FUGUE_REF: eca4c34bbd686a78a270552c83cf2821f9f2387e
   FUGUE_LAYOUT_FONT_SHA256: ef91547a1f7ff606f81de246940497853b48154ed7212b6c8d6fdbc5ead36d20
   CCACHE_MAXSIZE: 400M
 
