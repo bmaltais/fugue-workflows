@@ -133,16 +133,18 @@ jobs:
 
       # actions/cache v6.1.0
       - name: Restore the compiler cache
-        # The newest main entry for this Fugue commit is the start (a pull request reads main's caches). The entry is saved
-        # right after the build, not at the end of the job, so a run whose checks fail still keeps what it compiled.
-        # Another prefix than verify-templates.yml's verify-ccache-: that job builds a pinned Fugue with more targets
-        # (fake_fugue_helper, test_template_pictures) and Ninja.
+        # The newest main entry for this Fugue commit is tried first (a pull request reads main's caches). The bare
+        # check-ccache- prefix is a last fallback after a pin bump, so a warm start from an older ref beats a cold build.
+        # The entry is saved right after the build, not at the end of the job, so a run whose checks fail still keeps what
+        # it compiled. Another prefix than verify-templates.yml's verify-ccache-: that job builds a pinned Fugue with more
+        # targets (fake_fugue_helper, test_template_pictures) and Ninja. The two prefixes are never crossed.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: .ccache
           key: check-ccache-${{ env.FUGUE_REF }}-${{ github.sha }}
           restore-keys: |
             check-ccache-${{ env.FUGUE_REF }}-
+            check-ccache-
 
       - name: Zero the compiler cache statistics
         # ccache's counters live in the restored folder; zero them so "Compiler cache use" shows this run only.
