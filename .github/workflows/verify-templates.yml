@@ -31,10 +31,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # bmaltais/fugue main as of 2026-12-05: eca4c34b, what fugue's next release is cut from. It has the Object to 3D node
-  # (#952) that object-to-3d-new-angle needs, and the node faces the goldens show: Frame switches (#944), Load Image's Resize
-  # and Crop, file rows by name, and nodes that keep their width.
-  FUGUE_REF: eca4c34bbd686a78a270552c83cf2821f9f2387e
+  # bmaltais/fugue main as of 2026-12-05: f53bed2d, what fugue's next release is cut from. It has the Object to 3D node
+  # (#952) that object-to-3d-new-angle needs, the node faces the goldens show: Frame switches (#944), Load Image's Resize
+  # and Crop, file rows by name, and nodes that keep their width; the fix of the stray dotted bypass lines (#956); and the
+  # picture test made stable (#955).
+  FUGUE_REF: f53bed2d4b1bc802d8cdf7f22d6cbc1e5b49d7d9
   FUGUE_LAYOUT_FONT_SHA256: ef91547a1f7ff606f81de246940497853b48154ed7212b6c8d6fdbc5ead36d20
   CCACHE_MAXSIZE: 400M
 
