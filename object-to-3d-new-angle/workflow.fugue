@@ -3,7 +3,7 @@
  "app": {
   "format": 1,
   "title": "Turn an object (3D)",
-  "description": "Shows the object in your photo from another angle. Remove Background cuts it out, Object to 3D (TripoSplat) makes a rough 3D version and draws it from the camera you set, and Qwen Image 2.1 with the AnyAngle LoRA redraws your photo from that camera. One object, whole in the picture; turns of about 30 degrees work best. Non-commercial use only (Qwen Image 2.1's research licence).",
+  "description": "Shows the object in your photo from another angle. Remove Background cuts it out, Object to 3D (TripoSplat) makes a rough 3D version and draws it from the camera you set, a language model describes the scene from there, and Qwen Image 2.1 with the AnyAngle LoRA redraws your photo from that camera. One object, whole in the picture; turns of about 30 degrees work best. Non-commercial use only (Qwen Image 2.1's research licence).",
   "defaultView": "app",
   "inputs": [
    {
@@ -42,6 +42,13 @@
     "max": 1.6
    },
    {
+    "name": "scene_words",
+    "targets": [
+     "describe.description"
+    ],
+    "label": "A few words about the scene (optional)"
+   },
+   {
     "role": "seed",
     "targets": [
      "sample.seed"
@@ -66,6 +73,14 @@
     "section": "Advanced",
     "min": 8,
     "max": 40
+   },
+   {
+    "name": "describe_seed",
+    "targets": [
+     "describe.seed"
+    ],
+    "label": "Description seed",
+    "section": "Advanced"
    }
   ],
   "outputs": [
@@ -76,6 +91,10 @@
    {
     "node": "show_view",
     "label": "The 3D view it follows"
+   },
+   {
+    "node": "show_text",
+    "label": "Scene description"
    }
   ]
  },
@@ -187,7 +206,9 @@
      "model": {
       "from": "models.model"
      },
-     "prompt": "Change the camera angle from <image2> to <image1>.",
+     "prompt": {
+      "from": "prompt.text"
+     },
      "references": [
       {
        "from": "scale.image"
@@ -266,6 +287,59 @@
       "from": "decode.image"
      },
      "name": "object-3d/new-angle"
+    }
+   },
+   "describe": {
+    "type": "fugue/prompt-skill",
+    "version": "1.0.0",
+    "title": "Describe the new view",
+    "inputs": {
+     "skill": "scene-from-new-viewpoint",
+     "description": "",
+     "pictures": [
+      {
+       "from": "scale.image"
+      },
+      {
+       "from": "approve.value"
+      }
+     ],
+     "seed": 0
+    }
+   },
+   "show_text": {
+    "type": "fugue/preview",
+    "version": "1.0.0",
+    "title": "Scene description",
+    "inputs": {
+     "value": {
+      "from": "describe.text"
+     }
+    }
+   },
+   "prompt": {
+    "type": "fugue/text-concat",
+    "version": "1.0.0",
+    "title": "Prompt: angle, then scene",
+    "inputs": {
+     "a": "Change the camera angle from <image2> to <image1>.",
+     "b": {
+      "from": "describe.text"
+     },
+     "separator": " "
+    }
+   },
+   "compare_view": {
+    "type": "fugue/compare-images",
+    "version": "1.0.0",
+    "title": "3D view and result",
+    "inputs": {
+     "a": {
+      "from": "approve.value"
+     },
+     "b": {
+      "from": "decode.image"
+     }
     }
    }
   }
@@ -390,50 +464,74 @@
    },
    "encode": {
     "pos": [
-     2572,
+     2996,
      304
     ]
    },
    "start": {
     "pos": [
-     2572,
+     2996,
      672
     ]
    },
    "sample": {
     "pos": [
-     2852,
+     3276,
      304
     ]
    },
    "decode": {
     "pos": [
-     3132,
+     3556,
      304
     ]
    },
    "show_view": {
     "pos": [
-     3524,
+     3948,
      304
     ]
    },
    "compare": {
     "pos": [
-     3524,
+     3948,
      652
     ]
    },
    "save": {
     "pos": [
-     3524,
-     1144
+     3948,
+     1636
     ]
    },
    "approve": {
     "pos": [
      2180,
      304
+    ]
+   },
+   "describe": {
+    "pos": [
+     2572,
+     304
+    ]
+   },
+   "show_text": {
+    "pos": [
+     2572,
+     800
+    ]
+   },
+   "prompt": {
+    "pos": [
+     2572,
+     1200
+    ]
+   },
+   "compare_view": {
+    "pos": [
+     3948,
+     1144
     ]
    }
   },
@@ -485,10 +583,26 @@
     ]
    },
    {
+    "id": "describe",
+    "title": "Describe",
+    "rect": [
+     2540,
+     240,
+     336,
+     1260
+    ],
+    "color": "muted",
+    "nodes": [
+     "describe",
+     "show_text",
+     "prompt"
+    ]
+   },
+   {
     "id": "generate",
     "title": "Generate",
     "rect": [
-     2540,
+     2964,
      240,
      864,
      620
@@ -505,15 +619,16 @@
     "id": "output",
     "title": "Output",
     "rect": [
-     3492,
+     3916,
      240,
      336,
-     1364
+     1856
     ],
     "color": "blue",
     "nodes": [
      "show_view",
      "compare",
+     "compare_view",
      "save"
     ]
    }
@@ -521,7 +636,7 @@
   "comments": [
    {
     "id": "how-to-use",
-    "text": "## Turn an object (3D)\n\nShows the object in your photo from another angle. Remove Background cuts it out, Object to 3D (TripoSplat) makes a rough 3D version and draws it from the camera you set, and Qwen Image 2.1 with the AnyAngle LoRA redraws your photo from that camera.\n\n1. Set **Your picture**, **Turn around the object**, **Camera height** and **Distance** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. It makes the 3D object, then stops at **Set the angle, then Continue** before Qwen runs.\n3. Drag in the view on **Object to 3D** in [Prepare](frame:prepare) to place the camera (one object, all of it in the picture; about 30 degrees works best). If you moved it, press Run once more to see the new view, then **Continue**. [Output](frame:output) shows the result.\n4. Fine settings sit under Advanced. Non-commercial use only (Qwen Image 2.1's research licence).",
+    "text": "## Turn an object (3D)\n\nShows the object in your photo from another angle. Remove Background cuts it out, Object to 3D (TripoSplat) makes a rough 3D version and draws it from the camera you set, a language model describes the scene as seen from there, and Qwen Image 2.1 with the AnyAngle LoRA redraws your photo from that camera.\n\n1. Set **Your picture**, **Turn around the object**, **Camera height** and **Distance** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it. **A few words about the scene** is optional: say what should be around the object.\n2. Run. It makes the 3D object, then stops at **Set the angle, then Continue** before the description and Qwen run.\n3. Drag in the view on **Object to 3D** in [Prepare](frame:prepare) to place the camera (one object, all of it in the picture; about 30 degrees works best). If you moved it, press Run once more to see the new view, then **Continue**. [Output](frame:output) shows the result.\n4. [Describe](frame:describe) shows the description. The skill looks at your photo and the 3D view, fills in what the photo does not show and follows your words; the text is added after the LoRA's own sentence. It needs a text model that takes pictures (on this machine or a paired one).\n5. Fine settings sit under Advanced. Non-commercial use only (Qwen Image 2.1's research licence).",
     "pos": [
      0,
      0
@@ -568,10 +683,22 @@
     ]
    },
    {
+    "id": "note-describe",
+    "text": "A language model writes the scene",
+    "pos": [
+     2572,
+     276
+    ],
+    "size": [
+     272,
+     0
+    ]
+   },
+   {
     "id": "note-generate",
     "text": "Encode the prompt, draw, decode",
     "pos": [
-     2180,
+     2996,
      276
     ],
     "size": [
@@ -583,7 +710,7 @@
     "id": "note-output",
     "text": "Preview, compare and save",
     "pos": [
-     3132,
+     3948,
      276
     ],
     "size": [
@@ -631,6 +758,21 @@
     "tag": true
    },
    "save.image": {
+    "tag": true
+   },
+   "describe.pictures#0": {
+    "tag": true
+   },
+   "describe.pictures#1": {
+    "tag": true
+   },
+   "compare_view.a": {
+    "tag": true
+   },
+   "compare_view.b": {
+    "tag": true
+   },
+   "encode.prompt": {
     "tag": true
    }
   },
