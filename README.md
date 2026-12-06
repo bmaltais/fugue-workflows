@@ -83,9 +83,8 @@ Skill node, CONTRIBUTING.md).
   - the node versions it was made with. A Fugue that lacks a built-in node, or has an older minor
     of it, does not list the template.
 - A template that needs a pack carries it as `<id>/packs/<pack id>/` (a copy of the pack folder without its tests),
-  so the window can offer to install it; `remove-background`, `remove-background-action`, `select-subject`, `pose-from-description-keep-background` and `object-to-3d-new-angle` carry `io.github.bmaltais.fugue-remove-background`, `select-words` carries `io.github.bmaltais.fugue-segment`, `flux2-klein-9b-da-edit-depth` carries `io.github.bmaltais.fugue-depth`,
-  copied from `examples/packs/` in the fugue repo. Copy it again when the pack changes, and keep `requires.packs`
-  at the same version.
+  so the window can offer to install it, and keeps `requires.packs` at the same version. No template carries one now:
+  Remove Background, Segment, Find by Text, Depth Estimate and LaMa Fill are built-in `fugue/*` nodes, which also run on ssh hosts and pods.
 - No models in this repo. Sample pictures are small JPEGs.
 
 ## Adding one

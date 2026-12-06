@@ -44,7 +44,8 @@ SINKS = {"fugue/save-image", "fugue/save-video", "fugue/save-audio", "fugue/canv
 TOLERANCE = {"channel": 24, "fraction": 0.00005}
 # Where Fugue looks for a model of a resource type, when that is not the type's own name.
 MODEL_FOLDERS = {"upscale-model": "upscale_models", "seedvr2-model": "seedvr2", "seedvr2-vae": "seedvr2_vae", "vggt-model": "vggt",
-                 "vggt-weights": "vggt"}
+                 "vggt-weights": "vggt", "birefnet-model": "birefnet", "sam2-model": "sam2", "grounding-dino-model": "grounding-dino",
+                 "depth-anything-model": "depth-anything"}
 TIMEOUT = 120  # seconds for one template's run; the stand-ins answer at once, so this only catches a hang
 GPU_TIMEOUT = 3600
 CHECKS_TIMEOUT = 900  # one static script, or all the pictures; a FIFO or a stuck window must not hang the harness
@@ -215,6 +216,10 @@ def known_gap(error, node_type):
             return f"needs the pack {pack}, which only a person installs and trusts"
     if code == "model_missing" and re.search(r"No provider has fal-ai/", message):
         return "needs a paid cloud service, never called here"
+    if code == "node_failed" and re.fullmatch(r"The helper finished without (a mask|its boxes|a depth picture)\.", message):
+        return "needs the helper's ONNX ops (Remove Background, Segment, Find by Text, Depth), which the stand-in helper does not make"
+    if code in ("points_outside", "prompt_missing"):
+        return "needs the points or the words a person gives it, which a template ships empty"
     if code == "capability_unavailable" and "point cloud" in message:
         return "needs 3D reconstruction, which the stand-in helper does not make"
     return ""
