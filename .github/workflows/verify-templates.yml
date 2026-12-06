@@ -55,9 +55,11 @@ jobs:
       run:
         shell: bash
     steps:
-      # A pull request only builds when a compiler cache for this Fugue ref exists: a cold build of Fugue takes about 20
-      # minutes, and a pull request never saves the cache (main does). With no cache yet, the pull request's run skips the
-      # build and the verify, and says so. A push to main always builds and verifies, and saves the cache.
+      # A pull request only builds when a compiler cache exists (this Fugue pin first, then any older verify-ccache-
+      # entry as a fallback): a cold build of Fugue takes about 20 minutes, and a pull request never saves the cache
+      # (main does). With no cache at all, the pull request's run skips the build and the verify, and says so. A push
+      # to main always builds and verifies, and saves the cache. After a pin bump, the fallback lets the PR run from
+      # main's older-ref cache instead of skipping. The check-ccache- prefix is never used here.
       # `cache-hit` is only an exact match of `key`; `cache-matched-key` is also set for a restore-keys prefix match.
       # actions/cache v6.1.0
       - name: Look up the compiler cache (pull requests)
@@ -69,6 +71,7 @@ jobs:
           key: verify-ccache-${{ env.FUGUE_REF }}-${{ github.sha }}
           restore-keys: |
             verify-ccache-${{ env.FUGUE_REF }}-
+            verify-ccache-
           lookup-only: true
 
       - name: Decide whether to build and verify
@@ -79,7 +82,7 @@ jobs:
         run: |
           if [[ $EVENT == pull_request && -z $MATCHED ]]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            msg="skipped: no compiler cache yet for this Fugue ref; runs on main will populate it"
+            msg="skipped: no compiler cache yet; runs on main will populate it"
             echo "::notice::$msg"
             echo "$msg" >> "$GITHUB_STEP_SUMMARY"
           else
@@ -147,6 +150,7 @@ jobs:
           key: verify-ccache-${{ env.FUGUE_REF }}-${{ github.sha }}
           restore-keys: |
             verify-ccache-${{ env.FUGUE_REF }}-
+            verify-ccache-
 
       - name: Set up an ordinary user
         if: steps.gate.outputs.run == 'true'
