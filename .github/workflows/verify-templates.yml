@@ -31,11 +31,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # bmaltais/fugue main as of 2026-12-05: f53bed2d, what fugue's next release is cut from. It has the Object to 3D node
-  # (#952) that object-to-3d-new-angle needs, the node faces the goldens show: Frame switches (#944), Load Image's Resize
-  # and Crop, file rows by name, and nodes that keep their width; the fix of the stray dotted bypass lines (#956); and the
-  # picture test made stable (#955).
-  FUGUE_REF: 5d1f578a3e3adf894f6a9645f66ff7b11025b4fb
+  # bmaltais/fugue main as of 2026-12-07: c6b961bc. It has Video Frame (#1019) that orbit-capture needs and Generate Video
+  # 1.1.0 (#1031: Last frame, video LoRA rows, Sound) that orbit-360 needs, and the node faces the goldens show.
+  FUGUE_REF: c6b961bcc63f15707d0eede9f59646ad3057b9b7
   FUGUE_LAYOUT_FONT_SHA256: ef91547a1f7ff606f81de246940497853b48154ed7212b6c8d6fdbc5ead36d20
   CCACHE_MAXSIZE: 400M
 
