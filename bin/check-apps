@@ -58,8 +58,19 @@ def ports(name, node):
         reply = run("node", "describe", "--", kind)
         found = (reply.get("data") or {}).get("nodes") or [None]
         data = found[0]
-        described[kind] = {i["name"] for i in data.get("inputs", [])} if isinstance(data, dict) else None
+        described[kind] = input_names(data.get("inputs", [])) if isinstance(data, dict) else None
     return described[kind] or ports_any
+
+
+def input_names(inputs):
+    """A node's input names; a repeating block (`repeat`, Fugue spec 6.1.2) gives `<item>_<n>` for each of its rows."""
+    names = set()
+    for i in inputs:
+        if "repeat" in i:
+            names |= {f"{row['name']}_{n}" for row in i.get("inputs", []) for n in range(1, i.get("max", 99) + 1)}
+        else:
+            names.add(i["name"])
+    return names
 
 
 class _Any(set):
