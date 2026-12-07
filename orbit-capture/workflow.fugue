@@ -9,13 +9,6 @@
         },
         "version": "1.0.0"
       },
-      "prompt": {
-        "type": "fugue/text",
-        "inputs": {
-          "text": "integrated_multimodal_description: [Shot 1] Cinematic medium shot. The entire scene is frozen and only the camera moves: the subject stays perfectly still, keeping its exact pose. From the first moment, the camera performs an arc shot at a steady, even speed, circling to the right around the subject at the same distance and height, a quarter turn in total, and arrives at the subject's side, ninety degrees from where it began, exactly as the clip ends. The setting and the light stay the same.\noverall_soundscape: N/A\nnon_diegetic_music: N/A"
-        },
-        "version": "1.0.0"
-      },
       "video": {
         "type": "fugue/generate-video",
         "inputs": {
@@ -66,7 +59,7 @@
         "type": "fugue/save-image",
         "inputs": {
           "image": {
-            "from": "frame_45.image"
+            "from": "pick_45.value"
           },
           "name": "orbit/45-degrees"
         },
@@ -76,7 +69,7 @@
         "type": "fugue/save-image",
         "inputs": {
           "image": {
-            "from": "frame_90.image"
+            "from": "pick_90.value"
           },
           "name": "orbit/90-degrees"
         },
@@ -90,10 +83,10 @@
               "from": "subject.image"
             },
             {
-              "from": "frame_45.image"
+              "from": "pick_45.value"
             },
             {
-              "from": "frame_90.image"
+              "from": "pick_90.value"
             }
           ],
           "columns": 3,
@@ -131,8 +124,7 @@
           }
         },
         "type": "fugue/load-models",
-        "version": "1.0.0",
-        "mode": "bypass"
+        "version": "1.0.0"
       },
       "sharp_size45": {
         "type": "fugue/resize-megapixels",
@@ -143,8 +135,7 @@
           },
           "megapixels": 1,
           "method": "lanczos"
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_encode45": {
         "type": "fugue/text-encode",
@@ -159,8 +150,7 @@
               "from": "sharp_size45.image"
             }
           ]
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_latent45": {
         "type": "fugue/empty-latent",
@@ -172,8 +162,7 @@
           "height": {
             "from": "sharp_size45.height"
           }
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_sample45": {
         "type": "fugue/sampler",
@@ -194,8 +183,7 @@
           "steps": 4,
           "guidance": 1,
           "sampler": "euler"
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_decode45": {
         "type": "fugue/vae-decode",
@@ -204,19 +192,7 @@
           "latent": {
             "from": "sharp_sample45.latent"
           }
-        },
-        "mode": "bypass"
-      },
-      "sharp_save45": {
-        "type": "fugue/save-image",
-        "version": "1.0.0",
-        "inputs": {
-          "image": {
-            "from": "sharp_decode45.image"
-          },
-          "name": "orbit/45-degrees-sharp"
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_size90": {
         "type": "fugue/resize-megapixels",
@@ -227,8 +203,7 @@
           },
           "megapixels": 1,
           "method": "lanczos"
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_encode90": {
         "type": "fugue/text-encode",
@@ -243,8 +218,7 @@
               "from": "sharp_size90.image"
             }
           ]
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_latent90": {
         "type": "fugue/empty-latent",
@@ -256,8 +230,7 @@
           "height": {
             "from": "sharp_size90.height"
           }
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_sample90": {
         "type": "fugue/sampler",
@@ -278,8 +251,7 @@
           "steps": 4,
           "guidance": 1,
           "sampler": "euler"
-        },
-        "mode": "bypass"
+        }
       },
       "sharp_decode90": {
         "type": "fugue/vae-decode",
@@ -288,19 +260,50 @@
           "latent": {
             "from": "sharp_sample90.latent"
           }
-        },
-        "mode": "bypass"
+        }
       },
-      "sharp_save90": {
-        "type": "fugue/save-image",
+      "direction": {
+        "type": "fugue/text",
         "version": "1.0.0",
         "inputs": {
-          "image": {
+          "text": "circling around the subject to one side and ending at its side"
+        }
+      },
+      "prompt": {
+        "type": "fugue/text-template",
+        "version": "1.0.0",
+        "inputs": {
+          "template": "integrated_multimodal_description: [Shot 1] Cinematic medium shot. The entire scene is frozen and only the camera moves: the subject stays perfectly still, keeping its exact pose. From the first moment, the camera performs an arc shot at a steady, even speed, {a}, a quarter turn in total at the same distance from the subject, and arrives there exactly as the clip ends. The setting and the light stay the same.\noverall_soundscape: N/A\nnon_diegetic_music: N/A",
+          "a": {
+            "from": "direction.text"
+          }
+        }
+      },
+      "pick_45": {
+        "type": "fugue/switch",
+        "version": "1.0.0",
+        "inputs": {
+          "condition": false,
+          "on_true": {
+            "from": "sharp_decode45.image"
+          },
+          "on_false": {
+            "from": "frame_45.image"
+          }
+        }
+      },
+      "pick_90": {
+        "type": "fugue/switch",
+        "version": "1.0.0",
+        "inputs": {
+          "condition": false,
+          "on_true": {
             "from": "sharp_decode90.image"
           },
-          "name": "orbit/90-degrees-sharp"
-        },
-        "mode": "bypass"
+          "on_false": {
+            "from": "frame_90.image"
+          }
+        }
       }
     }
   },
@@ -312,10 +315,16 @@
           0
         ]
       },
+      "direction": {
+        "pos": [
+          0,
+          500
+        ]
+      },
       "prompt": {
         "pos": [
           0,
-          700
+          800
         ]
       },
       "video": {
@@ -333,127 +342,127 @@
       "frame_45": {
         "pos": [
           1400,
-          800
+          500
         ]
       },
       "frame_90": {
         "pos": [
           1400,
-          1400
+          900
         ]
       },
-      "save_45": {
+      "pick_45": {
         "pos": [
           2100,
-          800
+          500
         ]
       },
-      "save_90": {
+      "pick_90": {
         "pos": [
           2100,
-          1400
+          900
         ]
       },
       "grid": {
         "pos": [
-          2100,
+          2800,
           0
         ]
       },
       "save_grid": {
         "pos": [
-          2800,
+          3500,
           0
+        ]
+      },
+      "save_45": {
+        "pos": [
+          2800,
+          700
+        ]
+      },
+      "save_90": {
+        "pos": [
+          2800,
+          1200
         ]
       },
       "sharp_models": {
         "pos": [
           0,
-          2100
+          1700
         ]
       },
       "sharp_size45": {
         "pos": [
           700,
-          2100
+          1700
         ]
       },
       "sharp_encode45": {
         "pos": [
           1400,
-          2100
+          1700
+        ]
+      },
+      "sharp_sample45": {
+        "pos": [
+          2100,
+          1700
+        ]
+      },
+      "sharp_decode45": {
+        "pos": [
+          2800,
+          1700
         ]
       },
       "sharp_latent45": {
         "pos": [
           1400,
-          2500
-        ]
-      },
-      "sharp_sample45": {
-        "pos": [
-          2800,
-          2100
-        ]
-      },
-      "sharp_decode45": {
-        "pos": [
-          3500,
-          2100
-        ]
-      },
-      "sharp_save45": {
-        "pos": [
-          4200,
-          2100
+          2130
         ]
       },
       "sharp_size90": {
         "pos": [
           700,
-          2800
+          2400
         ]
       },
       "sharp_encode90": {
         "pos": [
           1400,
-          2800
+          2400
+        ]
+      },
+      "sharp_sample90": {
+        "pos": [
+          2100,
+          2400
+        ]
+      },
+      "sharp_decode90": {
+        "pos": [
+          2800,
+          2400
         ]
       },
       "sharp_latent90": {
         "pos": [
           1400,
-          3200
-        ]
-      },
-      "sharp_sample90": {
-        "pos": [
-          2800,
-          2800
-        ]
-      },
-      "sharp_decode90": {
-        "pos": [
-          3500,
-          2800
-        ]
-      },
-      "sharp_save90": {
-        "pos": [
-          4200,
-          2800
+          2830
         ]
       }
     },
     "frames": [
       {
         "id": "sharpen",
-        "title": "Sharpen (FLUX.2 Klein 9B): switch on to redraw each still at 1 megapixel",
+        "title": "Sharpen (FLUX.2 Klein 9B): set Condition on both Switches to true to redraw each still at 1 megapixel",
         "rect": [
           -40,
-          2000,
-          4640,
-          1700
+          1600,
+          3320,
+          1500
         ],
         "color": "green",
         "nodes": [
@@ -463,28 +472,11 @@
           "sharp_latent45",
           "sharp_sample45",
           "sharp_decode45",
-          "sharp_save45",
           "sharp_size90",
           "sharp_encode90",
           "sharp_latent90",
           "sharp_sample90",
-          "sharp_decode90",
-          "sharp_save90"
-        ],
-        "bypassed": [
-          "sharp_models",
-          "sharp_size45",
-          "sharp_encode45",
-          "sharp_latent45",
-          "sharp_sample45",
-          "sharp_decode45",
-          "sharp_save45",
-          "sharp_size90",
-          "sharp_encode90",
-          "sharp_latent90",
-          "sharp_sample90",
-          "sharp_decode90",
-          "sharp_save90"
+          "sharp_decode90"
         ]
       }
     ]
@@ -512,6 +504,85 @@
         "name": "flux2-vae.safetensors",
         "source": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors",
         "size": 336213556
+      }
+    ]
+  },
+  "app": {
+    "format": 1,
+    "title": "Orbit around a subject (H3)",
+    "description": "Circles the camera a quarter turn around the subject of your picture with MiniMax H3 and keeps stills at about 45 and 90 degrees.",
+    "defaultView": "app",
+    "inputs": [
+      {
+        "role": "image",
+        "name": "picture",
+        "targets": [
+          "subject.file"
+        ],
+        "label": "Your picture"
+      },
+      {
+        "name": "direction",
+        "targets": [
+          "direction.text"
+        ],
+        "label": "Where the camera goes",
+        "choices": [
+          "circling around the subject to one side and ending at its side",
+          "rising up and over the subject and ending directly above it, looking straight down",
+          "lowering down to the level of the surface the subject stands on, ending in a low angle that looks up at the subject"
+        ]
+      },
+      {
+        "name": "sharpen",
+        "targets": [
+          "pick_45.condition",
+          "pick_90.condition"
+        ],
+        "default": false,
+        "label": "Sharpen each still with FLUX.2 Klein 9B (about 20 GB of models)"
+      },
+      {
+        "name": "first",
+        "targets": [
+          "frame_45.position"
+        ],
+        "label": "First still (0 is the start of the clip, 1 the end)",
+        "section": "Advanced"
+      },
+      {
+        "name": "second",
+        "targets": [
+          "frame_90.position"
+        ],
+        "label": "Second still",
+        "section": "Advanced"
+      },
+      {
+        "role": "seed",
+        "targets": [
+          "video.seed"
+        ],
+        "label": "Seed",
+        "section": "Advanced"
+      }
+    ],
+    "outputs": [
+      {
+        "node": "save_grid",
+        "label": "All views"
+      },
+      {
+        "node": "save_45",
+        "label": "About 45 degrees"
+      },
+      {
+        "node": "save_90",
+        "label": "About 90 degrees"
+      },
+      {
+        "node": "save_video",
+        "label": "Orbit clip"
       }
     ]
   }
