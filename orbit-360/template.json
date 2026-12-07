@@ -1,0 +1,20 @@
+{
+  "title": "Orbit all the way around (H3)",
+  "description": "Your picture becomes both the first and the last frame of a 3 s MiniMax H3 clip, and the 360 Orbit LoRA by pablodawson turns the camera all the way around the subject and back to the start (768 x 768, 4 steps with H3's turbo LoRA, no sound by default). Video Frame takes stills at about 90, 180 and 270 degrees, saved with the clip and a labelled sheet; the angles assume a steady turn, so change Position on a Video Frame node to take another. Turn on Sharpen to redraw each still at 1 megapixel with FLUX.2 Klein 9B (about 20 GB of models). Needs MiniMax H3 on an Omarchy local-AI server (minimax-h3-sdcpp-cuda), with the LoRA copied once into the server's loras/extra/ folder, since there is no upload. On the server, run: for d in ~/.local/share/omarchy/agent-local/models/minimax-h3-sdcpp-cuda/*/loras; do mkdir -p \"$d/extra\" && curl -L -o \"$d/extra/minimax_h3_flf2v_lora_v1.safetensors\" https://huggingface.co/pablodawson/MiniMax-H3-360-Orbit-LoRA/resolve/5ddbc2dbbe95edbbdaf5017c3e934b1d01791697/minimax_h3_flf2v_lora_v1.safetensors; done. The server lists the file at once, no restart needed. The LoRA was trained on people only; the sample cat turns all the way round, though the turn is not even and the room behind it is made up, and other subjects are untested. MiniMax H3 Community License, the LoRA's too: no licence in the European Union, the United Kingdom, South Korea or the United States without a separate one from MiniMax, and a written authorization above USD 20 M yearly revenue (huggingface.co/MiniMaxAI/MiniMax-H3). The preview is this template's own result.",
+  "category": "video",
+  "tags": [
+    "Image to video",
+    "Orbit",
+    "360",
+    "Camera angles",
+    "New view",
+    "Video Frame",
+    "LoRA",
+    "FLUX.2 Klein"
+  ],
+  "app": {
+    "title": "Orbit all the way around",
+    "summary": "Circle the camera all the way around your subject and keep new views of it.",
+    "kind": "image"
+  }
+}

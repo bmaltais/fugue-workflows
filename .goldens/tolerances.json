@@ -203,6 +203,10 @@
   "channel": 24,
   "fraction": 5e-05
  },
+ "orbit-360": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
  "orbit-capture": {
   "channel": 24,
   "fraction": 5e-05
