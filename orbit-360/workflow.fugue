@@ -1,0 +1,943 @@
+{
+  "fugue": 1,
+  "graph": {
+    "nodes": {
+      "subject": {
+        "type": "fugue/load-image",
+        "inputs": {
+          "file": "inputs/cat.jpg"
+        },
+        "version": "1.0.0"
+      },
+      "sharp_models": {
+        "inputs": {
+          "diffusion_model": {
+            "hash": "sha256:68957129335ce59ddadcb771f9c375f0ceb587b9c03a104e427fe303d3aab4c6",
+            "name": "flux-2-klein-9b-Q8_0.gguf",
+            "resource": "fugue/diffusion-model"
+          },
+          "text_encoder": {
+            "hash": "sha256:408b955510e196121c1c375201744783b5c9a43c7956d73fc78df54c66e883d6",
+            "name": "qwen3/Qwen3-8B-Q8_0.gguf",
+            "resource": "fugue/text-encoder"
+          },
+          "vae": {
+            "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+            "name": "flux2-vae.safetensors",
+            "resource": "fugue/vae"
+          }
+        },
+        "type": "fugue/load-models",
+        "version": "1.0.0"
+      },
+      "prompt": {
+        "type": "fugue/text",
+        "version": "1.0.0",
+        "inputs": {
+          "text": "One frozen instant. Only the camera moves. In a continuous 360 orbit. Preserve every person and object in exactly the same world position, orientation, shape and pose throughout the shot. Airborne objects remain suspended at the captured height and angle: no wobbling, shaking, spinning, drifting, falling or continued action. Keep faces, hands, clothing, liquids and the background motionless while retaining their natural appearance. Camera parallax is the only source of apparent movement. No cuts, zoom, morphing or added objects."
+        }
+      },
+      "video": {
+        "type": "fugue/generate-video",
+        "version": "1.1.0",
+        "inputs": {
+          "prompt": {
+            "from": "prompt.text"
+          },
+          "image": {
+            "from": "subject.image"
+          },
+          "end_image": {
+            "from": "subject.image"
+          },
+          "lora_1": {
+            "resource": "fugue/video-lora",
+            "name": "minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors"
+          },
+          "strength_1": 1,
+          "lora_2": {
+            "resource": "fugue/video-lora",
+            "name": "extra/minimax_h3_flf2v_lora_v1.safetensors"
+          },
+          "strength_2": 1,
+          "duration": 3.04,
+          "width": 768,
+          "height": 768,
+          "fps": 24,
+          "steps": 4,
+          "sound": false,
+          "seed": {
+            "auto": "random"
+          }
+        }
+      },
+      "save_video": {
+        "type": "fugue/save-video",
+        "inputs": {
+          "video": {
+            "from": "video.video"
+          },
+          "name": "orbit-360/orbit"
+        },
+        "version": "1.1.0"
+      },
+      "frame_90": {
+        "type": "fugue/video-frame",
+        "inputs": {
+          "video": {
+            "from": "video.video"
+          },
+          "position": 0.25
+        },
+        "version": "1.0.0"
+      },
+      "sharp_size90": {
+        "type": "fugue/resize-megapixels",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "frame_90.image"
+          },
+          "megapixels": 1,
+          "method": "lanczos"
+        }
+      },
+      "sharp_encode90": {
+        "type": "fugue/text-encode",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "prompt": "Redraw image 1 as a sharp, high-resolution photograph with exactly the same camera angle, pose, framing, background and light.",
+          "references": [
+            {
+              "from": "sharp_size90.image"
+            }
+          ]
+        }
+      },
+      "sharp_latent90": {
+        "type": "fugue/empty-latent",
+        "version": "1.0.0",
+        "inputs": {
+          "width": {
+            "from": "sharp_size90.width"
+          },
+          "height": {
+            "from": "sharp_size90.height"
+          }
+        }
+      },
+      "sharp_sample90": {
+        "type": "fugue/sampler",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "conditioning": {
+            "from": "sharp_encode90.conditioning"
+          },
+          "latent": {
+            "from": "sharp_latent90.latent"
+          },
+          "seed": {
+            "auto": "random"
+          },
+          "steps": 4,
+          "guidance": 1,
+          "sampler": "euler"
+        }
+      },
+      "sharp_decode90": {
+        "type": "fugue/vae-decode",
+        "version": "1.0.0",
+        "inputs": {
+          "latent": {
+            "from": "sharp_sample90.latent"
+          }
+        }
+      },
+      "pick_90": {
+        "type": "fugue/switch",
+        "version": "1.0.0",
+        "inputs": {
+          "condition": false,
+          "on_true": {
+            "from": "sharp_decode90.image"
+          },
+          "on_false": {
+            "from": "frame_90.image"
+          }
+        }
+      },
+      "save_90": {
+        "type": "fugue/save-image",
+        "inputs": {
+          "image": {
+            "from": "pick_90.value"
+          },
+          "name": "orbit-360/90-degrees"
+        },
+        "version": "1.0.0"
+      },
+      "frame_180": {
+        "type": "fugue/video-frame",
+        "inputs": {
+          "video": {
+            "from": "video.video"
+          },
+          "position": 0.5
+        },
+        "version": "1.0.0"
+      },
+      "sharp_size180": {
+        "type": "fugue/resize-megapixels",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "frame_180.image"
+          },
+          "megapixels": 1,
+          "method": "lanczos"
+        }
+      },
+      "sharp_encode180": {
+        "type": "fugue/text-encode",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "prompt": "Redraw image 1 as a sharp, high-resolution photograph with exactly the same camera angle, pose, framing, background and light.",
+          "references": [
+            {
+              "from": "sharp_size180.image"
+            }
+          ]
+        }
+      },
+      "sharp_latent180": {
+        "type": "fugue/empty-latent",
+        "version": "1.0.0",
+        "inputs": {
+          "width": {
+            "from": "sharp_size180.width"
+          },
+          "height": {
+            "from": "sharp_size180.height"
+          }
+        }
+      },
+      "sharp_sample180": {
+        "type": "fugue/sampler",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "conditioning": {
+            "from": "sharp_encode180.conditioning"
+          },
+          "latent": {
+            "from": "sharp_latent180.latent"
+          },
+          "seed": {
+            "auto": "random"
+          },
+          "steps": 4,
+          "guidance": 1,
+          "sampler": "euler"
+        }
+      },
+      "sharp_decode180": {
+        "type": "fugue/vae-decode",
+        "version": "1.0.0",
+        "inputs": {
+          "latent": {
+            "from": "sharp_sample180.latent"
+          }
+        }
+      },
+      "pick_180": {
+        "type": "fugue/switch",
+        "version": "1.0.0",
+        "inputs": {
+          "condition": false,
+          "on_true": {
+            "from": "sharp_decode180.image"
+          },
+          "on_false": {
+            "from": "frame_180.image"
+          }
+        }
+      },
+      "save_180": {
+        "type": "fugue/save-image",
+        "inputs": {
+          "image": {
+            "from": "pick_180.value"
+          },
+          "name": "orbit-360/180-degrees"
+        },
+        "version": "1.0.0"
+      },
+      "frame_270": {
+        "type": "fugue/video-frame",
+        "inputs": {
+          "video": {
+            "from": "video.video"
+          },
+          "position": 0.75
+        },
+        "version": "1.0.0"
+      },
+      "sharp_size270": {
+        "type": "fugue/resize-megapixels",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "frame_270.image"
+          },
+          "megapixels": 1,
+          "method": "lanczos"
+        }
+      },
+      "sharp_encode270": {
+        "type": "fugue/text-encode",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "prompt": "Redraw image 1 as a sharp, high-resolution photograph with exactly the same camera angle, pose, framing, background and light.",
+          "references": [
+            {
+              "from": "sharp_size270.image"
+            }
+          ]
+        }
+      },
+      "sharp_latent270": {
+        "type": "fugue/empty-latent",
+        "version": "1.0.0",
+        "inputs": {
+          "width": {
+            "from": "sharp_size270.width"
+          },
+          "height": {
+            "from": "sharp_size270.height"
+          }
+        }
+      },
+      "sharp_sample270": {
+        "type": "fugue/sampler",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "conditioning": {
+            "from": "sharp_encode270.conditioning"
+          },
+          "latent": {
+            "from": "sharp_latent270.latent"
+          },
+          "seed": {
+            "auto": "random"
+          },
+          "steps": 4,
+          "guidance": 1,
+          "sampler": "euler"
+        }
+      },
+      "sharp_decode270": {
+        "type": "fugue/vae-decode",
+        "version": "1.0.0",
+        "inputs": {
+          "latent": {
+            "from": "sharp_sample270.latent"
+          }
+        }
+      },
+      "pick_270": {
+        "type": "fugue/switch",
+        "version": "1.0.0",
+        "inputs": {
+          "condition": false,
+          "on_true": {
+            "from": "sharp_decode270.image"
+          },
+          "on_false": {
+            "from": "frame_270.image"
+          }
+        }
+      },
+      "save_270": {
+        "type": "fugue/save-image",
+        "inputs": {
+          "image": {
+            "from": "pick_270.value"
+          },
+          "name": "orbit-360/270-degrees"
+        },
+        "version": "1.0.0"
+      },
+      "grid": {
+        "type": "fugue/image-grid",
+        "inputs": {
+          "images": [
+            {
+              "from": "subject.image"
+            },
+            {
+              "from": "pick_90.value"
+            },
+            {
+              "from": "pick_180.value"
+            },
+            {
+              "from": "pick_270.value"
+            }
+          ],
+          "columns": 4,
+          "labels": "Start\n90 degrees\n180 degrees\n270 degrees",
+          "gap": 12
+        },
+        "version": "1.0.0"
+      },
+      "save_grid": {
+        "type": "fugue/save-image",
+        "inputs": {
+          "image": {
+            "from": "grid.image"
+          },
+          "name": "orbit-360/all-views"
+        },
+        "version": "1.0.0"
+      }
+    }
+  },
+  "layout": {
+    "nodes": {
+      "subject": {
+        "pos": [
+          32,
+          304
+        ]
+      },
+      "sharp_models": {
+        "pos": [
+          456,
+          304
+        ]
+      },
+      "prompt": {
+        "pos": [
+          32,
+          796
+        ]
+      },
+      "video": {
+        "pos": [
+          880,
+          304
+        ]
+      },
+      "save_video": {
+        "pos": [
+          3096,
+          304
+        ]
+      },
+      "frame_90": {
+        "pos": [
+          1304,
+          304
+        ]
+      },
+      "sharp_size90": {
+        "pos": [
+          1584,
+          304
+        ]
+      },
+      "sharp_encode90": {
+        "pos": [
+          1864,
+          304
+        ]
+      },
+      "sharp_latent90": {
+        "pos": [
+          1864,
+          680
+        ]
+      },
+      "sharp_sample90": {
+        "pos": [
+          2144,
+          304
+        ]
+      },
+      "sharp_decode90": {
+        "pos": [
+          2424,
+          304
+        ]
+      },
+      "pick_90": {
+        "pos": [
+          2704,
+          304
+        ]
+      },
+      "save_90": {
+        "pos": [
+          3096,
+          1420
+        ]
+      },
+      "frame_180": {
+        "pos": [
+          1304,
+          868
+        ]
+      },
+      "sharp_size180": {
+        "pos": [
+          1584,
+          868
+        ]
+      },
+      "sharp_encode180": {
+        "pos": [
+          1864,
+          868
+        ]
+      },
+      "sharp_latent180": {
+        "pos": [
+          1864,
+          1244
+        ]
+      },
+      "sharp_sample180": {
+        "pos": [
+          2144,
+          868
+        ]
+      },
+      "sharp_decode180": {
+        "pos": [
+          2424,
+          868
+        ]
+      },
+      "pick_180": {
+        "pos": [
+          2704,
+          868
+        ]
+      },
+      "save_180": {
+        "pos": [
+          3096,
+          1888
+        ]
+      },
+      "frame_270": {
+        "pos": [
+          1304,
+          1432
+        ]
+      },
+      "sharp_size270": {
+        "pos": [
+          1584,
+          1432
+        ]
+      },
+      "sharp_encode270": {
+        "pos": [
+          1864,
+          1432
+        ]
+      },
+      "sharp_latent270": {
+        "pos": [
+          1864,
+          1808
+        ]
+      },
+      "sharp_sample270": {
+        "pos": [
+          2144,
+          1432
+        ]
+      },
+      "sharp_decode270": {
+        "pos": [
+          2424,
+          1432
+        ]
+      },
+      "pick_270": {
+        "pos": [
+          2704,
+          1432
+        ]
+      },
+      "save_270": {
+        "pos": [
+          3096,
+          2356
+        ]
+      },
+      "grid": {
+        "pos": [
+          3096,
+          772
+        ]
+      },
+      "save_grid": {
+        "pos": [
+          3376,
+          772
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "Inputs",
+        "rect": [
+          0,
+          240,
+          336,
+          824
+        ],
+        "color": "blue",
+        "nodes": [
+          "subject",
+          "prompt"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "sharp_models"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          848,
+          240,
+          336,
+          976
+        ],
+        "color": "green",
+        "nodes": [
+          "video"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          1272,
+          240,
+          1704,
+          1748
+        ],
+        "color": "green",
+        "nodes": [
+          "frame_90",
+          "sharp_size90",
+          "sharp_encode90",
+          "sharp_sample90",
+          "sharp_decode90",
+          "pick_90",
+          "sharp_latent90",
+          "frame_180",
+          "sharp_size180",
+          "sharp_encode180",
+          "sharp_sample180",
+          "sharp_decode180",
+          "pick_180",
+          "sharp_latent180",
+          "frame_270",
+          "sharp_size270",
+          "sharp_encode270",
+          "sharp_sample270",
+          "sharp_decode270",
+          "pick_270",
+          "sharp_latent270"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          3064,
+          240,
+          584,
+          2576
+        ],
+        "color": "blue",
+        "nodes": [
+          "save_video",
+          "grid",
+          "save_grid",
+          "save_90",
+          "save_180",
+          "save_270"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Orbit all the way around (H3)\n\nCircles the camera all the way around the subject of your picture with MiniMax H3 and the 360 Orbit LoRA, back to where it started, and keeps stills at about 90, 180 and 270 degrees.\n\n1. Set **Your picture**, **Sound** and **Sharpen each still with FLUX.2 Klein 9B** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture and your words",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Film the clip",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Pick the frames and sharpen them",
+        "pos": [
+          1304,
+          276
+        ],
+        "size": [
+          1640,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Sheet and save",
+        "pos": [
+          3096,
+          276
+        ],
+        "size": [
+          520,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "video.prompt": {
+        "tag": true
+      },
+      "video.image": {
+        "tag": true
+      },
+      "video.end_image": {
+        "tag": true
+      },
+      "save_video.video": {
+        "tag": true
+      },
+      "frame_90.video": {
+        "tag": true
+      },
+      "sharp_encode90.model": {
+        "tag": true
+      },
+      "sharp_sample90.model": {
+        "tag": true
+      },
+      "frame_180.video": {
+        "tag": true
+      },
+      "sharp_encode180.model": {
+        "tag": true
+      },
+      "sharp_sample180.model": {
+        "tag": true
+      },
+      "frame_270.video": {
+        "tag": true
+      },
+      "sharp_encode270.model": {
+        "tag": true
+      },
+      "sharp_sample270.model": {
+        "tag": true
+      },
+      "grid.images#0": {
+        "tag": true
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "resource": "fugue/text-encoder",
+        "hash": "sha256:408b955510e196121c1c375201744783b5c9a43c7956d73fc78df54c66e883d6",
+        "name": "qwen3/Qwen3-8B-Q8_0.gguf",
+        "source": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q8_0.gguf",
+        "size": 8709518112
+      },
+      {
+        "resource": "fugue/diffusion-model",
+        "hash": "sha256:68957129335ce59ddadcb771f9c375f0ceb587b9c03a104e427fe303d3aab4c6",
+        "name": "flux-2-klein-9b-Q8_0.gguf",
+        "source": "https://huggingface.co/unsloth/FLUX.2-klein-9B-GGUF/resolve/6db9b2d0479c98795589c94c9beef5cc818c6966/flux-2-klein-9b-Q8_0.gguf",
+        "size": 10245691680
+      },
+      {
+        "resource": "fugue/vae",
+        "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+        "name": "flux2-vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors",
+        "size": 336213556
+      }
+    ]
+  },
+  "app": {
+    "format": 1,
+    "title": "Orbit all the way around (H3)",
+    "description": "Circles the camera all the way around the subject of your picture with MiniMax H3 and the 360 Orbit LoRA, back to where it started, and keeps stills at about 90, 180 and 270 degrees.",
+    "defaultView": "app",
+    "inputs": [
+      {
+        "role": "image",
+        "name": "picture",
+        "targets": [
+          "subject.file"
+        ],
+        "label": "Your picture"
+      },
+      {
+        "name": "sound",
+        "targets": [
+          "video.sound"
+        ],
+        "default": false,
+        "label": "Sound (H3 adds a sound track to the clip)"
+      },
+      {
+        "name": "sharpen",
+        "targets": [
+          "pick_90.condition",
+          "pick_180.condition",
+          "pick_270.condition"
+        ],
+        "default": false,
+        "label": "Sharpen each still with FLUX.2 Klein 9B (about 20 GB of models)"
+      },
+      {
+        "name": "first",
+        "targets": [
+          "frame_90.position"
+        ],
+        "label": "First still (0 is the start of the clip, 1 the end)",
+        "section": "Advanced"
+      },
+      {
+        "name": "second",
+        "targets": [
+          "frame_180.position"
+        ],
+        "label": "Second still",
+        "section": "Advanced"
+      },
+      {
+        "name": "third",
+        "targets": [
+          "frame_270.position"
+        ],
+        "label": "Third still",
+        "section": "Advanced"
+      },
+      {
+        "role": "seed",
+        "targets": [
+          "video.seed"
+        ],
+        "label": "Seed",
+        "section": "Advanced"
+      }
+    ],
+    "outputs": [
+      {
+        "node": "save_grid",
+        "label": "All views"
+      },
+      {
+        "node": "save_90",
+        "label": "About 90 degrees"
+      },
+      {
+        "node": "save_180",
+        "label": "About 180 degrees"
+      },
+      {
+        "node": "save_270",
+        "label": "About 270 degrees"
+      },
+      {
+        "node": "save_video",
+        "label": "Orbit clip"
+      }
+    ]
+  }
+}
