@@ -31,3 +31,4 @@ pose-from-description-keep-background
 pose-transfer
 retro-game-title-screen
 text-to-song
+orbit-capture

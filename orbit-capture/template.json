@@ -1,0 +1,18 @@
+{
+  "title": "Orbit around a subject (H3)",
+  "description": "Your picture becomes the first frame of a short MiniMax H3 clip in which the camera turns a quarter turn around the subject: to one side, over the top, or down to a low angle. Video Frame takes stills at about 45 and 90 degrees, saved with the clip and a labelled sheet; the angles assume a steady turn, so change Position on a Video Frame node to take another. H3 picks the side itself (it does not follow left or right). Turn on Sharpen to redraw each still at 1 megapixel with FLUX.2 Klein 9B (about 20 GB of models).",
+  "category": "video",
+  "tags": [
+    "Image to video",
+    "Orbit",
+    "Camera angles",
+    "New view",
+    "Video Frame",
+    "FLUX.2 Klein"
+  ],
+  "app": {
+    "title": "Orbit around a subject",
+    "summary": "Circle the camera around your subject and keep new views of it.",
+    "kind": "image"
+  }
+}

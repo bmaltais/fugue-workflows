@@ -35,7 +35,7 @@ env:
   # (#952) that object-to-3d-new-angle needs, the node faces the goldens show: Frame switches (#944), Load Image's Resize
   # and Crop, file rows by name, and nodes that keep their width; the fix of the stray dotted bypass lines (#956); and the
   # picture test made stable (#955).
-  FUGUE_REF: f53bed2d4b1bc802d8cdf7f22d6cbc1e5b49d7d9
+  FUGUE_REF: 5d1f578a3e3adf894f6a9645f66ff7b11025b4fb
   FUGUE_LAYOUT_FONT_SHA256: ef91547a1f7ff606f81de246940497853b48154ed7212b6c8d6fdbc5ead36d20
   CCACHE_MAXSIZE: 400M
 
