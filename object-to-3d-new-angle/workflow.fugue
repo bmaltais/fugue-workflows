@@ -120,14 +120,14 @@
     }
    },
    "cut": {
-    "type": "io.github.bmaltais.fugue-remove-background/cutout",
+    "type": "local/cutout",
     "version": "1.0.0",
     "inputs": {
      "image": {
       "from": "scale.image"
      },
      "model": {
-      "resource": "io.github.bmaltais.fugue-remove-background/birefnet-model",
+      "resource": "fugue/birefnet-model",
       "name": "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
       "hash": "sha256:5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333"
      }
@@ -345,7 +345,7 @@
   }
  },
  "groups": {
-  "io.github.bmaltais.fugue-remove-background/cutout": {
+  "local/cutout": {
    "category": "Image/Mask",
    "description": "Cut the subject out of a picture: the image back as a cutout with a transparent background (RGBA), and the subject's mask.",
    "inputs": [
@@ -394,8 +394,8 @@
     },
     "find": {
      "inputs": {},
-     "type": "io.github.bmaltais.fugue-remove-background/remove-background",
-     "version": "1.0.1"
+     "type": "fugue/remove-background",
+     "version": "1.0.0"
     },
     "soften": {
      "inputs": {
@@ -777,7 +777,7 @@
    }
   },
   "groups": {
-   "io.github.bmaltais.fugue-remove-background/cutout": {
+   "local/cutout": {
     "nodes": {
      "alpha": {
       "pos": [
@@ -807,7 +807,7 @@
    {
     "hash": "sha256:5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333",
     "name": "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
-    "resource": "io.github.bmaltais.fugue-remove-background/birefnet-model",
+    "resource": "fugue/birefnet-model",
     "size": 224005088,
     "source": "https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx"
    },
@@ -846,11 +846,6 @@
     "source": "https://huggingface.co/lilylilith/QI_2.1_AnyAngle/resolve/5c8b4c8e05ba6328d54bf8d34ec724fef5a414ae/QI2.1_AnyAngle.safetensors",
     "size": 119590312
    }
-  ],
-  "packs": {
-   "io.github.bmaltais.fugue-remove-background": {
-    "version": "1.1.0"
-   }
-  }
+  ]
  }
 }

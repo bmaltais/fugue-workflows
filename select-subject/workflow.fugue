@@ -46,8 +46,8 @@
         }
       },
       "find": {
-        "type": "io.github.bmaltais.fugue-remove-background/remove-background",
-        "version": "1.0.1",
+        "type": "fugue/remove-background",
+        "version": "1.0.0",
         "inputs": {
           "image": {
             "from": "region.image"
@@ -55,7 +55,7 @@
           "model": {
             "hash": "sha256:5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333",
             "name": "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
-            "resource": "io.github.bmaltais.fugue-remove-background/birefnet-model"
+            "resource": "fugue/birefnet-model"
           }
         }
       },
@@ -119,15 +119,10 @@
       {
         "hash": "sha256:5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333",
         "name": "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
-        "resource": "io.github.bmaltais.fugue-remove-background/birefnet-model",
+        "resource": "fugue/birefnet-model",
         "size": 224005088,
         "source": "https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx"
       }
-    ],
-    "packs": {
-      "io.github.bmaltais.fugue-remove-background": {
-        "version": "1.1.0"
-      }
-    }
+    ]
   }
 }
