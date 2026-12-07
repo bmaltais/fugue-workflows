@@ -311,175 +311,372 @@
     "nodes": {
       "subject": {
         "pos": [
-          0,
-          0
-        ]
-      },
-      "direction": {
-        "pos": [
-          0,
-          500
-        ]
-      },
-      "prompt": {
-        "pos": [
-          0,
-          800
+          32,
+          304
         ]
       },
       "video": {
         "pos": [
-          700,
-          0
+          1304,
+          304
         ]
       },
       "save_video": {
         "pos": [
-          1400,
-          0
+          3520,
+          304
         ]
       },
       "frame_45": {
         "pos": [
-          1400,
-          500
+          1728,
+          304
         ]
       },
       "frame_90": {
         "pos": [
-          1400,
-          900
-        ]
-      },
-      "pick_45": {
-        "pos": [
-          2100,
-          500
-        ]
-      },
-      "pick_90": {
-        "pos": [
-          2100,
-          900
-        ]
-      },
-      "grid": {
-        "pos": [
-          2800,
-          0
-        ]
-      },
-      "save_grid": {
-        "pos": [
-          3500,
-          0
+          1728,
+          868
         ]
       },
       "save_45": {
         "pos": [
-          2800,
-          700
+          3520,
+          1380
         ]
       },
       "save_90": {
         "pos": [
-          2800,
-          1200
+          3520,
+          1848
+        ]
+      },
+      "grid": {
+        "pos": [
+          3520,
+          772
+        ]
+      },
+      "save_grid": {
+        "pos": [
+          3800,
+          772
         ]
       },
       "sharp_models": {
         "pos": [
-          0,
-          1700
+          456,
+          304
         ]
       },
       "sharp_size45": {
         "pos": [
-          700,
-          1700
+          2008,
+          304
         ]
       },
       "sharp_encode45": {
         "pos": [
-          1400,
-          1700
-        ]
-      },
-      "sharp_sample45": {
-        "pos": [
-          2100,
-          1700
-        ]
-      },
-      "sharp_decode45": {
-        "pos": [
-          2800,
-          1700
+          2288,
+          304
         ]
       },
       "sharp_latent45": {
         "pos": [
-          1400,
-          2130
+          2288,
+          680
+        ]
+      },
+      "sharp_sample45": {
+        "pos": [
+          2568,
+          304
+        ]
+      },
+      "sharp_decode45": {
+        "pos": [
+          2848,
+          304
         ]
       },
       "sharp_size90": {
         "pos": [
-          700,
-          2400
+          2008,
+          868
         ]
       },
       "sharp_encode90": {
         "pos": [
-          1400,
-          2400
-        ]
-      },
-      "sharp_sample90": {
-        "pos": [
-          2100,
-          2400
-        ]
-      },
-      "sharp_decode90": {
-        "pos": [
-          2800,
-          2400
+          2288,
+          868
         ]
       },
       "sharp_latent90": {
         "pos": [
-          1400,
-          2830
+          2288,
+          1244
+        ]
+      },
+      "sharp_sample90": {
+        "pos": [
+          2568,
+          868
+        ]
+      },
+      "sharp_decode90": {
+        "pos": [
+          2848,
+          868
+        ]
+      },
+      "direction": {
+        "pos": [
+          32,
+          796
+        ]
+      },
+      "prompt": {
+        "pos": [
+          880,
+          304
+        ]
+      },
+      "pick_45": {
+        "pos": [
+          3128,
+          304
+        ]
+      },
+      "pick_90": {
+        "pos": [
+          3128,
+          868
         ]
       }
     },
     "frames": [
       {
-        "id": "sharpen",
-        "title": "Sharpen (FLUX.2 Klein 9B): set Condition on both Switches to true to redraw each still at 1 megapixel",
+        "id": "inputs",
+        "title": "Inputs",
         "rect": [
-          -40,
-          1600,
-          3320,
-          1500
+          0,
+          240,
+          336,
+          728
+        ],
+        "color": "blue",
+        "nodes": [
+          "subject",
+          "direction"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "Models",
+        "rect": [
+          424,
+          240,
+          336,
+          378
+        ],
+        "color": "muted",
+        "nodes": [
+          "sharp_models"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare",
+        "rect": [
+          848,
+          240,
+          336,
+          602
+        ],
+        "color": "muted",
+        "nodes": [
+          "prompt"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "Generate",
+        "rect": [
+          1272,
+          240,
+          336,
+          784
         ],
         "color": "green",
         "nodes": [
-          "sharp_models",
+          "video"
+        ]
+      },
+      {
+        "id": "refine",
+        "title": "Refine",
+        "rect": [
+          1696,
+          240,
+          1704,
+          1184
+        ],
+        "color": "green",
+        "nodes": [
+          "frame_45",
           "sharp_size45",
           "sharp_encode45",
-          "sharp_latent45",
           "sharp_sample45",
           "sharp_decode45",
+          "pick_45",
+          "sharp_latent45",
+          "frame_90",
           "sharp_size90",
           "sharp_encode90",
-          "sharp_latent90",
           "sharp_sample90",
-          "sharp_decode90"
+          "sharp_decode90",
+          "pick_90",
+          "sharp_latent90"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "Output",
+        "rect": [
+          3488,
+          240,
+          584,
+          2068
+        ],
+        "color": "blue",
+        "nodes": [
+          "save_video",
+          "grid",
+          "save_grid",
+          "save_45",
+          "save_90"
         ]
       }
-    ]
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Orbit around a subject (H3)\n\nCircles the camera a quarter turn around the subject of your picture with MiniMax H3 and keeps stills at about 45 and 90 degrees.\n\n1. Set **Your picture**, **Where the camera goes** and **Sharpen each still with FLUX.2 Klein 9B** in the App view, or on the nodes in [Inputs](frame:inputs) and the stages after it.\n2. Run. [Generate](frame:generate) and [Refine](frame:refine) do the work and [Output](frame:output) shows the result.\n3. Fine settings sit under Advanced.",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your picture and your words",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The model it loads",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Write the prompt",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Film the clip",
+        "pos": [
+          1304,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-refine",
+        "text": "Pick the frames and sharpen them",
+        "pos": [
+          1728,
+          276
+        ],
+        "size": [
+          1640,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "Sheet and save",
+        "pos": [
+          3520,
+          276
+        ],
+        "size": [
+          520,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "video.image": {
+        "tag": true
+      },
+      "save_video.video": {
+        "tag": true
+      },
+      "frame_45.video": {
+        "tag": true
+      },
+      "frame_90.video": {
+        "tag": true
+      },
+      "grid.images#0": {
+        "tag": true
+      },
+      "sharp_encode45.model": {
+        "tag": true
+      },
+      "sharp_sample45.model": {
+        "tag": true
+      },
+      "sharp_encode90.model": {
+        "tag": true
+      },
+      "sharp_sample90.model": {
+        "tag": true
+      },
+      "prompt.a": {
+        "tag": true
+      }
+    }
   },
   "requires": {
     "fugue": "0.1.0",
