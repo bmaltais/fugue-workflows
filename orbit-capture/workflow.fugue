@@ -111,6 +111,196 @@
           "name": "orbit/all-views"
         },
         "version": "1.0.0"
+      },
+      "sharp_models": {
+        "inputs": {
+          "diffusion_model": {
+            "hash": "sha256:68957129335ce59ddadcb771f9c375f0ceb587b9c03a104e427fe303d3aab4c6",
+            "name": "flux-2-klein-9b-Q8_0.gguf",
+            "resource": "fugue/diffusion-model"
+          },
+          "text_encoder": {
+            "hash": "sha256:408b955510e196121c1c375201744783b5c9a43c7956d73fc78df54c66e883d6",
+            "name": "qwen3/Qwen3-8B-Q8_0.gguf",
+            "resource": "fugue/text-encoder"
+          },
+          "vae": {
+            "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+            "name": "flux2-vae.safetensors",
+            "resource": "fugue/vae"
+          }
+        },
+        "type": "fugue/load-models",
+        "version": "1.0.0",
+        "mode": "bypass"
+      },
+      "sharp_size45": {
+        "type": "fugue/resize-megapixels",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "frame_45.image"
+          },
+          "megapixels": 1,
+          "method": "lanczos"
+        },
+        "mode": "bypass"
+      },
+      "sharp_encode45": {
+        "type": "fugue/text-encode",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "prompt": "Redraw image 1 as a sharp, high-resolution photograph with exactly the same camera angle, pose, framing, background and light.",
+          "references": [
+            {
+              "from": "sharp_size45.image"
+            }
+          ]
+        },
+        "mode": "bypass"
+      },
+      "sharp_latent45": {
+        "type": "fugue/empty-latent",
+        "version": "1.0.0",
+        "inputs": {
+          "width": {
+            "from": "sharp_size45.width"
+          },
+          "height": {
+            "from": "sharp_size45.height"
+          }
+        },
+        "mode": "bypass"
+      },
+      "sharp_sample45": {
+        "type": "fugue/sampler",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "conditioning": {
+            "from": "sharp_encode45.conditioning"
+          },
+          "latent": {
+            "from": "sharp_latent45.latent"
+          },
+          "seed": {
+            "auto": "random"
+          },
+          "steps": 4,
+          "guidance": 1,
+          "sampler": "euler"
+        },
+        "mode": "bypass"
+      },
+      "sharp_decode45": {
+        "type": "fugue/vae-decode",
+        "version": "1.0.0",
+        "inputs": {
+          "latent": {
+            "from": "sharp_sample45.latent"
+          }
+        },
+        "mode": "bypass"
+      },
+      "sharp_save45": {
+        "type": "fugue/save-image",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "sharp_decode45.image"
+          },
+          "name": "orbit/45-degrees-sharp"
+        },
+        "mode": "bypass"
+      },
+      "sharp_size90": {
+        "type": "fugue/resize-megapixels",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "frame_90.image"
+          },
+          "megapixels": 1,
+          "method": "lanczos"
+        },
+        "mode": "bypass"
+      },
+      "sharp_encode90": {
+        "type": "fugue/text-encode",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "prompt": "Redraw image 1 as a sharp, high-resolution photograph with exactly the same camera angle, pose, framing, background and light.",
+          "references": [
+            {
+              "from": "sharp_size90.image"
+            }
+          ]
+        },
+        "mode": "bypass"
+      },
+      "sharp_latent90": {
+        "type": "fugue/empty-latent",
+        "version": "1.0.0",
+        "inputs": {
+          "width": {
+            "from": "sharp_size90.width"
+          },
+          "height": {
+            "from": "sharp_size90.height"
+          }
+        },
+        "mode": "bypass"
+      },
+      "sharp_sample90": {
+        "type": "fugue/sampler",
+        "version": "1.0.0",
+        "inputs": {
+          "model": {
+            "from": "sharp_models.model"
+          },
+          "conditioning": {
+            "from": "sharp_encode90.conditioning"
+          },
+          "latent": {
+            "from": "sharp_latent90.latent"
+          },
+          "seed": {
+            "auto": "random"
+          },
+          "steps": 4,
+          "guidance": 1,
+          "sampler": "euler"
+        },
+        "mode": "bypass"
+      },
+      "sharp_decode90": {
+        "type": "fugue/vae-decode",
+        "version": "1.0.0",
+        "inputs": {
+          "latent": {
+            "from": "sharp_sample90.latent"
+          }
+        },
+        "mode": "bypass"
+      },
+      "sharp_save90": {
+        "type": "fugue/save-image",
+        "version": "1.0.0",
+        "inputs": {
+          "image": {
+            "from": "sharp_decode90.image"
+          },
+          "name": "orbit/90-degrees-sharp"
+        },
+        "mode": "bypass"
       }
     }
   },
@@ -175,10 +365,154 @@
           2800,
           0
         ]
+      },
+      "sharp_models": {
+        "pos": [
+          0,
+          2100
+        ]
+      },
+      "sharp_size45": {
+        "pos": [
+          700,
+          2100
+        ]
+      },
+      "sharp_encode45": {
+        "pos": [
+          1400,
+          2100
+        ]
+      },
+      "sharp_latent45": {
+        "pos": [
+          1400,
+          2500
+        ]
+      },
+      "sharp_sample45": {
+        "pos": [
+          2800,
+          2100
+        ]
+      },
+      "sharp_decode45": {
+        "pos": [
+          3500,
+          2100
+        ]
+      },
+      "sharp_save45": {
+        "pos": [
+          4200,
+          2100
+        ]
+      },
+      "sharp_size90": {
+        "pos": [
+          700,
+          2800
+        ]
+      },
+      "sharp_encode90": {
+        "pos": [
+          1400,
+          2800
+        ]
+      },
+      "sharp_latent90": {
+        "pos": [
+          1400,
+          3200
+        ]
+      },
+      "sharp_sample90": {
+        "pos": [
+          2800,
+          2800
+        ]
+      },
+      "sharp_decode90": {
+        "pos": [
+          3500,
+          2800
+        ]
+      },
+      "sharp_save90": {
+        "pos": [
+          4200,
+          2800
+        ]
       }
-    }
+    },
+    "frames": [
+      {
+        "id": "sharpen",
+        "title": "Sharpen (FLUX.2 Klein 9B): switch on to redraw each still at 1 megapixel",
+        "rect": [
+          -40,
+          2000,
+          4640,
+          1700
+        ],
+        "color": "green",
+        "nodes": [
+          "sharp_models",
+          "sharp_size45",
+          "sharp_encode45",
+          "sharp_latent45",
+          "sharp_sample45",
+          "sharp_decode45",
+          "sharp_save45",
+          "sharp_size90",
+          "sharp_encode90",
+          "sharp_latent90",
+          "sharp_sample90",
+          "sharp_decode90",
+          "sharp_save90"
+        ],
+        "bypassed": [
+          "sharp_models",
+          "sharp_size45",
+          "sharp_encode45",
+          "sharp_latent45",
+          "sharp_sample45",
+          "sharp_decode45",
+          "sharp_save45",
+          "sharp_size90",
+          "sharp_encode90",
+          "sharp_latent90",
+          "sharp_sample90",
+          "sharp_decode90",
+          "sharp_save90"
+        ]
+      }
+    ]
   },
   "requires": {
-    "fugue": "0.1.0"
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "resource": "fugue/text-encoder",
+        "hash": "sha256:408b955510e196121c1c375201744783b5c9a43c7956d73fc78df54c66e883d6",
+        "name": "qwen3/Qwen3-8B-Q8_0.gguf",
+        "source": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q8_0.gguf",
+        "size": 8709518112
+      },
+      {
+        "resource": "fugue/diffusion-model",
+        "hash": "sha256:68957129335ce59ddadcb771f9c375f0ceb587b9c03a104e427fe303d3aab4c6",
+        "name": "flux-2-klein-9b-Q8_0.gguf",
+        "source": "https://huggingface.co/unsloth/FLUX.2-klein-9B-GGUF/resolve/6db9b2d0479c98795589c94c9beef5cc818c6966/flux-2-klein-9b-Q8_0.gguf",
+        "size": 10245691680
+      },
+      {
+        "resource": "fugue/vae",
+        "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+        "name": "flux2-vae.safetensors",
+        "source": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors",
+        "size": 336213556
+      }
+    ]
   }
 }
