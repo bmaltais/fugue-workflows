@@ -1,0 +1,184 @@
+{
+  "fugue": 1,
+  "graph": {
+    "nodes": {
+      "subject": {
+        "type": "fugue/load-image",
+        "inputs": {
+          "file": "inputs/cat.jpg"
+        },
+        "version": "1.0.0"
+      },
+      "prompt": {
+        "type": "fugue/text",
+        "inputs": {
+          "text": "integrated_multimodal_description: [Shot 1] Cinematic medium shot. The entire scene is frozen and only the camera moves: the subject stays perfectly still, keeping its exact pose. From the first moment, the camera performs an arc shot at a steady, even speed, circling to the right around the subject at the same distance and height, a quarter turn in total, and arrives at the subject's side, ninety degrees from where it began, exactly as the clip ends. The setting and the light stay the same.\noverall_soundscape: N/A\nnon_diegetic_music: N/A"
+        },
+        "version": "1.0.0"
+      },
+      "video": {
+        "type": "fugue/generate-video",
+        "inputs": {
+          "prompt": {
+            "from": "prompt.text"
+          },
+          "image": {
+            "from": "subject.image"
+          },
+          "duration": 4,
+          "seed": {
+            "auto": "random"
+          }
+        },
+        "version": "1.0.0"
+      },
+      "save_video": {
+        "type": "fugue/save-video",
+        "inputs": {
+          "video": {
+            "from": "video.video"
+          },
+          "name": "orbit/orbit"
+        },
+        "version": "1.1.0"
+      },
+      "frame_45": {
+        "type": "fugue/video-frame",
+        "inputs": {
+          "video": {
+            "from": "video.video"
+          },
+          "position": 0.5
+        },
+        "version": "1.0.0"
+      },
+      "frame_90": {
+        "type": "fugue/video-frame",
+        "inputs": {
+          "video": {
+            "from": "video.video"
+          },
+          "position": 1
+        },
+        "version": "1.0.0"
+      },
+      "save_45": {
+        "type": "fugue/save-image",
+        "inputs": {
+          "image": {
+            "from": "frame_45.image"
+          },
+          "name": "orbit/45-degrees"
+        },
+        "version": "1.0.0"
+      },
+      "save_90": {
+        "type": "fugue/save-image",
+        "inputs": {
+          "image": {
+            "from": "frame_90.image"
+          },
+          "name": "orbit/90-degrees"
+        },
+        "version": "1.0.0"
+      },
+      "grid": {
+        "type": "fugue/image-grid",
+        "inputs": {
+          "images": [
+            {
+              "from": "subject.image"
+            },
+            {
+              "from": "frame_45.image"
+            },
+            {
+              "from": "frame_90.image"
+            }
+          ],
+          "columns": 3,
+          "labels": "Start\n45 degrees\n90 degrees",
+          "gap": 12
+        },
+        "version": "1.0.0"
+      },
+      "save_grid": {
+        "type": "fugue/save-image",
+        "inputs": {
+          "image": {
+            "from": "grid.image"
+          },
+          "name": "orbit/all-views"
+        },
+        "version": "1.0.0"
+      }
+    }
+  },
+  "layout": {
+    "nodes": {
+      "subject": {
+        "pos": [
+          0,
+          0
+        ]
+      },
+      "prompt": {
+        "pos": [
+          0,
+          700
+        ]
+      },
+      "video": {
+        "pos": [
+          700,
+          0
+        ]
+      },
+      "save_video": {
+        "pos": [
+          1400,
+          0
+        ]
+      },
+      "frame_45": {
+        "pos": [
+          1400,
+          800
+        ]
+      },
+      "frame_90": {
+        "pos": [
+          1400,
+          1400
+        ]
+      },
+      "save_45": {
+        "pos": [
+          2100,
+          800
+        ]
+      },
+      "save_90": {
+        "pos": [
+          2100,
+          1400
+        ]
+      },
+      "grid": {
+        "pos": [
+          2100,
+          0
+        ]
+      },
+      "save_grid": {
+        "pos": [
+          2800,
+          0
+        ]
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0"
+  }
+}
