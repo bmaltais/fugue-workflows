@@ -1,0 +1,1 @@
+The system prompt in SKILL.md is text_to_image_v1.txt from https://github.com/ideogram-oss/ideogram4.6 (commit 8d4685de27e2ba222dee8c757842c923f4cbb67d), Copyright Ideogram AI, licensed under the Apache License 2.0 (see LICENSE). It is carried here unchanged under a short header that says how Fugue uses it.

@@ -1,0 +1,19 @@
+{
+  "title": "Ideogram 4.6, edit pictures",
+  "description": "Edits picture 1 by a sentence of instruction with Ideogram 4.6 Dev (Q8_0); pictures 2 and 3 (bypassed until you switch them on) are references named by slot (\"the hat from image 2\"). The result has picture 1's shape and, with Keep unchanged areas on (default), everything you did not change stays pixel for pixel as it was. Magic Prompt (off by default) has a text model that sees the pictures write Ideogram's instruction caption first. Ideogram 4.6 Non-Commercial licence: commercial use only for businesses under US$1M revenue a year; no API or hosting service (the pictures it makes fall under it too). The sample pictures were made with Fugue.",
+  "category": "edit",
+  "tags": [
+    "Ideogram 4.6",
+    "Image edit",
+    "References",
+    "Keep unchanged",
+    "Magic Prompt",
+    "Prompt skill"
+  ],
+  "source": {
+    "name": "Ideogram 4.6 workflows (ComfyUI)",
+    "author": "Comfy-Org (workflow_templates, MIT)",
+    "url": "https://github.com/Comfy-Org/workflow_templates",
+    "note": "Same pipeline and settings as ComfyUI's Ideogram 4.6 workflow (12 Euler steps, guidance 1, logit-normal sigmas); Magic Prompt uses Ideogram's official system prompt (Apache-2.0, ideogram-oss/ideogram4.6) with any text model instead of the gated LoRA; Keep unchanged areas stands in for the workflow's Snapback."
+  }
+}

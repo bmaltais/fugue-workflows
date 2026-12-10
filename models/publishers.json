@@ -13,6 +13,7 @@
     {"org": "dx8152", "kind": "author", "why": "Community author of the Gaussian-Splash LoRA for Qwen-Image-Edit that 3D View names; the owner confirms a community author stays."},
     {"org": "akatz-ai", "kind": "author", "why": "Community author of the MiniMax H3 character-swap LoRA a template names; the owner confirms a community author stays."},
     {"org": "conradlocke", "kind": "author", "why": "Community author of the Krea 2 identity-edit LoRA that templates name; the owner confirms a community author stays."},
-    {"org": "Xylolabs", "kind": "re-publisher", "why": "Publishes the GGUF quantizations of Ming-Image 0.2 Design (by inclusionAI, MIT) that the Ming-Image template names: the diffusion model and its Ling text encoder."}
+    {"org": "Xylolabs", "kind": "re-publisher", "why": "Publishes the GGUF quantizations of Ming-Image 0.2 Design (by inclusionAI, MIT) that the Ming-Image template names: the diffusion model and its Ling text encoder."},
+    {"org": "leejet", "kind": "re-publisher", "why": "Author of stable-diffusion.cpp, Fugue's engine; publishes the Q8_0 and Q4_K_M GGUF quantizations of Ideogram 4.6 Dev (Ideogram's non-commercial licence applies) that the Ideogram 4.6 templates name. Owner decision 2026-12-10."}
   ]
 }

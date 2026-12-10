@@ -1,0 +1,37 @@
+{
+  "family": "Ideogram 4.6",
+  "resource": "fugue/diffusion-model",
+  "versions": [
+    {
+      "label": "Q8_0",
+      "name": "ideogram_4.6-Q8_0.gguf",
+      "url": "https://huggingface.co/leejet/Ideogram-4.6-dev-GGUF/resolve/b04f25e3dbe125cfbcd83d4eeea372eef9ebd70b/ideogram_4.6-Q8_0.gguf",
+      "sha256": "84dd83b70bbec8537c59dfc98017f4137f75344d1d36ee6898023182319e6c24",
+      "size": 10140666976,
+      "license": "Ideogram 4.6 Non-Commercial licence",
+      "license_url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL",
+      "commercial": false,
+      "memory_mb": 19400,
+      "tested": {
+        "date": "2026-12-10",
+        "nodes": [
+          "fugue/load-models",
+          "fugue/text-encode",
+          "fugue/sampler",
+          "fugue/vae-decode"
+        ]
+      }
+    },
+    {
+      "label": "Q4_K_M",
+      "name": "ideogram_4.6-Q4_K_M.gguf",
+      "url": "https://huggingface.co/leejet/Ideogram-4.6-dev-GGUF/resolve/b04f25e3dbe125cfbcd83d4eeea372eef9ebd70b/ideogram_4.6-Q4_K_M.gguf",
+      "sha256": "9eab2ae11245f83db74bae76af1a6fae24d68f5de6fdcfb90ff8bd84a4323f0e",
+      "size": 5808999520,
+      "license": "Ideogram 4.6 Non-Commercial licence",
+      "license_url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL",
+      "commercial": false,
+      "tested": {}
+    }
+  ]
+}

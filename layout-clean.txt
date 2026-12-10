@@ -33,3 +33,5 @@ retro-game-title-screen
 text-to-song
 orbit-capture
 orbit-360
+ideogram-4-6-edit
+ideogram-4-6-text-to-image

@@ -1,0 +1,17 @@
+{
+  "title": "Ideogram 4.6, text to image",
+  "description": "Draws a picture from your prompt with Ideogram 4.6 Dev (Q8_0) in 12 steps, at 2:3 and 2 megapixels by default, and prints the words you quote in it. Magic Prompt (off by default) first has a text model write Ideogram's JSON caption from your idea, and stops so you can read it. Needs about 20 GB of graphics memory. Ideogram 4.6 Non-Commercial licence: commercial use only for businesses under US$1M revenue a year; no API or hosting service (the pictures it makes fall under it too). The sample picture was made with Fugue and this template.",
+  "category": "image",
+  "tags": [
+    "Ideogram 4.6",
+    "Text in pictures",
+    "Magic Prompt",
+    "Prompt skill"
+  ],
+  "source": {
+    "name": "Ideogram 4.6 workflows (ComfyUI)",
+    "author": "Comfy-Org (workflow_templates, MIT)",
+    "url": "https://github.com/Comfy-Org/workflow_templates",
+    "note": "Same pipeline and settings as ComfyUI's Ideogram 4.6 workflow (12 Euler steps, guidance 1, logit-normal sigmas); Magic Prompt uses Ideogram's official system prompt (Apache-2.0, ideogram-oss/ideogram4.6) with any text model instead of the gated LoRA; default prompt and 2:3 at 2 MP from the workflow."
+  }
+}

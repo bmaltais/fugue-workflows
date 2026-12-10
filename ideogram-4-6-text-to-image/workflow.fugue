@@ -1,0 +1,623 @@
+{
+  "fugue": 1,
+  "graph": {
+    "nodes": {
+      "idea": {
+        "type": "fugue/text",
+        "version": "1.0.0",
+        "inputs": {
+          "text": "A vintage travel poster of a white lighthouse with a red band on a rocky coast at sunset, flat illustration, deep teal sea, orange sky, a few gulls. Large headline across the top in cream block capitals: \"SALT & STONE\". Below it, a small line in thin type: \"Visit the Atlantic Coast\"."
+        }
+      },
+      "shape": {
+        "type": "fugue/image-size",
+        "version": "1.0.0",
+        "inputs": {
+          "aspect": "2:3",
+          "megapixels": 2,
+          "multiple": 32
+        }
+      },
+      "seed": {
+        "type": "fugue/seed",
+        "version": "1.0.0",
+        "inputs": {
+          "seed": 42
+        }
+      },
+      "model": {
+        "type": "local/ideogram-4-6-model",
+        "version": "1.0.0",
+        "inputs": {
+          "diffusion_model": {
+            "resource": "fugue/diffusion-model",
+            "name": "ideogram_4.6-Q8_0.gguf",
+            "hash": "sha256:84dd83b70bbec8537c59dfc98017f4137f75344d1d36ee6898023182319e6c24"
+          },
+          "text_encoder": {
+            "resource": "fugue/text-encoder",
+            "name": "qwen3vl_8b_int8_convrot.safetensors",
+            "hash": "sha256:8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f"
+          },
+          "vae": {
+            "resource": "fugue/vae",
+            "name": "flux2-vae.safetensors",
+            "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5"
+          }
+        }
+      },
+      "magic": {
+        "type": "fugue/boolean",
+        "version": "1.0.0",
+        "inputs": {
+          "value": false
+        }
+      },
+      "w_text": {
+        "type": "fugue/number-to-text",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "shape.width"
+          }
+        }
+      },
+      "h_text": {
+        "type": "fugue/number-to-text",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "shape.height"
+          }
+        }
+      },
+      "ask": {
+        "type": "fugue/text-template",
+        "version": "1.0.0",
+        "inputs": {
+          "template": "TARGET IMAGE ASPECT RATIO: {a}:{b} (width:height).\nUser idea: {c}",
+          "a": {
+            "from": "w_text.text"
+          },
+          "b": {
+            "from": "h_text.text"
+          },
+          "c": {
+            "from": "idea.text"
+          }
+        }
+      },
+      "gate": {
+        "type": "fugue/route",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "ask.text"
+          },
+          "condition": {
+            "from": "magic.value"
+          }
+        }
+      },
+      "write": {
+        "type": "fugue/prompt-skill",
+        "version": "1.0.0",
+        "inputs": {
+          "skill": "ideogram-4-6-text-to-image",
+          "description": {
+            "from": "gate.if_true"
+          },
+          "seed": 42,
+          "temperature": 0.7
+        }
+      },
+      "check": {
+        "type": "fugue/pause",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "write.text"
+          },
+          "mode": "Keep last approval"
+        }
+      },
+      "which": {
+        "type": "fugue/switch",
+        "version": "1.0.0",
+        "inputs": {
+          "condition": {
+            "from": "magic.value"
+          },
+          "on_true": {
+            "from": "check.value"
+          },
+          "on_false": {
+            "from": "idea.text"
+          }
+        }
+      },
+      "show": {
+        "type": "fugue/preview",
+        "version": "1.0.0",
+        "inputs": {
+          "value": {
+            "from": "which.value"
+          }
+        }
+      },
+      "size": {
+        "type": "fugue/empty-latent",
+        "version": "1.0.0",
+        "inputs": {
+          "width": {
+            "from": "shape.width"
+          },
+          "height": {
+            "from": "shape.height"
+          }
+        }
+      },
+      "encode": {
+        "type": "fugue/text-encode",
+        "version": "1.5.0",
+        "inputs": {
+          "model": {
+            "from": "model.model"
+          },
+          "prompt": {
+            "from": "which.value"
+          }
+        }
+      },
+      "sample": {
+        "type": "fugue/sampler",
+        "version": "1.7.0",
+        "inputs": {
+          "model": {
+            "from": "model.model"
+          },
+          "conditioning": {
+            "from": "encode.conditioning"
+          },
+          "latent": {
+            "from": "size.latent"
+          },
+          "seed": {
+            "from": "seed.seed"
+          },
+          "steps": 12,
+          "guidance": 1,
+          "sampler": "euler",
+          "scheduler": "logit_normal"
+        }
+      },
+      "decode": {
+        "type": "fugue/vae-decode",
+        "version": "1.0.0",
+        "inputs": {
+          "latent": {
+            "from": "sample.latent"
+          }
+        }
+      },
+      "save": {
+        "type": "fugue/save-image",
+        "version": "1.1.0",
+        "inputs": {
+          "image": {
+            "from": "decode.image"
+          },
+          "name": "ideogram-4-6"
+        }
+      }
+    }
+  },
+  "groups": {
+    "local/ideogram-4-6-model": {
+      "version": "1.0.0",
+      "name": "Ideogram 4.6 model",
+      "category": "Image/Models",
+      "description": "Loads Ideogram 4.6 Dev (leejet's Q8_0 GGUF) with its text encoder (Qwen3-VL 8B, INT8 ConvRot) and the FLUX.2 VAE, the three files every Ideogram 4.6 template draws with. Pick the Q4_K_M file in Ideogram 4.6 model to use less graphics memory. Ideogram 4.6 Non-Commercial licence: commercial use only for businesses under US$1M revenue a year; no API or hosting service.",
+      "inputs": [
+        {
+          "name": "diffusion_model",
+          "label": "Ideogram 4.6 model",
+          "targets": [
+            "models.diffusion_model"
+          ]
+        },
+        {
+          "name": "text_encoder",
+          "label": "Text encoder (Qwen3-VL 8B)",
+          "targets": [
+            "models.text_encoder"
+          ]
+        },
+        {
+          "name": "vae",
+          "label": "VAE (FLUX.2)",
+          "targets": [
+            "models.vae"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "label": "Model",
+          "from": "models.model"
+        }
+      ],
+      "nodes": {
+        "models": {
+          "type": "fugue/load-models",
+          "version": "1.5.0",
+          "inputs": {}
+        }
+      }
+    }
+  },
+  "requires": {
+    "fugue": "0.1.0",
+    "models": [
+      {
+        "resource": "fugue/diffusion-model",
+        "name": "ideogram_4.6-Q8_0.gguf",
+        "hash": "sha256:84dd83b70bbec8537c59dfc98017f4137f75344d1d36ee6898023182319e6c24",
+        "source": "https://huggingface.co/leejet/Ideogram-4.6-dev-GGUF/resolve/b04f25e3dbe125cfbcd83d4eeea372eef9ebd70b/ideogram_4.6-Q8_0.gguf",
+        "size": 10140666976
+      },
+      {
+        "resource": "fugue/text-encoder",
+        "name": "qwen3vl_8b_int8_convrot.safetensors",
+        "hash": "sha256:8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+        "source": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+        "size": 9350798360
+      },
+      {
+        "resource": "fugue/vae",
+        "name": "flux2-vae.safetensors",
+        "hash": "sha256:d64f3a68e1cc4f9f4e29b6e0da38a0204fe9a49f2d4053f0ec1fa1ca02f9c4b5",
+        "source": "https://huggingface.co/Comfy-Org/Flux-2-Dev/resolve/9630c1b4b6e690497ae0c19bb6b1b35d4ebedcb7/split_files/vae/flux2-vae.safetensors",
+        "size": 336213556
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {
+      "idea": {
+        "pos": [
+          32,
+          304
+        ],
+        "title": "Your prompt"
+      },
+      "shape": {
+        "pos": [
+          32,
+          720
+        ],
+        "title": "Picture size"
+      },
+      "seed": {
+        "pos": [
+          32,
+          580
+        ],
+        "title": "Seed"
+      },
+      "model": {
+        "pos": [
+          456,
+          304
+        ],
+        "title": "Ideogram 4.6"
+      },
+      "magic": {
+        "pos": [
+          880,
+          470
+        ],
+        "title": "Magic Prompt"
+      },
+      "w_text": {
+        "pos": [
+          880,
+          610
+        ],
+        "title": "Width as text"
+      },
+      "h_text": {
+        "pos": [
+          880,
+          304
+        ],
+        "title": "Height as text"
+      },
+      "ask": {
+        "pos": [
+          1160,
+          304
+        ],
+        "title": "Brief for the model"
+      },
+      "gate": {
+        "pos": [
+          1440,
+          304
+        ],
+        "title": "Only if Magic Prompt is on"
+      },
+      "write": {
+        "pos": [
+          1720,
+          304
+        ],
+        "title": "Write the caption"
+      },
+      "check": {
+        "pos": [
+          2000,
+          304
+        ],
+        "title": "Read the caption"
+      },
+      "which": {
+        "pos": [
+          2280,
+          304
+        ],
+        "title": "Which prompt"
+      },
+      "show": {
+        "pos": [
+          3624,
+          772
+        ],
+        "title": "Prompt used"
+      },
+      "size": {
+        "pos": [
+          2672,
+          608
+        ],
+        "title": "Size"
+      },
+      "encode": {
+        "pos": [
+          2672,
+          304
+        ],
+        "title": "Text Encode"
+      },
+      "sample": {
+        "pos": [
+          2952,
+          304
+        ],
+        "title": "Sampler"
+      },
+      "decode": {
+        "pos": [
+          3232,
+          304
+        ],
+        "title": "VAE Decode"
+      },
+      "save": {
+        "pos": [
+          3624,
+          304
+        ],
+        "title": "Picture"
+      }
+    },
+    "frames": [
+      {
+        "id": "inputs",
+        "title": "1. Your idea",
+        "rect": [
+          0,
+          240,
+          336,
+          690
+        ],
+        "color": "blue",
+        "nodes": [
+          "idea",
+          "seed",
+          "shape"
+        ]
+      },
+      {
+        "id": "models",
+        "title": "2. Model",
+        "rect": [
+          424,
+          240,
+          336,
+          500
+        ],
+        "color": "muted",
+        "nodes": [
+          "model"
+        ]
+      },
+      {
+        "id": "prepare",
+        "title": "3. Magic Prompt (optional)",
+        "rect": [
+          848,
+          240,
+          1704,
+          528
+        ],
+        "color": "magenta",
+        "nodes": [
+          "ask",
+          "check",
+          "gate",
+          "h_text",
+          "magic",
+          "w_text",
+          "which",
+          "write"
+        ]
+      },
+      {
+        "id": "generate",
+        "title": "4. Draw",
+        "rect": [
+          2640,
+          240,
+          864,
+          620
+        ],
+        "color": "green",
+        "nodes": [
+          "decode",
+          "encode",
+          "sample",
+          "size"
+        ]
+      },
+      {
+        "id": "output",
+        "title": "5. Result",
+        "rect": [
+          3592,
+          240,
+          336,
+          872
+        ],
+        "color": "blue",
+        "nodes": [
+          "save",
+          "show"
+        ]
+      }
+    ],
+    "comments": [
+      {
+        "id": "how-to-use",
+        "text": "## Ideogram 4.6, text to image\n\nSay what you want and quote the words to print: Ideogram 4.6 Dev sets them in the picture. 12 steps, guidance 1, as in ComfyUI's workflow.\n\n1. Write **Your prompt** in [Your idea](frame:inputs) (put printed words in quotes and say where they sit; give hex colours, not colour names) and pick **Picture size** (2:3 at 2 megapixels by default, sides a multiple of 32; 4 megapixels keeps type crisp).\n2. Run. [Draw](frame:generate) does the work and [Result](frame:output) shows the picture and the prompt that was sent.\n3. **Magic Prompt** is off. Switch it on in [Magic Prompt](frame:prepare) and a text model (any ready one, with no LoRA) writes Ideogram's JSON caption from your idea: the run stops at **Read the caption**; read it, then press **Continue**. To change the caption, copy it into **Your prompt**, switch Magic Prompt off and Run: Ideogram 4.6 takes plain words or a JSON caption.\n\nIdeogram 4.6 Non-Commercial licence: commercial use only for businesses under US$1M revenue a year; no API or hosting service. The caption system prompt is Ideogram's (Apache-2.0).",
+        "pos": [
+          0,
+          0
+        ],
+        "size": [
+          900,
+          0
+        ]
+      },
+      {
+        "id": "note-inputs",
+        "text": "Your prompt, the shape and the seed",
+        "pos": [
+          32,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-models",
+        "text": "The three files, loaded once",
+        "pos": [
+          456,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      },
+      {
+        "id": "note-prepare",
+        "text": "Switch it on to have a model write the caption",
+        "pos": [
+          880,
+          276
+        ],
+        "size": [
+          1640,
+          0
+        ]
+      },
+      {
+        "id": "note-generate",
+        "text": "Encode, 12 Euler steps, decode",
+        "pos": [
+          2672,
+          276
+        ],
+        "size": [
+          800,
+          0
+        ]
+      },
+      {
+        "id": "note-output",
+        "text": "The prompt sent, before and after, the picture",
+        "pos": [
+          3624,
+          276
+        ],
+        "size": [
+          272,
+          0
+        ]
+      }
+    ],
+    "gap": 40,
+    "links": {
+      "w_text.value": {
+        "tag": true
+      },
+      "h_text.value": {
+        "tag": true
+      },
+      "ask.c": {
+        "tag": true
+      },
+      "which.on_false": {
+        "tag": true
+      },
+      "show.value": {
+        "tag": true
+      },
+      "size.width": {
+        "tag": true
+      },
+      "size.height": {
+        "tag": true
+      },
+      "encode.model": {
+        "tag": true
+      },
+      "sample.model": {
+        "tag": true
+      },
+      "sample.seed": {
+        "tag": true
+      },
+      "save.image": {
+        "tag": true
+      }
+    },
+    "groups": {
+      "local/ideogram-4-6-model": {
+        "nodes": {
+          "models": {
+            "pos": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}
