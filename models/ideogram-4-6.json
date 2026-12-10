@@ -31,7 +31,16 @@
       "license": "Ideogram 4.6 Non-Commercial licence",
       "license_url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL",
       "commercial": false,
-      "tested": {}
+      "memory_mb": 14200,
+      "tested": {
+        "date": "2026-12-10",
+        "nodes": [
+          "fugue/load-models",
+          "fugue/text-encode",
+          "fugue/sampler",
+          "fugue/vae-decode"
+        ]
+      }
     }
   ]
 }
