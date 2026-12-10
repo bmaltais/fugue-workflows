@@ -399,14 +399,14 @@
     "resource": "fugue/diffusion-model",
     "hash": "sha256:62ee5ee8448d94cf637ebd70e80e5227529bf7dd4b90e77c9e0e49a303f8232d",
     "name": "Ming-Image-0.2-Design-Q8_0.gguf",
-    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-Q8_0.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/7960036ed63856374c6df2256058b20836dabf01/Ming-Image-0.2-Design-Q8_0.gguf",
     "size": 6664343680
    },
    {
     "resource": "fugue/text-encoder",
     "hash": "sha256:809d42f059c2791c6440cdb11af9396326a1cc1c1d221201c5d610bf6ca15a95",
     "name": "Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
-    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/59d999ea061241aecaee65238264e0372a907907/Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
+    "source": "https://huggingface.co/Xylolabs/Ming-Image-0.2-Design-GGUF/resolve/7960036ed63856374c6df2256058b20836dabf01/Ming-Image-0.2-Design-TE-Q4_K_M.gguf",
     "size": 11824608256
    },
    {
