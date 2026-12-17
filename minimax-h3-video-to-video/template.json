@@ -1,0 +1,18 @@
+{
+  "title": "MiniMax-H3, video to video",
+  "description": "A 5 second clip with sound that follows another clip, with MiniMax-H3's reference video mode (ref2va), run as stages (Load Models, Apply LoRAs, Text Encode, Empty Video Latent, Sampler, VAE Decode Video): the clip goes in as the reference, the prompt names it <Video 1> and says what to make of it (its motion, camera or style); the result is a new clip, not a redraw of the old one. The INT8 ConvRot ref2va model with the 32B Qwen3-VL text encoder, the video and audio VAEs and the ref2v turbo LoRA at 1.0, in 4 steps at guidance 1, at 864 x 480, 24 frames a second, 124 frames. Four steps can follow the reference loosely: turning the turbo LoRA off needs about 20 steps. About 53 GB of models. MiniMax H3 Community License: a separate written authorization from MiniMax is needed above USD 1 M annualized revenue or to offer it as a hosted service, and people in the USA, EU, UK or South Korea apply on MiniMax's form (huggingface.co/MiniMaxAI/MiniMax-H3). The preview is pending: it comes with this template's first real run.",
+  "category": "video",
+  "tags": [
+    "MiniMax H3",
+    "Video to video",
+    "Reference video",
+    "With sound",
+    "ComfyUI"
+  ],
+  "source": {
+    "name": "MiniMax H3 video",
+    "author": "Comfy-Org (workflow_templates, MIT)",
+    "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_minimax_h3_r2v.json",
+    "note": "its reference-to-video model, turbo LoRA (4 steps), size and sampler settings; the subgraph made into separate stages; a reference video in place of its reference pictures, with its own prompt"
+  }
+}
