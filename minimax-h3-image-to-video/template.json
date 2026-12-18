@@ -1,0 +1,18 @@
+{
+  "title": "MiniMax-H3, image to video",
+  "description": "A 5 second clip with sound that starts on a picture, with MiniMax-H3, run as stages (Load Models, Apply LoRAs, Text Encode, Empty Video Latent, Sampler, VAE Decode Video): the picture is the first frame, the prompt names it <Picture 1> and says what happens next. The INT8 ConvRot model with the 32B Qwen3-VL text encoder, the video and audio VAEs and the fl2v turbo LoRA at 1.0, in 8 steps at guidance 1, at 640 x 640, 24 frames a second, 124 frames. A second, unlinked Load Image is there to end the clip on a picture too: link it to Text Encode's Last frame. Turning the turbo LoRA off needs about 20 steps. About 53 GB of models. MiniMax H3 Community License: a separate written authorization from MiniMax is needed above USD 1 M annualized revenue or to offer it as a hosted service, and people in the USA, EU, UK or South Korea apply on MiniMax's form (huggingface.co/MiniMaxAI/MiniMax-H3). The preview is pending: it comes with this template's first real run.",
+  "category": "video",
+  "tags": [
+    "MiniMax H3",
+    "Image to video",
+    "First frame",
+    "With sound",
+    "ComfyUI"
+  ],
+  "source": {
+    "name": "MiniMax H3 video",
+    "author": "Comfy-Org (workflow_templates, MIT)",
+    "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_minimax_h3_i2v.json",
+    "note": "its size (1:1, 0.4 MP), seed, sampler and turbo LoRA settings, and the shape of its prompt; the subgraph made into separate stages; its picture and prompt replaced by a fox"
+  }
+}
