@@ -299,6 +299,22 @@ def sinks_of(graph, groups, prefix="", depth=0):
     return found
 
 
+def after_routes(graph):
+    """The nodes that read, directly or through other nodes, from a Route (fugue/route): a closed Route leaves them empty."""
+    readers = {}
+    for ident, node in graph.items():
+        for value in node.get("inputs", {}).values():
+            if isinstance(value, dict) and isinstance(value.get("from"), str):
+                readers.setdefault(value["from"].split(".")[0].split("/")[0], []).append(ident)
+    found, todo = set(), [i for i, n in graph.items() if n.get("type") == "fugue/route"]
+    while todo:
+        for reader in readers.get(todo.pop(), []):
+            if reader not in found:
+                found.add(reader)
+                todo.append(reader)
+    return found
+
+
 def judge(graph, events, done, groups):
     """What became of every node of the graph, from the run's events."""
     end = next((e for e in reversed(events) if e.get("event") == "run.done"), None)
@@ -345,7 +361,9 @@ def judge(graph, events, done, groups):
                 faults.append(f"{ident}: a Save node that wrote no file")
         elif state not in ("skipped: bypassed", "skipped: not_chosen") and not gaps:
             faults.append(f"{ident}: a Save node that did not run ({state})")
-    if any(str(s).startswith("skipped: upstream") for s in nodes.values()) and not gaps and not faults:
+    # A Route that is closed leaves everything after it empty on purpose: those skips are the branch not taken, not a failure.
+    closed = after_routes(graph)
+    if any(str(s).startswith("skipped: upstream") for i, s in nodes.items() if i not in closed) and not gaps and not faults:
         faults.append("nodes were skipped after a failure that no event explains")
 
     if faults:
