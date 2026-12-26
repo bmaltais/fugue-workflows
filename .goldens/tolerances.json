@@ -111,6 +111,14 @@
   "channel": 24,
   "fraction": 5e-05
  },
+ "ideogram-4-6-edit": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
+ "ideogram-4-6-text-to-image": {
+  "channel": 24,
+  "fraction": 5e-05
+ },
  "image-chain-to-video": {
   "channel": 24,
   "fraction": 5e-05
